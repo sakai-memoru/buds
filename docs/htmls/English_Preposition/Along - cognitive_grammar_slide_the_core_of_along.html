@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cognitive Grammar: The Core of "along"</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    }
+    @page {
+      size: A4 landscape;
+      margin: 12mm 15mm;
+    }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background-color: #ffffff !important;
+        color: #0f172a !important; /* slate-900: 印字濃色 */
+      }
+      .slide-page {
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        min-height: 100vh !important;
+        height: auto !important;
+        padding: 1.5rem 0 !important;
+        border-bottom: none !important;
+        background-color: #ffffff !important;
+      }
+
+      /* テキストのコントラスト強化（薄すぎ防止） */
+      h1, h2, h3, th, strong {
+        color: #020617 !important; /* 漆黒寄りのslate-950 */
+      }
+      p, td, li, span, div {
+        color: #0f172a !important; /* より濃い slate-900 で鮮明に印字 */
+      }
+      .text-slate-400, .text-slate-500, .text-slate-300, .text-slate-200, .text-slate-100 {
+        color: #1e293b !important; /* 印刷時の薄い文字を濃い slate-800 に統一 */
+      }
+      .text-white {
+        color: #000000 !important; /* 白文字が白地で見えなくなるのを完全に防ぐ */
+      }
+
+      /* グラデーション文字を印刷時に視認性の高い濃色インディゴに変更 */
+      .bg-clip-text {
+        -webkit-text-fill-color: #1e3a8a !important; /* blue-900 */
+        background: none !important;
+        color: #1e3a8a !important;
+      }
+
+      /* カード・コンテナの白基調化とボーダーの視認性確保 */
+      .bg-slate-900, .bg-slate-900\/80, .bg-slate-900\/40, .bg-slate-900\/50, .bg-slate-900\/30,
+      .bg-slate-950, .bg-slate-950\/60, .bg-gradient-to-br {
+        background-color: #f8fafc !important; /* slate-50 */
+        background-image: none !important;
+        border-color: #cbd5e1 !important; /* slate-300 でしっかり境界線を印字 */
+      }
+
+      /* アクセントテキスト（青・紫・赤）の明度を落として印字濃度を担保 */
+      .text-blue-400, .text-blue-300 {
+        color: #1d4ed8 !important; /* blue-700 */
+      }
+      .text-indigo-400, .text-indigo-300 {
+        color: #4338ca !important; /* indigo-700 */
+      }
+      .text-purple-400, .text-purple-300 {
+        color: #6b21a8 !important; /* purple-800 */
+      }
+      .text-red-400, .text-red-300 {
+        color: #b91c1c !important; /* red-700 */
+      }
+
+      /* バッジ・タグのコントラスト改善 */
+      .border-blue-500\/30, .border-blue-900\/40, .border-purple-900\/50, .border-red-900\/30 {
+        border-color: #94a3b8 !important;
+      }
+      .bg-blue-500\/10, .bg-blue-950\/30, .bg-purple-950, .bg-red-950\/20 {
+        background-color: #e2e8f0 !important;
+      }
+
+      /* 図解スキーマの線・矢印の印字色 */
+      .bg-slate-700 {
+        background-color: #64748b !important;
+      }
+      .border-indigo-400 {
+        border-color: #4338ca !important;
+      }
+      .bg-blue-500 {
+        background-color: #2563eb !important;
+      }
+      .bg-purple-400 {
+        background-color: #7e22ce !important;
+      }
+      .bg-blue-400 {
+        background-color: #2563eb !important;
+      }
+
+      /* 表のボーダー調整 */
+      table {
+        border-color: #cbd5e1 !important;
+      }
+      thead tr {
+        border-bottom-color: #94a3b8 !important;
+      }
+      tbody tr {
+        border-bottom-color: #e2e8f0 !important;
+      }
+
+      /* 背景のグラデーション発光エフェクトは非表示 */
+      .pointer-events-none {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- SLIDE 1: Title -->
+  <section class="slide-page min-h-screen flex flex-col justify-center items-center px-6 py-12 relative overflow-hidden border-b border-slate-800">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(37,99,235,0.15),transparent_70%)] pointer-events-none"></div>
+    <div class="max-w-4xl w-full text-center space-y-6 relative z-10">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-blue-500/30 bg-blue-500/10 text-blue-400 text-xs font-semibold tracking-wider uppercase">
+        Cognitive Grammar & Etymology Series #19
+      </div>
+      <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-tight">
+        なぜ「沿う」が<br>
+        <span class="bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+          「仲良くやる」「ついて行く」
+        </span>
+        になるのか？
+      </h1>
+      <p class="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto font-normal">
+        英語話者が無意識に思い描く<strong>「1本の線と並行するベクトル」</strong>の心象風景。前置詞・副詞 <span class="text-blue-400 font-bold">along</span> の深層認知を解き明かす。
+      </p>
+      <div class="pt-8 flex flex-wrap justify-center items-center gap-3 md:gap-4 text-xs tracking-widest text-slate-500 uppercase">
+        <span>Spatial Cognition</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-slate-700"></span>
+        <span>Parallel Vectors</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-slate-700"></span>
+        <span>Social Synchronization</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: Intro -->
+  <section class="slide-page min-h-screen flex flex-col justify-center px-6 py-16 max-w-5xl mx-auto border-b border-slate-800">
+    <div class="space-y-4 mb-8">
+      <span class="text-blue-400 text-xs font-bold tracking-widest uppercase">01 / Inquiry & Core Question</span>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight">物理的な「線の長さ」から、人間関係の「同調」へ</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-8">
+      <div class="bg-slate-900/80 p-8 rounded-2xl border border-slate-800 space-y-4">
+        <h3 class="text-lg font-bold text-slate-200 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>学習者の直面する疑問
+        </h3>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          「along ＝ ～に沿って」と暗記していると、熟語帳に出てくる <strong>get along with（仲良くする）</strong> や <strong>come along（一緒に行く）</strong> を丸暗記の例外規則として処理しがちです。なぜ川沿いを歩く言葉が、人間関係や同伴の表現に直結するのでしょうか？
+        </p>
+      </div>
+
+      <div class="bg-slate-900/80 p-8 rounded-2xl border border-blue-900/40 relative overflow-hidden space-y-4">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-blue-600/10 rounded-bl-full pointer-events-none"></div>
+        <h3 class="text-lg font-bold text-blue-300 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>認知言語学の回答
+        </h3>
+        <p class="text-slate-300 text-sm leading-relaxed">
+          ネイティブの心の中にあるのは<strong>「細長い参照軸（軌跡）に寄り添い、摩擦なく並走する」</strong>という幾何学的イメージスキーマです。対象が道路なら「物理的な並走」、他人の生き方・ペースなら「衝突しない調和（仲良し）」、未来の時間軸なら「合流と進行」へと自然にメタファー拡張されています。
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-8 p-6 bg-slate-900/40 rounded-xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5">
+      <div class="text-2xl font-bold text-purple-400 shrink-0">Etymology</div>
+      <p class="text-xs md:text-sm text-slate-400 leading-relaxed">
+        語源は古英語の <strong>andlang</strong>（and = 向かい合って/呼応して ＋ lang = 長い）。「その長さに呼応して、同じ長さを平行して伸びる」という幾何学的な意味合いが原義です。
+      </p>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: Status Quo -->
+  <section class="slide-page min-h-screen flex flex-col justify-center px-6 py-16 max-w-5xl mx-auto border-b border-slate-800">
+    <div class="space-y-4 mb-8">
+      <span class="text-blue-400 text-xs font-bold tracking-widest uppercase">02 / Paradigm Shift</span>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight">学校文法の暗記 vs ネイティブの知覚世界</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="bg-slate-900 p-8 rounded-2xl border border-slate-800 space-y-6">
+        <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Traditional Grammar Approach</div>
+        <h3 class="text-xl font-bold text-slate-300">文脈ごとに別個の訳語を暗記</h3>
+        <ul class="space-y-4 text-sm text-slate-400">
+          <li class="flex items-start gap-3">
+            <span class="text-red-400 font-bold">×</span>
+            <div><strong>along the river:</strong> 「川沿いに」（前置詞：場所・方向）</div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="text-red-400 font-bold">×</span>
+            <div><strong>get along with:</strong> 「～と仲良くする」（成句熟語）</div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="text-red-400 font-bold">×</span>
+            <div><strong>bring ... along:</strong> 「～を連れてくる」（副詞イディオム）</div>
+          </li>
+        </ul>
+        <div class="p-3 bg-red-950/20 rounded border border-red-900/30 text-xs text-red-300">
+          事象ごとに別の引き出しを作るため、応用が利かず会話での瞬発力が損なわれる。
+        </div>
+      </div>
+
+      <div class="bg-slate-900 p-8 rounded-2xl border border-blue-600/40 space-y-6">
+        <div class="text-xs uppercase tracking-wider text-blue-400 font-semibold">Native Cognitive Model</div>
+        <h3 class="text-xl font-bold text-white">1つのスキーマが全てを統制</h3>
+        <ul class="space-y-4 text-sm text-slate-300">
+          <li class="flex items-start gap-3">
+            <span class="text-blue-400 font-bold">✓</span>
+            <div><strong>物理空間:</strong> 細長い軸（道・崖・川）に寄り添う位置と動き</div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="text-blue-400 font-bold">✓</span>
+            <div><strong>人間関係:</strong> 相手の進行方向・軌跡と並走し、ぶつからない</div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="text-blue-400 font-bold">✓</span>
+            <div><strong>同伴・合流:</strong> 私の動線に沿わせて、一緒に持ち運ぶ・進める</div>
+          </li>
+        </ul>
+        <div class="p-3 bg-blue-950/30 rounded border border-blue-800/40 text-xs text-blue-300">
+          「ひとつの共通幾何学」を思い浮かべるだけで、全ての語法が直感的に導き出される。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: Mechanism -->
+  <section class="slide-page min-h-screen flex flex-col justify-center px-6 py-16 max-w-5xl mx-auto border-b border-slate-800">
+    <div class="space-y-4 mb-8">
+      <span class="text-blue-400 text-xs font-bold tracking-widest uppercase">03 / The Image Schema</span>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight">認知プロセスの図解：並行ベクトルの原則</h2>
+    </div>
+
+    <div class="bg-slate-900 p-8 rounded-3xl border border-slate-800 space-y-8">
+      <!-- Diagram container -->
+      <div class="grid md:grid-cols-3 gap-6">
+        <!-- Schema 1 -->
+        <div class="bg-slate-950 p-6 rounded-xl border border-slate-800 flex flex-col items-center text-center space-y-4">
+          <span class="text-xs font-bold text-blue-400 uppercase tracking-widest">1. Static Position</span>
+          <div class="w-full h-32 flex flex-col justify-center items-center relative">
+            <div class="w-full h-1 bg-slate-700 relative">
+              <div class="absolute -top-1 left-1/4 w-3 h-3 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50"></div>
+              <div class="absolute -top-1 left-2/4 w-3 h-3 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50"></div>
+              <div class="absolute -top-1 left-3/4 w-3 h-3 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50"></div>
+            </div>
+          </div>
+          <div class="text-sm font-semibold text-slate-200">線上の点在・静止</div>
+          <p class="text-xs text-slate-400">Stores along the street.<br>伸びる基準線に沿って配置される。</p>
+        </div>
+
+        <!-- Schema 2 -->
+        <div class="bg-slate-950 p-6 rounded-xl border border-slate-800 flex flex-col items-center text-center space-y-4">
+          <span class="text-xs font-bold text-indigo-400 uppercase tracking-widest">2. Dynamic Movement</span>
+          <div class="w-full h-32 flex flex-col justify-center items-center relative">
+            <div class="w-full h-1 bg-slate-700 relative"></div>
+            <div class="w-full h-1 border-t-2 border-dashed border-indigo-400 mt-4 relative flex items-center">
+              <div class="absolute right-0 w-2 h-2 border-t-2 border-r-2 border-indigo-400 rotate-45"></div>
+            </div>
+          </div>
+          <div class="text-sm font-semibold text-slate-200">基準線に沿う動線</div>
+          <p class="text-xs text-slate-400">Cycling along the river.<br>基準の長さに身を任せて進む。</p>
+        </div>
+
+        <!-- Schema 3 -->
+        <div class="bg-slate-950 p-6 rounded-xl border border-slate-800 flex flex-col items-center text-center space-y-4">
+          <span class="text-xs font-bold text-purple-400 uppercase tracking-widest">3. Social Co-progression</span>
+          <div class="w-full h-32 flex flex-col justify-center items-center space-y-3">
+            <div class="w-full flex items-center justify-between">
+              <span class="text-[10px] text-slate-500">Vector A</span>
+              <div class="w-3/4 h-1 bg-purple-400 rounded"></div>
+            </div>
+            <div class="w-full flex items-center justify-between">
+              <span class="text-[10px] text-slate-500">Vector B</span>
+              <div class="w-3/4 h-1 bg-blue-400 rounded"></div>
+            </div>
+          </div>
+          <div class="text-sm font-semibold text-slate-200">軌跡の同調（無衝突）</div>
+          <p class="text-xs text-slate-400">Get along together.<br>互いの進行線が交差せず並行する。</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-950/60 p-5 rounded-xl border border-slate-800 text-xs md:text-sm text-slate-300 leading-relaxed text-center">
+        <strong>コア認知：</strong> 対象（Landmark）がもつ「一次元的な長さ」を認識し、主体（Trajector）がその線に対して<strong>交差（cross）せず、平行に距離を保ち続ける関係</strong>。
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: Deep Dive -->
+  <section class="slide-page min-h-screen flex flex-col justify-center px-6 py-16 max-w-5xl mx-auto border-b border-slate-800">
+    <div class="space-y-4 mb-8">
+      <span class="text-blue-400 text-xs font-bold tracking-widest uppercase">04 / Cognitive Deep Dive</span>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight">例文の解剖：心理的トリガーの分析</h2>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-slate-700 text-slate-400 uppercase tracking-wider text-xs">
+            <th class="py-4 px-4 font-semibold">例文</th>
+            <th class="py-4 px-4 font-semibold">文法機能</th>
+            <th class="py-4 px-4 font-semibold">英語話者の心象風景（メンタルモデル）</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800">
+          <tr class="hover:bg-slate-900/50 transition">
+            <td class="py-4 px-4 font-mono text-blue-300">standing along the edge of a cliff</td>
+            <td class="py-4 px-4 text-slate-400">前置詞句（位置）</td>
+            <td class="py-4 px-4 text-slate-300">崖の縁という<strong>危険な一次元の境界線</strong>を意識し、その線に身体の軸を並行して立たせている。</td>
+          </tr>
+          <tr class="hover:bg-slate-900/50 transition">
+            <td class="py-4 px-4 font-mono text-blue-300">many stores along this street</td>
+            <td class="py-4 px-4 text-slate-400">前置詞句（配置）</td>
+            <td class="py-4 px-4 text-slate-300">道路という一本の線に視線をスライドさせると、その<strong>軌跡上に店舗がビーズのように点在</strong>している。</td>
+          </tr>
+          <tr class="hover:bg-slate-900/50 transition">
+            <td class="py-4 px-4 font-mono text-blue-300">cycling along the river</td>
+            <td class="py-4 px-4 text-slate-400">前置詞句（移動）</td>
+            <td class="py-4 px-4 text-slate-300">川の曲がりくねった形状そのものをガイドレール（誘導線）として、<strong>自己の運動軌跡を重ねている</strong>。</td>
+          </tr>
+          <tr class="hover:bg-slate-900/50 transition">
+            <td class="py-4 px-4 font-mono text-purple-300">How are you getting along?</td>
+            <td class="py-4 px-4 text-slate-400">群動詞（進捗・人間関係）</td>
+            <td class="py-4 px-4 text-slate-300">人生やプロジェクトという時間軸の線、あるいは他人の動線に対して<strong>「摩擦なく滑らかに進めているか」</strong>。</td>
+          </tr>
+          <tr class="hover:bg-slate-900/50 transition">
+            <td class="py-4 px-4 font-mono text-purple-300">I'll be along soon.</td>
+            <td class="py-4 px-4 text-slate-400">副詞（同伴・移動）</td>
+            <td class="py-4 px-4 text-slate-300">あなたが既に進んでいる<strong>「先行する道筋」に、後から合流して並走する</strong>心象。</td>
+          </tr>
+          <tr class="hover:bg-slate-900/50 transition">
+            <td class="py-4 px-4 font-mono text-purple-300">bring friends along to the party</td>
+            <td class="py-4 px-4 text-slate-400">副詞（付随）</td>
+            <td class="py-4 px-4 text-slate-300">パーティーに向かう<strong>自分の移動ベクトルに友人を巻き込み、同伴させる</strong>イメージ。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: Synthesis -->
+  <section class="slide-page min-h-screen flex flex-col justify-center px-6 py-16 max-w-5xl mx-auto border-b border-slate-800">
+    <div class="space-y-4 mb-8">
+      <span class="text-blue-400 text-xs font-bold tracking-widest uppercase">05 / Synthesis & Mental Shift</span>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight">使いこなすための結論：心の中に「線」を引く</h2>
+    </div>
+
+    <div class="bg-gradient-to-br from-slate-900 to-slate-950 p-8 md:p-12 rounded-3xl border border-slate-800 space-y-8">
+      <div class="space-y-4">
+        <h3 class="text-2xl font-bold text-white leading-snug">
+          「何を基準線（Landmark）とみなし、何と同調させているか？」
+        </h3>
+        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+          along を使うネイティブは、常に心の中に<strong>「基準となる1本の線」</strong>を描いています。その線は目に見える道路だけでなく、<strong>「他人のペース」「進行中のイベント」「時間の流れ」</strong>でも構いません。
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 pt-4 border-t border-slate-800/80">
+        <div class="space-y-2">
+          <div class="text-blue-400 font-bold text-sm">POINT 1: 直交ではなく「並行」</div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            across（横断・交差）と異なり、along は対象の境界を横切りません。対象の伸びる向きを尊重し、寄り添い続けます。だからこそ人間関係で使えば「反発しない（＝仲良くする）」になります。
+          </p>
+        </div>
+        <div class="space-y-2">
+          <div class="text-purple-400 font-bold text-sm">POINT 2: 副詞単独の「同伴」</div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            目的語がなくても along が単独で使えるのは、話者や聞き手の「動線」が暗黙の基準線になっているからです。take it along は「あなたの動線に沿わせて持って行け」という意味になります。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: Supplement -->
+  <section class="slide-page min-h-screen flex flex-col justify-center px-6 py-16 max-w-5xl mx-auto border-b border-slate-800">
+    <div class="space-y-4 mb-8">
+      <span class="text-blue-400 text-xs font-bold tracking-widest uppercase">06 / Grammatical Pitfalls & Nuance</span>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight">文法的な落とし穴：前置詞と副詞のシフト</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-8">
+      <div class="bg-slate-900 p-8 rounded-2xl border border-slate-800 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-lg text-slate-100">前置詞の along（目的語を伴う）</h3>
+          <span class="text-xs px-2.5 py-1 bg-slate-800 text-slate-200 font-medium rounded border border-slate-700">Preposition</span>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          物理的な長さを持つ対象（river, street, coast, edge）が直後に明示されます。
+        </p>
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-sm font-mono text-blue-300">
+          along the edge of a cliff<br>
+          <span class="text-xs text-slate-300 font-sans mt-1.5 block font-medium">along ＋ [細長い基準線]</span>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          <strong class="text-white">注意点:</strong> 点（point）や広がり（area）には使えません。必ず「線状」として捉えられる対象が必要です。
+        </p>
+      </div>
+
+      <div class="bg-slate-900 p-8 rounded-2xl border border-slate-800 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-lg text-slate-100">副詞の along（目的語が省略される）</h3>
+          <span class="text-xs px-2.5 py-1 bg-purple-950/80 text-purple-200 font-medium rounded border border-purple-800/60">Adverb</span>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          日本人が最もつまずくのが目的語のない副詞用法の along です。
+        </p>
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-sm font-mono text-purple-300">
+          I'll be along soon.<br>
+          <span class="text-xs text-slate-300 font-sans mt-1.5 block font-medium">along ＋ [文脈上の動線（省略）]</span>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          <strong class="text-white">認知的解釈:</strong> 「目的地へ向かう道中」「相手の行動ルート」が共有されているため、明示せずとも<strong class="text-white">「そのルートに乗る」</strong>ことだけを示しています。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: Summary -->
+  <section class="slide-page min-h-screen flex flex-col justify-center px-6 py-16 max-w-5xl mx-auto border-b border-slate-800">
+    <div class="space-y-4 mb-8">
+      <span class="text-blue-400 text-xs font-bold tracking-widest uppercase">07 / Summary</span>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight">まとめ：along を司る3つの認知階層</h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-3">
+        <div class="w-8 h-8 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-sm">01</div>
+        <h3 class="font-bold text-base text-slate-200">空間の知覚</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          川、道、崖の縁など、細長く延びる線に沿って<strong>「位置する」「動く」</strong>。
+        </p>
+      </div>
+
+      <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-3">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600/20 text-indigo-400 flex items-center justify-center font-bold text-sm">02</div>
+        <h3 class="font-bold text-base text-slate-200">社会・人間関係</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          他者の生き方や進行方向に対して衝突せず、<strong>「寄り添って調和する（get along）」</strong>。
+        </p>
+      </div>
+
+      <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-3">
+        <div class="w-8 h-8 rounded-lg bg-purple-600/20 text-purple-400 flex items-center justify-center font-bold text-sm">03</div>
+        <h3 class="font-bold text-base text-slate-200">行動の付随・同伴</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          すでに引かれた動線に合流して<strong>「ついていく（come along）」「連れていく（bring along）」</strong>。
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-12 text-center p-6 bg-slate-900/30 rounded-2xl border border-slate-800">
+      <p class="text-slate-300 text-sm font-medium">
+        単語を「日本語の訳語」で覚えるのをやめ、<strong>「脳内キャンバスに引かれる1本の線」</strong>として捉え直すこと。<br class="hidden md:inline">
+        それがネイティブスピーカーの直感を手に入れる最短ルートです。
+      </p>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: Practice Sentences -->
+  <section class="slide-page min-h-screen flex flex-col justify-center px-6 py-16 max-w-5xl mx-auto">
+    <div class="space-y-4 mb-8">
+      <span class="text-blue-400 text-xs font-bold tracking-widest uppercase">08 / Practice Sentences</span>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight">思考を体感する10の例文</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-1.5">
+        <div class="text-xs text-blue-300 font-mono font-semibold">01. 物理的空間（位置）</div>
+        <div class="text-sm font-semibold text-white">It is standing along the edge of a cliff.</div>
+        <div class="text-xs text-slate-300 font-medium leading-relaxed">崖のふちに沿って立っている。</div>
+      </div>
+
+      <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-1.5">
+        <div class="text-xs text-blue-300 font-mono font-semibold">02. 物理的空間（配置）</div>
+        <div class="text-sm font-semibold text-white">There are many stores along this street.</div>
+        <div class="text-xs text-slate-300 font-medium leading-relaxed">この通り沿いにはたくさんの店がある。</div>
+      </div>
+
+      <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-1.5">
+        <div class="text-xs text-blue-300 font-mono font-semibold">03. 物理的空間（移動）</div>
+        <div class="text-sm font-semibold text-white">We went cycling along the river.</div>
+        <div class="text-xs text-slate-300 font-medium leading-relaxed">私たちは川沿いをサイクリングした。</div>
+      </div>
+
+      <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-1.5">
+        <div class="text-xs text-indigo-300 font-mono font-semibold">04. 人間関係（調和）</div>
+        <div class="text-sm font-semibold text-white">How are you and Roxy getting along?</div>
+        <div class="text-xs text-slate-300 font-medium leading-relaxed">あなたとロキシーは仲良くやっていますか？</div>
+      </div>
+
+      <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-1.5">
+        <div class="text-xs text-indigo-300 font-mono font-semibold">05. 挨拶・進捗</div>
+        <div class="text-sm font-semibold text-white">How are you getting along?</div>
+        <div class="text-xs text-slate-300 font-medium leading-relaxed">調子はどう？（順調に進んでいますか？）</div>
+      </div>
+
+      <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-1.5">
+        <div class="text-xs text-purple-300 font-mono font-semibold">06. 同伴・合流</div>
+        <div class="text-sm font-semibold text-white">I'll be along soon.</div>
+        <div class="text-xs text-slate-300 font-medium leading-relaxed">すぐに（後から追って）行きます。</div>
+      </div>
+
+      <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-1.5">
+        <div class="text-xs text-purple-300 font-mono font-semibold">07. 同伴（同行の呼びかけ）</div>
+        <div class="text-sm font-semibold text-white">Come along with us to the diner!</div>
+        <div class="text-xs text-slate-300 font-medium leading-relaxed">私たちの動線に合流してダイナーに行こう！</div>
+      </div>
+
+      <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-1.5">
+        <div class="text-xs text-purple-300 font-mono font-semibold">08. 付随携帯</div>
+        <div class="text-sm font-semibold text-white">You should take an umbrella along.</div>
+        <div class="text-xs text-slate-300 font-medium leading-relaxed">傘を（自分の動線に添えて）持っていくといい。</div>
+      </div>
+
+      <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-1.5">
+        <div class="text-xs text-purple-300 font-mono font-semibold">09. 人の同伴</div>
+        <div class="text-sm font-semibold text-white">Can I bring my friends along to the party?</div>
+        <div class="text-xs text-slate-300 font-medium leading-relaxed">友達をパーティーに連れて行ってもいいですか？</div>
+      </div>
+
+      <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-1.5">
+        <div class="text-xs text-blue-300 font-mono font-semibold">10. 複合的活用</div>
+        <div class="text-sm font-semibold text-white">He knows all the good fishing spots along the river.</div>
+        <div class="text-xs text-slate-300 font-medium leading-relaxed">彼はその川沿いにある絶好の釣り場をすべて知っている。</div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

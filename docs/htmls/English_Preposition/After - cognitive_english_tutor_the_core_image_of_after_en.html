@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Cognitive Architecture of 'After': An Expert Guide for Japanese L1 Learners</title>
+  
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            display: ['Cinzel', 'serif']
+          },
+          colors: {
+            oxford: {
+              50: '#f0f5fa',
+              100: '#e1ecf5',
+              200: '#c3daeb',
+              500: '#1d5a8a',
+              700: '#0f385c',
+              800: '#0b2942',
+              900: '#071b2d',
+              950: '#030d17',
+            },
+            cambridge: {
+              50: '#f2f8f6',
+              500: '#137752',
+              600: '#0e5b3e',
+              700: '#09402b',
+            },
+            amberley: {
+              500: '#d97706',
+              600: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom presentation transitions and tactile surfaces */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+    }
+    .dark-glass-card {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    .schema-node {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .schema-node:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(3, 105, 161, 0.2);
+    }
+    /* Smooth anchor scroll */
+    html {
+      scroll-behavior: smooth;
+    }
+    /* Presentation card baseline */
+    .slide-frame {
+      min-height: 600px;
+    }
+    /* Subtle pulse animation for mental vectors */
+    @keyframes vectorPulse {
+      0%, 100% { opacity: 0.8; stroke-dashoffset: 0; }
+      50% { opacity: 1; stroke-dashoffset: -12; }
+    }
+    .animated-vector {
+      stroke-dasharray: 6 4;
+      animation: vectorPulse 3s linear infinite;
+    }
+
+    /* Print & PDF Export Rules: Dedicated Single-Page Slides */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      body {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+      }
+      .slide-frame {
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        min-height: 100vh !important;
+        height: auto !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        margin-bottom: 0 !important;
+        padding: 24px 28px !important;
+        background: #ffffff !important;
+      }
+      .slide-frame:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      /* Prevent internal elements from splitting across page boundaries */
+      .schema-node, .avoid-break {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      /* Ensure scrollable exemplar container expands fully for print */
+      .print-expand {
+        max-height: none !important;
+        overflow-y: visible !important;
+        padding-right: 0 !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 antialiased font-sans selection:bg-sky-200 selection:text-oxford-900">
+
+  <!-- Top Sticky Master Header (Navigation links removed; Print button & Clean Badge retained) -->
+  <header class="no-print sticky top-3 z-50 max-w-6xl mx-auto px-4 w-full">
+    <div class="glass-card shadow-lg shadow-slate-200/50 rounded-2xl px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 border border-slate-200/90">
+      <div class="flex items-center gap-3">
+        <div class="w-3.5 h-3.5 rounded-full bg-oxford-500 ring-4 ring-sky-100"></div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-oxford-700 block leading-tight">Faculty of Applied Linguistics & Cognitive Science</span>
+          <span class="text-xs text-slate-500 font-medium">Tutor Masterclass: Deconstructing <em>'After'</em> for Japanese Speakers</span>
+        </div>
+      </div>
+      
+      <!-- Utility Action (Print / Export Ready) -->
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline-flex text-[11px] font-mono text-slate-400 bg-slate-100 px-2.5 py-1 rounded border border-slate-200">
+          Print: A4 Landscape Optimized
+        </span>
+        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-oxford-700 hover:bg-oxford-800 text-white text-xs font-semibold shadow-sm transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+          Print / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Presentation Container -->
+  <main class="max-w-6xl mx-auto px-4 py-8 flex flex-col gap-10">
+
+    <!-- SLIDE 1: Title & Theoretical Premise -->
+    <section id="overview" class="slide-frame glass-card rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-200/80 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-white via-slate-50 to-sky-50/40">
+      <div class="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-sky-200/30 via-indigo-100/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-3xl z-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-oxford-50 border border-oxford-200 text-oxford-700 text-xs font-bold uppercase tracking-wider mb-6">
+          <svg class="w-3.5 h-3.5 text-oxford-500" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+          British English Masterclass &bullet; Epistemic Framework
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15] mb-5 font-serif">
+          The Cognitive Mechanics of <span class="text-oxford-500 underline decoration-sky-300 decoration-4 underline-offset-8 italic">‘After’</span>
+        </h1>
+        
+        <p class="text-lg sm:text-xl text-slate-600 leading-relaxed font-normal mb-8">
+          A pedagogical roadmap for native British English tutors instructing Japanese speakers. Moving beyond the sterile gloss of <span class="font-mono bg-amber-50 text-amber-800 px-2 py-0.5 rounded text-base border border-amber-200">「〜の後」</span> into embodied dynamic tracking, spatial pathing, and modern LLM attentional distributions.
+        </p>
+
+        <!-- Theoretical Anchor Badges -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-oxford-500 tracking-wider block mb-1">Cognitive Linguistics</span>
+            <p class="text-xs text-slate-600 font-medium">Image Schema Theory (Langacker &amp; Lakoff): Trajector following Landmark along a directed spatial vector.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-cambridge-600 tracking-wider block mb-1">Cognitive Science &amp; L1</span>
+            <p class="text-xs text-slate-600 font-medium">Resolving Japanese L1 spatial staticism: Overcoming the static boundary misconception of 後 (ato/nochi).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-purple-700 tracking-wider block mb-1">Large Language Models</span>
+            <p class="text-xs text-slate-600 font-medium">Causal Transformer masking: How autoregressive vectors encode asymmetric event boundaries and telic intent.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 pt-6 border-t border-slate-200/80 flex flex-wrap justify-between items-center text-xs text-slate-400 font-mono">
+        <span>DELIVERED FROM: OXFORD / LONDON (RP PEDAGOGY)</span>
+        <span>SECTION 01 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: The Core Spatial Image Schema -->
+    <section id="schema" class="slide-frame glass-card rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-200/80 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-oxford-500">Image Schematic Primacy</span>
+          <span class="text-xs font-mono text-slate-400">SCHEMA: [TRAJECTOR &rarr; PATH &rarr; LANDMARK]</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3 font-serif">
+          The Primary Primitive: Asymmetric Corporeal Pursuit
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+          In British cognitive grammar, <em>‘after’</em> is not a temporal label or passive chronological marker. It is fundamentally an **embodied spatial vector**: an active follower (Trajector) tracing the displacement furrow of a preceding entity (Landmark).
+        </p>
+
+        <!-- Interactive Diagram Box -->
+        <div class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 mb-6 relative overflow-hidden shadow-2xl border border-slate-800">
+          <div class="text-xs font-mono uppercase tracking-widest text-sky-400 mb-4 text-center">Schematic Projection: Dynamic Spatial Alignment</div>
+          
+          <div class="flex flex-col md:flex-row items-center justify-between gap-6 py-4">
+            
+            <!-- Landmark Card (The Guide / Point A) -->
+            <div class="w-full md:w-5/12 bg-slate-800/90 rounded-xl p-5 border border-slate-700 text-center relative schema-node">
+              <span class="text-[11px] font-mono text-sky-300 font-semibold uppercase block mb-1">Landmark (LM) / Preceding Entity</span>
+              <div class="text-lg font-bold text-slate-100 mb-1">Ahead in Spacetime</div>
+              <p class="text-xs text-slate-400">The primary reference milestone setting the trajectory (e.g., the suspect, the clock landmark, the dinner event).</p>
+              <div class="mt-3 inline-block px-2.5 py-1 bg-sky-950/80 text-sky-300 border border-sky-800/60 rounded text-[11px] font-mono">
+                Japanese L1 equivalent: 先行者 / 基準点
+              </div>
+            </div>
+
+            <!-- Vector Connector / Trajectory Arrow -->
+            <div class="flex flex-col items-center justify-center px-2">
+              <span class="text-[11px] font-mono text-sky-400 font-semibold mb-1 tracking-wider uppercase">Active Tracking</span>
+              <svg width="140" height="34" viewBox="0 0 140 34" fill="none" class="overflow-visible">
+                <!-- Base arrow -->
+                <path d="M5 17H125M125 17L113 7M125 17L113 27" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Dashed animated trailing line -->
+                <path d="M5 17H120" stroke="#bae6fd" stroke-width="2" class="animated-vector"/>
+              </svg>
+              <span class="text-[10px] font-mono text-slate-400 mt-1">Continuous Corporeal Vector</span>
+            </div>
+
+            <!-- Trajector Card (The Follower) -->
+            <div class="w-full md:w-5/12 bg-oxford-900/90 rounded-xl p-5 border border-oxford-500/50 text-center relative schema-node shadow-lg shadow-sky-950/50">
+              <span class="text-[11px] font-mono text-sky-400 font-semibold uppercase block mb-1">Trajector (TR) / Following Agent</span>
+              <div class="text-lg font-bold text-white mb-1">Pursuer in Wake</div>
+              <p class="text-xs text-sky-200/80">Locates itself deliberately within the immediate wake or sequential slipstream of the Landmark.</p>
+              <div class="mt-3 inline-block px-2.5 py-1 bg-oxford-950 text-sky-200 border border-oxford-500 rounded text-[11px] font-mono">
+                Japanese L1 equivalent: 後続者 / 追従主体
+              </div>
+            </div>
+
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono text-slate-400">
+            <div>&bull; <strong>Origin:</strong> Old English <em>æfter</em> (comparative of <em>af</em> / <em>of</em> = 'further away behind').</div>
+            <div>&bull; <strong>Mental Simulation:</strong> You visually track the back of the entity in motion.</div>
+          </div>
+        </div>
+
+        <!-- Analytical Dialectic Table -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-4">
+            <h4 class="text-xs font-bold text-amber-900 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+              The Japanese L1 Cognitive Distortion
+            </h4>
+            <p class="text-xs text-amber-950 leading-relaxed">
+              Japanese learners map <em>after</em> to the static nominal <strong>「後 (ato)」</strong> or temporal delimiter <strong>「〜した後に」</strong>. This creates a purely categorical 'timeline slot' devoid of movement, causing utter confusion when British English uses <em>after</em> for desire (<em>after money</em>) or custodial surveillance (<em>look after</em>).
+            </p>
+          </div>
+
+          <div class="bg-sky-50/70 border border-sky-200/80 rounded-xl p-4">
+            <h4 class="text-xs font-bold text-oxford-700 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-oxford-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              The Expert Native Pedagogical Intervention
+            </h4>
+            <p class="text-xs text-oxford-900 leading-relaxed">
+              Coach the learner to discard static timelines. Instruct them: <em>“Picture someone walking ahead down a London street. You are stepping directly into their footprints, maintaining continuous ocular orientation toward their back.”</em>
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-200 flex justify-between items-center text-xs text-slate-400 font-mono">
+        <span>COGNITIVE GRAMMAR DOMAIN: PHYSICAL EMBODIMENT</span>
+        <span>SECTION 02 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: Temporal Sequencing & Deictic Landmarks -->
+    <section id="temporality" class="slide-frame glass-card rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-200/80 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-oxford-500">Domain 1: Chronological Metaphor</span>
+          <span class="text-xs font-mono text-slate-400">CONCEPTUAL METAPHOR: [TIME AS A JOURNEY THROUGH SPACE]</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3 font-serif">
+          Temporal Milestones: Navigating Behind the Milestone
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+          Under the universal conceptual metaphor <strong class="text-slate-800">TIME IS SPACE / EVENTS ARE OBJECTS IN TRANSIT</strong>, a temporal threshold ceases to be an abstract number. It is an established post or passing vehicle; <em>‘after’</em> situates the event squarely in its aft territory.
+        </p>
+
+        <!-- Two Core Pedagogical Scenarios -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          
+          <!-- Scenario A: Fixed Chrono Post -->
+          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-oxford-300 transition">
+            <div class="flex items-baseline justify-between mb-2">
+              <span class="text-xs font-mono font-bold text-oxford-600 bg-oxford-50 px-2 py-0.5 rounded">Fixed Spatial Milestone</span>
+              <span class="text-xs text-slate-400 font-mono">Temporal Point</span>
+            </div>
+            <div class="text-lg font-bold text-slate-900 mb-2 font-mono">“How about after 6:00 today?”</div>
+            
+            <div class="space-y-2 text-xs text-slate-600">
+              <p>
+                <strong class="text-slate-800">Cognitive Appraisal:</strong> <em>6:00</em> is not a boundary wall preventing access. It is a milestone that our joint timeline crosses. The proposal targets the <strong>open spatial glade</strong> lying immediately behind that post (6:05 onwards through the evening).
+              </p>
+              <div class="p-2.5 rounded bg-slate-50 border border-slate-200/80">
+                <span class="font-semibold text-oxford-700 block mb-0.5">L1 Diagnostic Explanation for Japanese Students:</span>
+                「6時以降はどう？」と訳すと曖昧になります。英語話者は6時というマイルストーンを『通り越した背後の広大な領域』を指し示しています。
+              </div>
+            </div>
+          </div>
+
+          <!-- Scenario B: Dynamic Event Sequence -->
+          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-cambridge-500 transition">
+            <div class="flex items-baseline justify-between mb-2">
+              <span class="text-xs font-mono font-bold text-cambridge-600 bg-cambridge-50 px-2 py-0.5 rounded">Dynamic Event Landmark</span>
+              <span class="text-xs text-slate-400 font-mono">Event Process</span>
+            </div>
+            <div class="text-lg font-bold text-slate-900 mb-2 font-mono">“We took a stroll after dinner.”</div>
+            
+            <div class="space-y-2 text-xs text-slate-600">
+              <p>
+                <strong class="text-slate-800">Cognitive Appraisal:</strong> <em>Dinner</em> was an ongoing, bounded experiential unit. Once that process completed its kinetic movement and moved into the past, our <em>stroll</em> immediately commenced as the successive entity marching in its wake.
+              </p>
+              <div class="p-2.5 rounded bg-slate-50 border border-slate-200/80">
+                <span class="font-semibold text-cambridge-700 block mb-0.5">L1 Diagnostic Explanation for Japanese Students:</span>
+                夕食という事象が走り去った直後、その背中に連動するように散歩が開始されるという『物語の連鎖性』を想起させます。
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Cognitive Science Insight Banner -->
+        <div class="p-4 rounded-xl bg-slate-900 text-slate-200 text-xs flex items-start gap-3 border border-slate-800">
+          <span class="px-2 py-1 bg-oxford-500 text-white rounded font-mono text-[10px] font-bold uppercase shrink-0">Cognitive Science Note</span>
+          <p class="leading-relaxed">
+            Predictive processing experiments reveal that when native listeners hear <em>‘after [event]’</em>, anterior event boundaries trigger instantaneous anticipatory readiness for the secondary clause. Non-natives treating it as static conjunction experience an average 180ms saccadic delay during parsing tasks.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-200 flex justify-between items-center text-xs text-slate-400 font-mono">
+        <span>COGNITIVE DOMAIN: TEMPORAL ICONICITY</span>
+        <span>SECTION 03 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Teleological Pursuit & Pedagogical Imitation -->
+    <section id="pursuit" class="slide-frame glass-card rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-200/80 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-oxford-500">Domain 2: Conative &amp; Teleological Projection</span>
+          <span class="text-xs font-mono text-slate-400">PROJECTION: [PHYSICAL PURSUIT &rarr; DESIRE / HOMAGE]</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3 font-serif">
+          Telic Chasing: From Physical Hunt to Metaphorical Homage
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+          When the vector of following is energized with human intent (conative drive), <em>‘after’</em> transforms into relentless pursuit, social deference, or aesthetic emulation.
+        </p>
+
+        <!-- Deep Dive Showcase Card -->
+        <div class="p-6 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-300/80 mb-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+            <h3 class="text-xl font-extrabold text-amber-950 font-mono">“He is always after money.”</h3>
+            <span class="text-xs font-bold font-mono uppercase px-2.5 py-1 bg-amber-100 text-amber-800 rounded-full border border-amber-300">Intense Dynamic Fixation</span>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed mb-3">
+            <strong>Native Imagery:</strong> The currency is anthropomorphised as a fleeing quarry, and the subject is sprinting directly at its heels. This is fundamentally distinct from static stative predication (<em>“He wants money”</em> or <em>“He loves money”</em>). It denotes an unflagging, kinetic canine-like tracking behaviour.
+          </p>
+          <div class="text-xs font-mono text-amber-900 bg-white/80 p-2.5 rounded-lg border border-amber-200 inline-block">
+            L1 Guidance: 「彼はお金を求めている」ではなく、「逃げる金の背中を必死に追尾し続けている」という生々しい空間追跡劇です。
+          </div>
+        </div>
+
+        <!-- British Idiomatic Triad -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          
+          <!-- After You -->
+          <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-bold font-mono uppercase text-oxford-600 tracking-wider">British Politeness Register</span>
+              <h4 class="text-base font-bold text-slate-900 mt-0.5 mb-1.5 font-mono">“After you, please.”</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Rather than merely translating as <span class="text-slate-800 font-semibold">「お先にどうぞ」</span>, unpack the spatial humility: <em>“I position my entire physical agency behind yours; I gladly become your follower.”</em>
+              </p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-[11px] text-slate-400 font-mono">DEICTIC VOLUNTARY YIELDING</div>
+          </div>
+
+          <!-- Painted After Constable -->
+          <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-bold font-mono uppercase text-purple-600 tracking-wider">Art Historical Derivation</span>
+              <h4 class="text-base font-bold text-slate-900 mt-0.5 mb-1.5 font-mono">“A landscape after Turner / Hokusai.”</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                In gallery discourse, it denotes stylistic succession: the modern painter stood mentally behind the master, studying the brushwork trajectory and replicating the footsteps of the pioneer.
+              </p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-[11px] text-slate-400 font-mono">CANONICAL IMITATION SCHEMA</div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-200 flex justify-between items-center text-xs text-slate-400 font-mono">
+        <span>COGNITIVE DOMAIN: TELIC VECTOR &amp; EMULATION</span>
+        <span>SECTION 04 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: Custodial Responsibility (Look After) -->
+    <section id="custody" class="slide-frame glass-card rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-200/80 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-oxford-500">Domain 3: The Custodial Gaze</span>
+          <span class="text-xs font-mono text-slate-400">PHRASAL MECHANICS: [PERCEPTION + WAKE-MONITORING]</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3 font-serif">
+          Protective Stewardship: The Anatomy of <em>‘Look After’</em>
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+          Why does British English deploy <em>‘after’</em> to denote the nurture of a toddler, pet, or garden? Cognitive linguistics demonstrates this as an embodied composite of visual surveillance and protective rear-guard trailing.
+        </p>
+
+        <!-- Comparative Architectural Box -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm mb-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+            
+            <!-- LOOK AT -->
+            <div class="p-6 bg-slate-50/50">
+              <div class="inline-flex items-center gap-1.5 text-xs font-mono uppercase font-bold text-slate-500 mb-2">
+                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                Point Attentional Focalisation
+              </div>
+              <h3 class="text-xl font-bold font-mono text-slate-800 mb-2">look at (X)</h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                Pinhole visual targeting. The sightline terminates at the target's exterior boundary. It entails zero temporal commitment, zero ethical burden, and zero subsequent tracking across space.
+              </p>
+              <div class="text-[11px] font-mono bg-white p-3 rounded-lg border border-slate-200 text-slate-700">
+                “He looked at the child playing.”<br>
+                <span class="text-slate-400">&rarr; Pure detached optical register.</span>
+              </div>
+            </div>
+
+            <!-- LOOK AFTER -->
+            <div class="p-6 bg-sky-50/40">
+              <div class="inline-flex items-center gap-1.5 text-xs font-mono uppercase font-bold text-oxford-600 mb-2">
+                <span class="w-2 h-2 rounded-full bg-oxford-500"></span>
+                Dynamic Custodial Rear-Guard
+              </div>
+              <h3 class="text-xl font-bold font-mono text-oxford-800 mb-2">look after (X)</h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                The guardian walks <em>behind</em> the vulnerable ward, casting the gaze continuously forward onto their trajectory, ready to intervene if they stumble or wander into danger.
+              </p>
+              <div class="text-[11px] font-mono bg-white p-3 rounded-lg border border-sky-200 text-oxford-900">
+                “Look after my cottage / the children whilst I am away.”<br>
+                <span class="text-oxford-600">&rarr; Active stewardship monitoring continuity.</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Deep Linguistic Note for Japanese Speakers -->
+        <div class="p-4 rounded-xl bg-cambridge-50 border border-cambridge-200 text-xs text-cambridge-900 leading-relaxed flex flex-col sm:flex-row gap-3 items-start">
+          <span class="px-2 py-1 bg-cambridge-600 text-white rounded font-mono text-[10px] font-bold uppercase shrink-0">Linguistic Bridge</span>
+          <div>
+            日本語の「世話をする」や「面倒を見る」という表現は抽象的な行為ラベルですが、British English の <em>look after</em> は<strong>「相手の背後に位置取り、その動静に視線を注ぎ続ける（保護者としての立ち位置）」</strong>という身体的ポジションを想起させます。留守番や家守り（look after the house）に使えるのもこの持続的視線・管理責任があるためです。
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-200 flex justify-between items-center text-xs text-slate-400 font-mono">
+        <span>COGNITIVE DOMAIN: ATTENTIVE STEWARDSHIP</span>
+        <span>SECTION 05 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Iterative Concatenation & Subordinate Clauses -->
+    <section id="iteration" class="slide-frame glass-card rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-200/80 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-oxford-500">Domain 4: Structural Syntax &amp; Iteration</span>
+          <span class="text-xs font-mono text-slate-400">MORPHOSYNTAX: [N + AFTER + N] &amp; [TEMPORAL SUBORDINATION]</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3 font-serif">
+          Train Carriages and Bounded Epochs
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+          How does the same spatial follow-schema generate both breathless repetitive cycles and the puzzling grammatical rule requiring the present simple tense for future reference?
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          
+          <!-- Box A: Iteration -->
+          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <span class="text-xs font-mono font-bold text-oxford-600 uppercase tracking-wider block mb-1">Iterative Concatenation</span>
+            <div class="text-lg font-bold text-slate-900 mb-2 font-mono">“Day after day, he laboured on.”</div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+              Picture a British locomotive freight train. Each carriage is an identical bounded noun. As soon as the first <em>‘day’</em> advances past our vantage point, the next <em>‘day’</em> is mechanically coupled behind it, pressing relentlessly onward.
+            </p>
+            <div class="p-2.5 rounded bg-slate-50 border border-slate-200 text-[11px] text-slate-700 font-mono">
+              N₁ &rarr; [Coupling link: after] &rarr; N₂ &rarr; [Coupling link] &rarr; N₃<br>
+              Generates the psychological weight of ceaseless endurance.
+            </div>
+          </div>
+
+          <!-- Box B: Future Clause & Tense Harmony -->
+          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <span class="text-xs font-mono font-bold text-purple-600 uppercase tracking-wider block mb-1">Epistemic Subordination Clause</span>
+            <div class="text-lg font-bold text-slate-900 mb-2 font-mono">“Telephone me after you finish.”</div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+              Why <strong>NEVER</strong> <span class="line-through text-rose-500 decoration-rose-500 font-semibold">*after you will finish</span>? Because <em>after</em> requires its landmark clause to be conceptually <strong>closed and settled as a fact</strong>. You cannot position yourself in the wake of an open, hypothetical probability.
+            </p>
+            <div class="p-2.5 rounded bg-slate-50 border border-slate-200 text-[11px] text-slate-700 font-mono">
+              Temporal Subordinator demands FACTIVITY:<br>
+              Landmark must be rendered as a completed checkpoint (Present Simple).
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Synthetic Rule Box -->
+        <div class="p-4 rounded-xl bg-oxford-900 text-white text-xs leading-relaxed">
+          <strong class="text-sky-300 font-mono uppercase block mb-1">Cognitive Tutor Maxima for Japanese Learners:</strong>
+          「『時・条件を表す副詞節では未来のことでも現在形』という学校文法ルールを暗記させるのではなく、<strong>『完了して確定した標識の背後にしか人は立てない』</strong>という認知原則を指導してください。will（話者の意志・不確定推量）を入れてしまうと、標識がグラグラして背後の領域が定まらなくなります。」
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-200 flex justify-between items-center text-xs text-slate-400 font-mono">
+        <span>COGNITIVE DOMAIN: ASYMMETRIC CONCATENATION</span>
+        <span>SECTION 06 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: The LLM Perspective & Cognitive Transfer Barriers -->
+    <section id="llm-contrast" class="slide-frame glass-card rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-200/80 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-oxford-500">Domain 5: Computational &amp; LLM Attention</span>
+          <span class="text-xs font-mono text-slate-400">TRANSFORMER PARSING: CAUSAL MASKING &amp; VECTOR DRIFT</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3 font-serif">
+          How Large Language Models and Humans Encode <em>‘After’</em>
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+          Comparing modern transformer-based attention distributions with human L1/L2 mental processing highlights precisely why Japanese speakers stumble and how to train intuitive mastery.
+        </p>
+
+        <!-- Deep LLM Architecture Breakdown -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="w-7 h-7 rounded-lg bg-sky-100 text-oxford-700 font-mono font-bold flex items-center justify-center text-xs mb-2">01</div>
+              <h4 class="text-sm font-bold text-slate-900 mb-1">Asymmetric Attention Mask</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                In autoregressive LLMs (GPT, Gemini, Claude), the token <code>after</code> redistributes strong attention weights back onto the preceding noun phrase while projecting an expectation vector for a closed landmark.
+              </p>
+            </div>
+            <span class="mt-3 text-[10px] font-mono text-slate-400">CAUSAL ATTENTION HEADS</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 font-mono font-bold flex items-center justify-center text-xs mb-2">02</div>
+              <h4 class="text-sm font-bold text-slate-900 mb-1">Polysemy Vector Clustering</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                High-dimensional embeddings do not store separate definitions for temporal, chase, or care. They occupy adjacent manifold coordinates united by a single latent spatial gradient of 'following'.
+              </p>
+            </div>
+            <span class="mt-3 text-[10px] font-mono text-slate-400">LATENT MANIFOLD CONTINUITY</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 font-mono font-bold flex items-center justify-center text-xs mb-2">03</div>
+              <h4 class="text-sm font-bold text-slate-900 mb-1">Cross-Lingual Misalignment</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                When an LLM or bilingual brain bridges English <em>after</em> to Japanese <em>後 (ato)</em>, static Japanese case particles (〜の後に) artificially truncate the kinetic vector, causing translation hallucinations.
+              </p>
+            </div>
+            <span class="mt-3 text-[10px] font-mono text-slate-400">CROSS-LINGUAL TOKEN DRIFT</span>
+          </div>
+
+        </div>
+
+        <!-- Remediation Protocol Box -->
+        <div class="p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-oxford-950 to-slate-900 text-white border border-slate-800">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-mono font-bold text-sky-300 uppercase tracking-wider">The 3-Step Cognitive Tutor Protocol</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs mt-3 text-slate-300">
+            <div>
+              <strong class="text-white block mb-0.5">Step 1: Invalidate Word-Glosses</strong>
+              Banish direct dictionary substitution (e.g.「〜のあと」禁止). Force learners to physicalise the scene.
+            </div>
+            <div>
+              <strong class="text-white block mb-0.5">Step 2: Establish the Landmark</strong>
+              Ask: <em>“Who or what walked through first?”</em> Ensure the student locates the forward point.
+            </div>
+            <div>
+              <strong class="text-white block mb-0.5">Step 3: Align the Trajector Vector</strong>
+              Ask: <em>“Are you strolling behind it, hunting it, or guarding its wake?”</em>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-200 flex justify-between items-center text-xs text-slate-400 font-mono">
+        <span>COGNITIVE DOMAIN: MACHINE INTELLIGENCE &amp; L1 INTERFERENCE</span>
+        <span>SECTION 07 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: The 10 Canon Exemplars (Cognitive Diagnostics) -->
+    <section id="corpus-bank" class="slide-frame glass-card rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-200/80 flex flex-col justify-between">
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-oxford-500">Corpus Analysis &amp; Pedagogical Diagnostics</span>
+          <span class="text-xs font-mono bg-sky-100 text-oxford-800 px-3 py-1 rounded-full font-bold">10 Exemplars Deconstructed</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2 font-serif">
+          The Expert Pedagogical Corpus
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+          A fully parsed clinical corpus designed for British educators to explain nuanced native cognitive imagery to Japanese speakers.
+        </p>
+
+        <!-- 10 Interactive Cards in Compact Grid (Auto-expands on Print) -->
+        <div class="space-y-3 max-h-[580px] overflow-y-auto pr-2 print-expand">
+          
+          <!-- Item 1 -->
+          <div class="p-4 rounded-xl bg-white border-l-4 border-l-oxford-600 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-4 justify-between items-start avoid-break">
+            <div class="space-y-1 sm:w-7/12">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-oxford-600 bg-oxford-50 px-2 py-0.5 rounded">01 &bull; Physical Pursuit</span>
+                <span class="text-xs font-semibold text-slate-400 font-mono">Kinetic Chase</span>
+              </div>
+              <div class="text-base font-bold text-slate-900 font-mono">“The police constable ran after the suspect.”</div>
+              <div class="text-xs text-slate-500">警察は容疑者を追尾した。</div>
+            </div>
+            <div class="sm:w-5/12 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <strong class="text-slate-800">Cognitive Mechanic:</strong> Trajector (officer) locks onto the wake of Landmark (suspect) with maximum kinetic acceleration along an identical escape vector.
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="p-4 rounded-xl bg-white border-l-4 border-l-oxford-600 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-4 justify-between items-start">
+            <div class="space-y-1 sm:w-7/12">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-oxford-600 bg-oxford-50 px-2 py-0.5 rounded">02 &bull; Patronymic Lineage</span>
+                <span class="text-xs font-semibold text-slate-400 font-mono">Homage / Precedent</span>
+              </div>
+              <div class="text-base font-bold text-slate-900 font-mono">“He was named after his grandfather.”</div>
+              <div class="text-xs text-slate-500">彼は祖父の名を取って命名された。</div>
+            </div>
+            <div class="sm:w-5/12 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <strong class="text-slate-800">Cognitive Mechanic:</strong> The grandfather is a historic pioneer Landmark; the child’s identity is mapped into the wake of his namesake's honourable path.
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="p-4 rounded-xl bg-white border-l-4 border-l-oxford-600 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-4 justify-between items-start">
+            <div class="space-y-1 sm:w-7/12">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-oxford-600 bg-oxford-50 px-2 py-0.5 rounded">03 &bull; Solicitous Inquest</span>
+                <span class="text-xs font-semibold text-slate-400 font-mono">British Social Register</span>
+              </div>
+              <div class="text-base font-bold text-slate-900 font-mono">“She was inquiring after your health.”</div>
+              <div class="text-xs text-slate-500">彼女はあなたの容態を気遣って尋ねていた。</div>
+            </div>
+            <div class="sm:w-5/12 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <strong class="text-slate-800">Cognitive Mechanic:</strong> Asking to trace recent personal fluctuations. The inquirer follows the subject's physical trajectory with considerate empathy.
+            </div>
+          </div>
+
+          <!-- Item 4 -->
+          <div class="p-4 rounded-xl bg-white border-l-4 border-l-oxford-600 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-4 justify-between items-start">
+            <div class="space-y-1 sm:w-7/12">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-oxford-600 bg-oxford-50 px-2 py-0.5 rounded">04 &bull; Telic Consequence</span>
+                <span class="text-xs font-semibold text-slate-400 font-mono">Cumulative Endpoint</span>
+              </div>
+              <div class="text-base font-bold text-slate-900 font-mono">“After all their endeavours, they prevailed.”</div>
+              <div class="text-xs text-slate-500">血のにじむ努力の果てに、彼らは勝利した。</div>
+            </div>
+            <div class="sm:w-5/12 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <strong class="text-slate-800">Cognitive Mechanic:</strong> <em>Endeavours</em> construct an extensive landscape of struggles. Triumph resides in the expansive clearance immediately in their wake.
+            </div>
+          </div>
+
+          <!-- Item 5 -->
+          <div class="p-4 rounded-xl bg-white border-l-4 border-l-oxford-600 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-4 justify-between items-start">
+            <div class="space-y-1 sm:w-7/12">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-oxford-600 bg-oxford-50 px-2 py-0.5 rounded">05 &bull; Inexorable Recursion</span>
+                <span class="text-xs font-semibold text-slate-400 font-mono">Systemic Failure</span>
+              </div>
+              <div class="text-base font-bold text-slate-900 font-mono">“Time after time, the algorithm collapsed.”</div>
+              <div class="text-xs text-slate-500">幾度となくシステムはダウンした。</div>
+            </div>
+            <div class="sm:w-5/12 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <strong class="text-slate-800">Cognitive Mechanic:</strong> Discrete temporal instances linked like chained beads. The occurrence of failure T₂ adheres without respite to failure T₁.
+            </div>
+          </div>
+
+          <!-- Item 6 -->
+          <div class="p-4 rounded-xl bg-white border-l-4 border-l-cambridge-600 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-4 justify-between items-start">
+            <div class="space-y-1 sm:w-7/12">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-cambridge-700 bg-cambridge-50 px-2 py-0.5 rounded">06 &bull; Protective Custody</span>
+                <span class="text-xs font-semibold text-slate-400 font-mono">Domestic Stewardship</span>
+              </div>
+              <div class="text-base font-bold text-slate-900 font-mono">“Could you look after my spaniel this weekend?”</div>
+              <div class="text-xs text-slate-500">今週末、うちの犬の世話をしてくれませんか？</div>
+            </div>
+            <div class="sm:w-5/12 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <strong class="text-slate-800">Cognitive Mechanic:</strong> Guardian assumes the rear vantage, ensuring the spaniel remains within an ongoing cocoon of visual protection.
+            </div>
+          </div>
+
+          <!-- Item 7 -->
+          <div class="p-4 rounded-xl bg-white border-l-4 border-l-cambridge-600 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-4 justify-between items-start">
+            <div class="space-y-1 sm:w-7/12">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-cambridge-700 bg-cambridge-50 px-2 py-0.5 rounded">07 &bull; Cyclical Continuity</span>
+                <span class="text-xs font-semibold text-slate-400 font-mono">Enduring Tradition</span>
+              </div>
+              <div class="text-base font-bold text-slate-900 font-mono">“Year after year, the village fete delights.”</div>
+              <div class="text-xs text-slate-500">来る年も来る年も、村祭りは人々を楽しませる。</div>
+            </div>
+            <div class="sm:w-5/12 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <strong class="text-slate-800">Cognitive Mechanic:</strong> Annual epochs passing sequentially in uniform cadence, maintaining cultural continuity.
+            </div>
+          </div>
+
+          <!-- Item 8 -->
+          <div class="p-4 rounded-xl bg-white border-l-4 border-l-cambridge-600 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-4 justify-between items-start">
+            <div class="space-y-1 sm:w-7/12">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-cambridge-700 bg-cambridge-50 px-2 py-0.5 rounded">08 &bull; Remedial Wake-Clearing</span>
+                <span class="text-xs font-semibold text-slate-400 font-mono">Spatial Hygiene</span>
+              </div>
+              <div class="text-base font-bold text-slate-900 font-mono">“Please tidy up after yourself in the kitchen.”</div>
+              <div class="text-xs text-slate-500">台所を使った後は各自で後片付けをしてください。</div>
+            </div>
+            <div class="sm:w-5/12 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <strong class="text-slate-800">Cognitive Mechanic:</strong> The user leaves a wake of clutter behind them. The command orders them to re-enter their own wake and neutralise debris.
+            </div>
+          </div>
+
+          <!-- Item 9 -->
+          <div class="p-4 rounded-xl bg-white border-l-4 border-l-cambridge-600 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-4 justify-between items-start">
+            <div class="space-y-1 sm:w-7/12">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-cambridge-700 bg-cambridge-50 px-2 py-0.5 rounded">09 &bull; Hierarchical Rank</span>
+                <span class="text-xs font-semibold text-slate-400 font-mono">Ordinal Vector</span>
+              </div>
+              <div class="text-base font-bold text-slate-900 font-mono">“English is the most spoken tongue, after Mandarin.”</div>
+              <div class="text-xs text-slate-500">英語は中国語に次いで2番目に話者数が多い。</div>
+            </div>
+            <div class="sm:w-5/12 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <strong class="text-slate-800">Cognitive Mechanic:</strong> The statistical podium is viewed as a race track. Mandarin leads the pack, and English travels immediately in second rank.
+            </div>
+          </div>
+
+          <!-- Item 10 -->
+          <div class="p-4 rounded-xl bg-white border-l-4 border-l-cambridge-600 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-4 justify-between items-start avoid-break">
+            <div class="space-y-1 sm:w-7/12">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-cambridge-700 bg-cambridge-50 px-2 py-0.5 rounded">10 &bull; Factive Subordinate Anchor</span>
+                <span class="text-xs font-semibold text-slate-400 font-mono">Syntax Tense Barrier</span>
+              </div>
+              <div class="text-base font-bold text-slate-900 font-mono">“Let us toast once the viva finishes tomorrow.”</div>
+              <div class="text-xs text-slate-500">明日口述試験が終わったら、乾杯しましょう。</div>
+            </div>
+            <div class="sm:w-5/12 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <strong class="text-slate-800">Cognitive Mechanic:</strong> <em>Viva</em> (oral exam) is pinned down as a concrete event waypoint. Tense is locked in simple present to serve as an immobile landmark.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Footer Takeaway -->
+      <div class="mt-6 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+        <div class="font-mono text-slate-600">PEDAGOGICAL SYNOPSIS: ONE CORE IMAGE &bull; INFINITE CONTEXTUAL EXTENSIONS</div>
+        <div class="flex items-center gap-1">
+          <span class="text-oxford-700 font-bold">University of London &amp; Cambridge ALTE Standards Compliant</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

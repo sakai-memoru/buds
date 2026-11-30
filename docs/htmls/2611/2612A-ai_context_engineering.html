@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生成AI活用を「Context Engineering」から捉え直す</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       基本設定 & 高コントラスト・デザイントークン
+       ========================================================= */
+    :root {
+      --ink-black: #000000;
+      --ink-primary: #0F172A;
+      --ink-secondary: #1E293B;
+      --accent-blue: #1E3A8A;
+      --accent-blue-bg: #EFF6FF;
+      --accent-green: #065F46;
+      --accent-green-bg: #F0FDF4;
+      --accent-orange: #9A3412;
+      --accent-orange-bg: #FFF7ED;
+      --accent-purple: #5B21B6;
+      --accent-purple-bg: #F5F3FF;
+      --accent-red: #991B1B;
+      --accent-red-bg: #FEF2F2;
+      --border-dark: #0F172A;
+      --border-mid: #334155;
+      --bg-white: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
+      background-color: #CBD5E1;
+      color: #0F172A;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       操作ツールバー（画面表示専用）
+       ========================================================= */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid #000000;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .toolbar-btn {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      border: 2px solid #0F172A;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .toolbar-btn:hover:not(:disabled) {
+      background-color: #E2E8F0;
+    }
+
+    .toolbar-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .toolbar-btn:disabled {
+      background-color: #94A3B8;
+      color: #1E293B;
+      cursor: not-allowed;
+    }
+
+    .toolbar-btn-primary {
+      background-color: #1D4ED8;
+      color: #FFFFFF;
+      border-color: #FFFFFF;
+    }
+
+    .toolbar-btn-primary:hover {
+      background-color: #1E40AF !important;
+    }
+
+    /* =========================================================
+       スライドコンテナ（画面表示）
+       ========================================================= */
+    .deck-container {
+      max-width: 1160px;
+      margin: 20px auto 40px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    /* 各スライド（A4横向き比率 297:210） */
+    .slide {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 1122px;
+      aspect-ratio: 297 / 210;
+      min-height: 680px;
+      background-color: #FFFFFF;
+      color: #0F172A;
+      padding: 28px 36px 20px 36px;
+      border: 2px solid #0F172A;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* 全スライド一覧表示モード */
+    body.overview-mode .slide {
+      display: flex;
+    }
+
+    /* スライドヘッダー */
+    .slide-header {
+      border-bottom: 2.5px solid #0F172A;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .slide-kicker {
+      display: inline-block;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .slide-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: #000000;
+      margin: 0;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    /* スライドフッター */
+    .slide-footer {
+      border-top: 1.5px solid #334155;
+      padding-top: 6px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1E293B;
+      flex-shrink: 0;
+    }
+
+    .slide-num {
+      font-size: 12px;
+      font-weight: 900;
+      color: #000000;
+      background-color: #F1F5F9;
+      border: 1.5px solid #0F172A;
+      padding: 1px 8px;
+      border-radius: 4px;
+    }
+
+    /* 高コントラスト情報カード */
+    .card {
+      background-color: #FFFFFF;
+      border: 2px solid #0F172A;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .card-blue {
+      background-color: #EFF6FF;
+      border: 2px solid #1E3A8A;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .card-green {
+      background-color: #F0FDF4;
+      border: 2px solid #065F46;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .card-orange {
+      background-color: #FFF7ED;
+      border: 2px solid #9A3412;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .card-purple {
+      background-color: #F5F3FF;
+      border: 2px solid #5B21B6;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .card-slate {
+      background-color: #F8FAFC;
+      border: 2px solid #0F172A;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .formula-bar {
+      background-color: #F8FAFC;
+      border: 2px solid #0F172A;
+      border-left: 6px solid #1E3A8A;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #000000;
+    }
+
+    .bullet-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: #0F172A;
+    }
+
+    .bullet-list li {
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .bullet-list li strong {
+      color: #000000;
+      font-weight: 800;
+    }
+
+    .svg-box {
+      width: 100%;
+      background-color: #FFFFFF;
+      border: 1.5px solid #0F172A;
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* テーブル（Slide 12用） */
+    .stack-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.8px;
+      color: #000000;
+    }
+
+    .stack-table th {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-weight: 800;
+      text-align: left;
+      padding: 6px 10px;
+      border: 1.5px solid #0F172A;
+    }
+
+    .stack-table td {
+      padding: 5.5px 10px;
+      border: 1.5px solid #0F172A;
+      vertical-align: middle;
+      color: #000000;
+      font-weight: 500;
+    }
+
+    .stack-table tr:nth-child(even) td {
+      background-color: #F8FAFC;
+    }
+
+    .stack-table tr.highlight-ctx td {
+      background-color: #EFF6FF;
+      font-weight: 700;
+    }
+
+    .stack-table tr.highlight-mem td {
+      background-color: #F0FDF4;
+      font-weight: 700;
+    }
+
+    .stack-table tr.highlight-har td {
+      background-color: #FFF7ED;
+      font-weight: 700;
+    }
+
+    /* モバイル対応 */
+    @media (max-width: 900px) {
+      .slide {
+        aspect-ratio: auto;
+        min-height: auto;
+        padding: 18px 16px;
+      }
+      .slide-title {
+        font-size: 17px;
+      }
+    }
+
+    /* =========================================================
+       印刷専用スタイル（A4横向き・全15スライド改ページ・高コントラスト強制）
+       ========================================================= */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 297mm;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .deck-container {
+        max-width: none !important;
+        width: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+      }
+
+      .slide {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        aspect-ratio: auto !important;
+        padding: 14mm 18mm !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background-color: #FFFFFF !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .slide:last-of-type {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide td {
+        color: #000000 !important;
+      }
+
+      .slide-kicker, .stack-table th {
+        color: #FFFFFF !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 画面操作ツールバー（印刷時は非表示） -->
+  <nav class="toolbar" aria-label="スライド操作バー">
+    <div class="flex items-center gap-3 flex-wrap">
+      <span class="font-black text-sm tracking-wide text-white">Context Engineering Slides</span>
+      <span id="slideCounter" class="bg-white text-slate-950 font-black text-xs px-2.5 py-1 rounded border border-white">1 / 15</span>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <button id="prevBtn" class="toolbar-btn" type="button" title="前のスライド (←)">◀ 前へ</button>
+      <button id="nextBtn" class="toolbar-btn" type="button" title="次のスライド (→)">次へ ▶</button>
+      <button id="toggleViewBtn" class="toolbar-btn" type="button" title="スライド表示と一覧表示を切替">一覧表示</button>
+      <button id="printBtn" class="toolbar-btn toolbar-btn-primary" type="button" title="全15スライドをA4横向きで印刷 / PDF保存">🖨 印刷 / PDF保存 (全15枚)</button>
+    </div>
+  </nav>
+
+  <!-- 全15スライドコンテナ -->
+  <main class="deck-container" id="deckContainer">
+
+    <!-- ==================== SLIDE 1: 表紙 ==================== -->
+    <section class="slide active" data-slide="1">
+      <div class="slide-body justify-between">
+        <!-- トップラベル -->
+        <div class="flex items-center justify-between border-b-2 border-slate-950 pb-2">
+          <span class="bg-slate-950 text-white text-xs font-black px-3 py-1 rounded tracking-wider">AGENTIC SYSTEMS ENGINEERING</span>
+          <span class="text-xs font-bold text-slate-900">Prompt Engineering から Context Engineering へ</span>
+        </div>
+
+        <!-- タイトルブロック -->
+        <div class="my-1">
+          <h1 class="text-3xl md:text-4xl font-black text-black leading-tight tracking-tight">
+            生成AI活用を「Context Engineering」から捉え直す
+          </h1>
+          <p class="mt-2 text-base font-bold text-slate-900 leading-snug">
+            Promptの工夫から、Context・Memory・Tools・Harness・Agent Loop・Evalsを統合する<span class="underline decoration-2 decoration-blue-900 underline-offset-4">Systems Engineering</span>へ
+          </p>
+        </div>
+
+        <!-- 全体俯瞰 抽象モデル図 (SVG) -->
+        <div class="svg-box my-1">
+          <svg viewBox="0 0 960 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="生成AI活用の全体俯瞰モデル図">
+            <defs>
+              <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+            <!-- 左：Human Intent -->
+            <rect x="18" y="65" width="165" height="145" rx="10" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.2"/>
+            <text x="100" y="102" text-anchor="middle" font-size="15" font-weight="900" fill="#1E3A8A">Human Intent</text>
+            <text x="100" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">&amp; Tacit Knowledge</text>
+            <line x1="38" y1="138" x2="162" y2="138" stroke="#1E3A8A" stroke-width="1.5"/>
+            <text x="100" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">・目的 / 価値判断</text>
+            <text x="100" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">・現場の暗黙知</text>
+            <text x="100" y="200" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">・解決すべきIssue</text>
+
+            <!-- 矢印1 -->
+            <line x1="183" y1="138" x2="226" y2="138" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr1)"/>
+
+            <!-- 中央：Systems Engineering Frame -->
+            <rect x="232" y="16" width="496" height="244" rx="12" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.5"/>
+            <rect x="232" y="16" width="496" height="32" rx="10" fill="#0F172A"/>
+            <text x="480" y="37" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FFFFFF">Agentic Systems Engineering（LLMを囲むシステム設計）</text>
+
+            <!-- 上段：Context & Memory -->
+            <rect x="252" y="64" width="218" height="62" rx="8" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="361" y="88" text-anchor="middle" font-size="14" font-weight="900" fill="#1E3A8A">Context Engineering</text>
+            <text x="361" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">高SignalなWorking Setの組立</text>
+
+            <rect x="490" y="64" width="218" height="62" rx="8" fill="#F0FDF4" stroke="#065F46" stroke-width="2"/>
+            <text x="599" y="88" text-anchor="middle" font-size="14" font-weight="900" fill="#065F46">Memory &amp; Knowledge</text>
+            <text x="599" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">永続記憶・外部知識の検索/更新</text>
+
+            <!-- 中央コア：LLM + Agent Loop -->
+            <rect x="372" y="138" width="216" height="44" rx="22" fill="#0F172A" stroke="#000000" stroke-width="2"/>
+            <text x="480" y="165" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FFFFFF">LLM + Agent Loop</text>
+
+            <!-- 下段：Tools / Harness / Evals -->
+            <rect x="252" y="194" width="142" height="52" rx="8" fill="#F5F3FF" stroke="#5B21B6" stroke-width="2"/>
+            <text x="323" y="216" text-anchor="middle" font-size="13" font-weight="900" fill="#5B21B6">Tools &amp; Skills</text>
+            <text x="323" y="235" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">外部実行能力</text>
+
+            <rect x="409" y="194" width="142" height="52" rx="8" fill="#FFF7ED" stroke="#9A3412" stroke-width="2"/>
+            <text x="480" y="216" text-anchor="middle" font-size="13" font-weight="900" fill="#9A3412">Agent Harness</text>
+            <text x="480" y="235" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">制御・ガードレール</text>
+
+            <rect x="566" y="194" width="142" height="52" rx="8" fill="#FEF2F2" stroke="#991B1B" stroke-width="2"/>
+            <text x="637" y="216" text-anchor="middle" font-size="13" font-weight="900" fill="#991B1B">Evals</text>
+            <text x="637" y="235" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">品質保証・改善ループ</text>
+
+            <!-- 矢印2 -->
+            <line x1="728" y1="138" x2="770" y2="138" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr1)"/>
+
+            <!-- 右：Domain-specific Capability -->
+            <rect x="777" y="65" width="165" height="145" rx="10" fill="#F0FDF4" stroke="#065F46" stroke-width="2.2"/>
+            <text x="859" y="100" text-anchor="middle" font-size="14.5" font-weight="900" fill="#065F46">Domain-specific</text>
+            <text x="859" y="120" text-anchor="middle" font-size="14.5" font-weight="900" fill="#065F46">Capability</text>
+            <line x1="797" y1="134" x2="921" y2="134" stroke="#065F46" stroke-width="1.5"/>
+            <text x="859" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">・検証済みOutcome</text>
+            <text x="859" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">・業務課題の解決</text>
+            <text x="859" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">・新たな知識の還流</text>
+          </svg>
+        </div>
+
+        <!-- 要点サマリー -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="card-blue">
+            <div class="text-xs font-black text-blue-950 mb-0.5">01. パラダイム転換</div>
+            <p class="text-xs font-bold text-slate-950 m-0">「Context Windowを大きくする」のではなく、次の推論に必要な高Signal情報を選択・圧縮・配置する。</p>
+          </div>
+          <div class="card-orange">
+            <div class="text-xs font-black text-orange-950 mb-0.5">02. システム全体最適化</div>
+            <p class="text-xs font-bold text-slate-950 m-0">LLM単体の賢さではなく、Context・Memory・Tools・Harness・Evalsの統合設計で能力が決まる。</p>
+          </div>
+          <div class="card-green">
+            <div class="text-xs font-black text-emerald-950 mb-0.5">03. 価値創出のゴール</div>
+            <p class="text-xs font-bold text-slate-950 m-0">汎用知能（General Intelligence）を、顧客固有の実行能力（Domain-specific Capability）へ変換する。</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">1 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 2: 1. ChatからAgentic Systemへ ==================== -->
+    <section class="slide" data-slide="2">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SECTION 01</span>
+          <h2 class="slide-title inline">1. ChatからAgentic Systemへ</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">1回の推論から反復ループへ</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- 進化段階モデル (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="生成AIの進化段階モデル">
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+            <text x="14" y="20" font-size="12" font-weight="900" fill="#0F172A">■ 利用形態の進化モデル（Request / Response型 → 自律協調システムへ）</text>
+            <!-- 5 Boxes -->
+            <rect x="14" y="34" width="162" height="64" rx="8" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+            <text x="95" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#000000">1. Chat-based AI</text>
+            <text x="95" y="81" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">単発の問答・応答</text>
+            <line x1="176" y1="66" x2="202" y2="66" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr2)"/>
+
+            <rect x="208" y="34" width="162" height="64" rx="8" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="289" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">2. Reasoning Model</text>
+            <text x="289" y="81" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">多段階の内部推論</text>
+            <line x1="370" y1="66" x2="396" y2="66" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr2)"/>
+
+            <rect x="402" y="34" width="162" height="64" rx="8" fill="#F0FDF4" stroke="#065F46" stroke-width="2"/>
+            <text x="483" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">3. Tool-using Agent</text>
+            <text x="483" y="81" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">外部ツール実行・観察</text>
+            <line x1="564" y1="66" x2="590" y2="66" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr2)"/>
+
+            <rect x="596" y="34" width="162" height="64" rx="8" fill="#FFF7ED" stroke="#9A3412" stroke-width="2"/>
+            <text x="677" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#9A3412">4. Agentic Workflow</text>
+            <text x="677" y="81" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">自律ループの業務統合</text>
+            <line x1="758" y1="66" x2="784" y2="66" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr2)"/>
+
+            <rect x="790" y="34" width="156" height="64" rx="8" fill="#F5F3FF" stroke="#5B21B6" stroke-width="2.2"/>
+            <text x="868" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#5B21B6">5. Multi-Agent</text>
+            <text x="868" y="81" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">役割分担と協調実行</text>
+          </svg>
+        </div>
+
+        <!-- Agent Loop モデル (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 158" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agent Loopモデル">
+            <text x="14" y="20" font-size="12" font-weight="900" fill="#0F172A">■ Agent Loop モデル（Goal / Intentを起点に反復しながらGoal Stateへ収束）</text>
+
+            <!-- Goal / Intent -->
+            <rect x="14" y="42" width="102" height="60" rx="8" fill="#0F172A"/>
+            <text x="65" y="68" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">Goal /</text>
+            <text x="65" y="86" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">Intent</text>
+            <line x1="116" y1="72" x2="140" y2="72" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr2)"/>
+
+            <!-- Loop Frame -->
+            <rect x="144" y="28" width="676" height="118" rx="10" fill="#F8FAFC" stroke="#1E3A8A" stroke-width="2" stroke-dasharray="6,4"/>
+            <text x="482" y="136" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1E3A8A">Iterate（Goal Stateに到達するまで状態更新・再計画を反復）</text>
+
+            <!-- 6 steps inside loop -->
+            <rect x="158" y="46" width="90" height="50" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="203" y="75" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">Plan</text>
+            <line x1="248" y1="71" x2="266" y2="71" stroke="#0F172A" stroke-width="2" marker-end="url(#arr2)"/>
+
+            <rect x="270" y="46" width="90" height="50" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="315" y="75" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">Retrieve</text>
+            <line x1="360" y1="71" x2="378" y2="71" stroke="#0F172A" stroke-width="2" marker-end="url(#arr2)"/>
+
+            <rect x="382" y="46" width="90" height="50" rx="6" fill="#F5F3FF" stroke="#5B21B6" stroke-width="2"/>
+            <text x="427" y="75" text-anchor="middle" font-size="13" font-weight="900" fill="#5B21B6">Reason</text>
+            <line x1="472" y1="71" x2="490" y2="71" stroke="#0F172A" stroke-width="2" marker-end="url(#arr2)"/>
+
+            <rect x="494" y="46" width="90" height="50" rx="6" fill="#FFF7ED" stroke="#9A3412" stroke-width="2"/>
+            <text x="539" y="75" text-anchor="middle" font-size="13" font-weight="900" fill="#9A3412">Act</text>
+            <line x1="584" y1="71" x2="602" y2="71" stroke="#0F172A" stroke-width="2" marker-end="url(#arr2)"/>
+
+            <rect x="606" y="46" width="90" height="50" rx="6" fill="#F0FDF4" stroke="#065F46" stroke-width="2"/>
+            <text x="651" y="75" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">Observe</text>
+            <line x1="696" y1="71" x2="714" y2="71" stroke="#0F172A" stroke-width="2" marker-end="url(#arr2)"/>
+
+            <rect x="718" y="46" width="90" height="50" rx="6" fill="#FEF2F2" stroke="#991B1B" stroke-width="2"/>
+            <text x="763" y="75" text-anchor="middle" font-size="13" font-weight="900" fill="#991B1B">Evaluate</text>
+
+            <!-- Feedback arrow -->
+            <path d="M 763 96 L 763 116 L 203 116 L 203 102" fill="none" stroke="#1E3A8A" stroke-width="2.2" marker-end="url(#arr2)"/>
+
+            <!-- Arrow to Goal State -->
+            <line x1="820" y1="72" x2="844" y2="72" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr2)"/>
+
+            <!-- Goal State -->
+            <rect x="848" y="42" width="98" height="60" rx="8" fill="#065F46"/>
+            <text x="897" y="68" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">Goal</text>
+            <text x="897" y="86" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">State</text>
+          </svg>
+        </div>
+
+        <!-- システム能力式 & 解説 -->
+        <div class="formula-bar">
+          System Capability ＝ Model ＋ Context ＋ Memory ＋ Tools ＋ Skills ＋ Harness ＋ Evals
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="card">
+            <div class="text-xs font-black text-black mb-1">■ 単発Inferenceから継続的実行へ</div>
+            <p class="text-xs font-semibold text-slate-900 m-0">初期の生成AIはPromptに対する1回の応答（Request / Response）が中心だった。Agentic Systemでは、複数回の推論・行動・観察・評価を自律的に回しながら目標状態へ到達する。</p>
+          </div>
+          <div class="card-blue">
+            <div class="text-xs font-black text-blue-950 mb-1">■ 長時間動作するAgentの本質は「System Capability」</div>
+            <p class="text-xs font-semibold text-slate-950 m-0">Agentの能力はLLM単体で決まらない。Harness・Context・Tools・Evals・Sandbox・State Managementを含めたシステム全体の工学設計が成否を分ける。</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">2 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 3: 2. Prompt EngineeringからContext Engineeringへ ==================== -->
+    <section class="slide" data-slide="3">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SECTION 02</span>
+          <h2 class="slide-title inline">2. Prompt EngineeringからContext Engineeringへ</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">Attention BudgetとSignal-to-Noise Ratio</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- 中心的問いと原則 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="card-blue">
+            <div class="text-xs font-black text-blue-950">Context Engineering の中心的な問い</div>
+            <div class="text-base font-black text-black mt-0.5">“What should be in the context right now?”</div>
+          </div>
+          <div class="card-orange">
+            <div class="text-xs font-black text-orange-950">設計の大原則（長文投入の罠を避ける）</div>
+            <div class="text-base font-black text-black mt-0.5">More Context ≠ Better Context</div>
+          </div>
+        </div>
+
+        <!-- 抽象パイプライン図 (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Context Engineeringパイプライン図">
+            <defs>
+              <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+
+            <!-- 左：多源入力 -->
+            <rect x="12" y="12" width="292" height="204" rx="10" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+            <rect x="12" y="12" width="292" height="28" rx="8" fill="#0F172A"/>
+            <text x="158" y="31" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">推論時に入り得る多源情報（Raw Inputs）</text>
+
+            <text x="24" y="58" font-size="11.5" font-weight="700" fill="#0F172A">• System Instructions / User Intent</text>
+            <text x="24" y="78" font-size="11.5" font-weight="700" fill="#0F172A">• Conversation History</text>
+            <text x="24" y="98" font-size="11.5" font-weight="700" fill="#0F172A">• Retrieved Documents / Domain Knowledge</text>
+            <text x="24" y="118" font-size="11.5" font-weight="700" fill="#0F172A">• Tool Definitions / Skills</text>
+            <text x="24" y="138" font-size="11.5" font-weight="700" fill="#0F172A">• Tool Results / Intermediate Results</text>
+            <text x="24" y="158" font-size="11.5" font-weight="700" fill="#0F172A">• Current State / Memory</text>
+            <rect x="24" y="172" width="268" height="32" rx="6" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.5"/>
+            <text x="158" y="192" text-anchor="middle" font-size="11" font-weight="900" fill="#991B1B">全部入れるとNoise増大・関連情報が埋没</text>
+
+            <!-- 矢印 -->
+            <line x1="304" y1="114" x2="334" y2="114" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr3)"/>
+
+            <!-- 中央：6段階処理パイプライン -->
+            <rect x="340" y="12" width="372" height="204" rx="10" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.2"/>
+            <rect x="340" y="12" width="372" height="28" rx="8" fill="#1E3A8A"/>
+            <text x="526" y="31" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">Context Engineering Pipeline（選択・圧縮・配置）</text>
+
+            <!-- 3x2 grid of steps -->
+            <rect x="356" y="54" width="102" height="58" rx="7" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="407" y="78" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">1. Select</text>
+            <text x="407" y="98" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">必要源を選定</text>
+            <line x1="458" y1="83" x2="472" y2="83" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <rect x="475" y="54" width="102" height="58" rx="7" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="526" y="78" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">2. Retrieve</text>
+            <text x="526" y="98" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">動的に検索取得</text>
+            <line x1="577" y1="83" x2="591" y2="83" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <rect x="594" y="54" width="102" height="58" rx="7" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="645" y="78" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">3. Filter</text>
+            <text x="645" y="98" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">不要Noise除外</text>
+
+            <rect x="356" y="136" width="102" height="58" rx="7" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="407" y="160" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">4. Compress</text>
+            <text x="407" y="180" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">要約・高密度化</text>
+            <line x1="458" y1="165" x2="472" y2="165" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <rect x="475" y="136" width="102" height="58" rx="7" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="526" y="160" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">5. Structure</text>
+            <text x="526" y="180" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">構造化・形式化</text>
+            <line x1="577" y1="165" x2="591" y2="165" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <rect x="594" y="136" width="102" height="58" rx="7" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="645" y="160" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">6. Place</text>
+            <text x="645" y="180" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">最適位置へ配置</text>
+
+            <!-- 折り返し矢印 -->
+            <path d="M 645 112 L 645 124 L 407 124 L 407 132" fill="none" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <!-- 矢印 -->
+            <line x1="712" y1="114" x2="742" y2="114" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr3)"/>
+
+            <!-- 右：High-Signal Context -->
+            <rect x="748" y="34" width="200" height="160" rx="10" fill="#F0FDF4" stroke="#065F46" stroke-width="2.5"/>
+            <text x="848" y="68" text-anchor="middle" font-size="15" font-weight="900" fill="#065F46">High-Signal</text>
+            <text x="848" y="88" text-anchor="middle" font-size="15" font-weight="900" fill="#065F46">Context</text>
+            <line x1="768" y1="102" x2="928" y2="102" stroke="#065F46" stroke-width="1.5"/>
+            <text x="848" y="126" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">高 Signal-to-Noise Ratio</text>
+            <text x="848" y="148" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">Attention Budgetの最適化</text>
+            <text x="848" y="170" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065F46">→ 高精度な次推論を実現</text>
+          </svg>
+        </div>
+
+        <!-- 対比サマリー -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="card">
+            <div class="text-xs font-black text-black mb-1">■ 従来の Prompt Engineering</div>
+            <p class="text-xs font-semibold text-slate-900 m-0">「LLMにどのようなInstruction（指示文）を与えるか」という表現の工夫が中心。静的な単発タスクには有効だが、複雑なAgentic AIには不十分。</p>
+          </div>
+          <div class="card-green">
+            <div class="text-xs font-black text-emerald-950 mb-1">■ 新しい Context Engineering</div>
+            <p class="text-xs font-semibold text-slate-950 m-0">Context Lengthの拡大ではなく、限られた<strong>Attention Budget</strong>を重要情報に配分するための「選択・圧縮・配置」のシステム設計。</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">3 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 4: 3. Contextとは「会話履歴」だけではない ==================== -->
+    <section class="slide" data-slide="4">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SECTION 03</span>
+          <h2 class="slide-title inline">3. Contextとは「会話履歴」だけではない</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">推論ごとに動的に組み立てるWorking Set</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- 構造式モデル -->
+        <div class="grid grid-cols-12 gap-3 items-stretch">
+          <div class="col-span-3 card-orange flex flex-col justify-center">
+            <div class="text-xs font-black text-orange-950">狭い誤解</div>
+            <div class="text-sm font-black text-black mt-0.5">Context ≠ Prompt History</div>
+          </div>
+          <div class="col-span-9 formula-bar flex flex-col justify-center">
+            <div class="text-xs font-black text-blue-950">Agentic System における本来の定義</div>
+            <div class="text-sm font-black text-black mt-0.5">Context ＝ Instructions ＋ State ＋ Retrieved Knowledge ＋ Memory ＋ Tool Info ＋ Observations ＋ Intermediate Results</div>
+          </div>
+        </div>
+
+        <!-- Working Set Assembly図 (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 222" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Working Set Assembly図">
+            <defs>
+              <marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+
+            <!-- 左：外部ソース群 -->
+            <text x="16" y="20" font-size="12" font-weight="900" fill="#0F172A">■ 各種情報ソース（すべてを常に詰め込まない）</text>
+
+            <rect x="16" y="32" width="228" height="40" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="130" y="57" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1E3A8A">External Knowledge Store (RAG)</text>
+
+            <rect x="16" y="82" width="228" height="40" rx="6" fill="#F0FDF4" stroke="#065F46" stroke-width="2"/>
+            <text x="130" y="107" text-anchor="middle" font-size="12.5" font-weight="900" fill="#065F46">Long-term Memory Store</text>
+
+            <rect x="16" y="132" width="228" height="40" rx="6" fill="#F5F3FF" stroke="#5B21B6" stroke-width="2"/>
+            <text x="130" y="157" text-anchor="middle" font-size="12.5" font-weight="900" fill="#5B21B6">Tools / External APIs / DB</text>
+
+            <rect x="16" y="180" width="228" height="34" rx="6" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+            <text x="130" y="201" text-anchor="middle" font-size="12" font-weight="800" fill="#0F172A">State / Instructions / History</text>
+
+            <!-- 矢印（On-demand Retrieval & Filtering） -->
+            <line x1="244" y1="52" x2="328" y2="95" stroke="#1E3A8A" stroke-width="2.2" marker-end="url(#arr4)"/>
+            <line x1="244" y1="102" x2="328" y2="112" stroke="#065F46" stroke-width="2.2" marker-end="url(#arr4)"/>
+            <line x1="244" y1="152" x2="328" y2="130" stroke="#5B21B6" stroke-width="2.2" marker-end="url(#arr4)"/>
+            <line x1="244" y1="197" x2="328" y2="148" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr4)"/>
+
+            <rect x="255" y="18" width="110" height="22" rx="4" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.5"/>
+            <text x="310" y="33" text-anchor="middle" font-size="10.5" font-weight="900" fill="#9A3412">On-demand取得</text>
+
+            <!-- 中央：Context Assembler -->
+            <rect x="336" y="42" width="256" height="148" rx="10" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.5"/>
+            <rect x="336" y="42" width="256" height="30" rx="8" fill="#1E3A8A"/>
+            <text x="464" y="62" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">Context Assembly（Working Set）</text>
+            <text x="464" y="94" text-anchor="middle" font-size="12" font-weight="800" fill="#0F172A">・そのInferenceに必要な情報だけ抽出</text>
+            <text x="464" y="116" text-anchor="middle" font-size="12" font-weight="800" fill="#0F172A">・Tool結果も高Signal部分のみ返却</text>
+            <text x="464" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="#0F172A">・推論ステップ毎に動的に再構成</text>
+            <rect x="356" y="152" width="216" height="26" rx="5" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/>
+            <text x="464" y="169" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1E3A8A">Context ＝ 推論時の作業台</text>
+
+            <!-- 矢印 -->
+            <line x1="592" y1="116" x2="646" y2="116" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr4)"/>
+
+            <!-- 右：Single Inference -->
+            <rect x="654" y="42" width="290" height="148" rx="10" fill="#F0FDF4" stroke="#065F46" stroke-width="2.5"/>
+            <rect x="654" y="42" width="290" height="30" rx="8" fill="#065F46"/>
+            <text x="799" y="62" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">LLM Inference（Step N）</text>
+            <text x="799" y="96" text-anchor="middle" font-size="13" font-weight="900" fill="#000000">Next Reasoning / Action</text>
+            <text x="799" y="122" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">・雑音のない高密度な入力で推論</text>
+            <text x="799" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">・得られたObservation / 中間結果を</text>
+            <text x="799" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">　次ステップのAssemblyへ反映</text>
+          </svg>
+        </div>
+
+        <!-- 要点カード -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="card">
+            <div class="text-xs font-black text-black mb-0.5">1. 都度Assemblyする工学</div>
+            <p class="text-xs font-semibold text-slate-900 m-0">すべての情報を最初からContext Windowに詰め込まず、次の推論に必要な情報だけをその都度組み立てる。</p>
+          </div>
+          <div class="card-blue">
+            <div class="text-xs font-black text-blue-950 mb-0.5">2. Retrieval（RAG）の役割</div>
+            <p class="text-xs font-semibold text-slate-950 m-0">外部Knowledge Storeから必要な瞬間に必要情報だけを取り出し、Working Contextへ注入する。</p>
+          </div>
+          <div class="card-purple">
+            <div class="text-xs font-black text-purple-950 mb-0.5">3. Tool出力のSignal設計</div>
+            <p class="text-xs font-semibold text-slate-950 m-0">Toolや外部データの生出力を丸ごと流さず、高Signalな結果だけを整形してモデルへ戻す設計が不可欠。</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">4 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 5: 4. Memory EngineeringはContext Engineeringと分けて考える ==================== -->
+    <section class="slide" data-slide="5">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SECTION 04</span>
+          <h2 class="slide-title inline">4. Memory EngineeringはContext Engineeringと分けて考える</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">単一推論の作業領域 vs 時間横断の永続記憶</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- 2層分離モデル (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ContextとMemoryの2層分離モデル">
+            <defs>
+              <marker id="arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+
+            <!-- 上層：Context Layer -->
+            <rect x="16" y="14" width="928" height="92" rx="10" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.2"/>
+            <rect x="16" y="14" width="215" height="92" rx="8" fill="#1E3A8A"/>
+            <text x="123" y="50" text-anchor="middle" font-size="14" font-weight="900" fill="#FFFFFF">Context Engineering</text>
+            <text x="123" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">【単一Inferenceのスコープ】</text>
+            <text x="123" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#DBEAFE">今この推論で見る情報</text>
+
+            <rect x="258" y="34" width="236" height="52" rx="8" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="376" y="56" text-anchor="middle" font-size="13.5" font-weight="900" fill="#1E3A8A">Working Context</text>
+            <text x="376" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">一時的・高Signalな推論入力</text>
+
+            <line x1="494" y1="60" x2="554" y2="60" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr5)"/>
+
+            <rect x="562" y="34" width="170" height="52" rx="8" fill="#0F172A"/>
+            <text x="647" y="65" text-anchor="middle" font-size="14" font-weight="900" fill="#FFFFFF">LLM Inference</text>
+
+            <line x1="732" y1="60" x2="778" y2="60" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr5)"/>
+
+            <rect x="786" y="34" width="142" height="52" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+            <text x="857" y="56" text-anchor="middle" font-size="12.5" font-weight="900" fill="#000000">Output /</text>
+            <text x="857" y="74" text-anchor="middle" font-size="12.5" font-weight="900" fill="#000000">Observation</text>
+
+            <!-- 層間フロー矢印 -->
+            <line x1="376" y1="138" x2="376" y2="92" stroke="#065F46" stroke-width="2.8" marker-end="url(#arr5)"/>
+            <rect x="386" y="108" width="110" height="22" rx="4" fill="#F0FDF4" stroke="#065F46" stroke-width="1.5"/>
+            <text x="441" y="123" text-anchor="middle" font-size="11" font-weight="900" fill="#065F46">▲ Retrieval</text>
+
+            <path d="M 857 86 L 857 120 L 647 120 L 647 134" fill="none" stroke="#9A3412" stroke-width="2.4" marker-end="url(#arr5)"/>
+            <rect x="706" y="108" width="136" height="22" rx="4" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.5"/>
+            <text x="774" y="123" text-anchor="middle" font-size="11" font-weight="900" fill="#9A3412">▼ Write / Update</text>
+
+            <!-- 下層：Memory Layer -->
+            <rect x="16" y="138" width="928" height="86" rx="10" fill="#F0FDF4" stroke="#065F46" stroke-width="2.2"/>
+            <rect x="16" y="138" width="215" height="86" rx="8" fill="#065F46"/>
+            <text x="123" y="170" text-anchor="middle" font-size="14" font-weight="900" fill="#FFFFFF">Memory Engineering</text>
+            <text x="123" y="191" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">【Interaction横断のスコープ】</text>
+            <text x="123" y="210" text-anchor="middle" font-size="11" font-weight="700" fill="#DCFCE7">将来に向けて保持・更新</text>
+
+            <!-- 5 Memory Ops -->
+            <rect x="252" y="156" width="116" height="50" rx="7" fill="#FFFFFF" stroke="#065F46" stroke-width="2"/>
+            <text x="310" y="178" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">1. Write</text>
+            <text x="310" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">記憶の選別書込</text>
+            <line x1="368" y1="181" x2="386" y2="181" stroke="#065F46" stroke-width="2" marker-end="url(#arr5)"/>
+
+            <rect x="390" y="156" width="116" height="50" rx="7" fill="#FFFFFF" stroke="#065F46" stroke-width="2"/>
+            <text x="448" y="178" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">2. Store</text>
+            <text x="448" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">構造化永続保存</text>
+            <line x1="506" y1="181" x2="524" y2="181" stroke="#065F46" stroke-width="2" marker-end="url(#arr5)"/>
+
+            <rect x="528" y="156" width="116" height="50" rx="7" fill="#FFFFFF" stroke="#065F46" stroke-width="2"/>
+            <text x="586" y="178" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">3. Retrieve</text>
+            <text x="586" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">必要時に検索</text>
+            <line x1="644" y1="181" x2="662" y2="181" stroke="#065F46" stroke-width="2" marker-end="url(#arr5)"/>
+
+            <rect x="666" y="156" width="116" height="50" rx="7" fill="#FFFFFF" stroke="#065F46" stroke-width="2"/>
+            <text x="724" y="178" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">4. Update</text>
+            <text x="724" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">陳腐化情報の更新</text>
+            <line x1="782" y1="181" x2="800" y2="181" stroke="#065F46" stroke-width="2" marker-end="url(#arr5)"/>
+
+            <rect x="804" y="156" width="124" height="50" rx="7" fill="#FEF2F2" stroke="#991B1B" stroke-width="2"/>
+            <text x="866" y="178" text-anchor="middle" font-size="13" font-weight="900" fill="#991B1B">5. Forget</text>
+            <text x="866" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">不要記憶の忘却</text>
+          </svg>
+        </div>
+
+        <!-- 情報フロー式 -->
+        <div class="formula-bar">
+          基本構造： Long-term Memory ──(Retrieval)──▶ Working Context ──▶ Inference
+        </div>
+
+        <!-- 設計論点 -->
+        <div class="card">
+          <div class="text-xs font-black text-black mb-1.5">■ Memory Engineering で設計すべき5つの論点（何でも保存すれば良いわけではない）</div>
+          <div class="grid grid-cols-5 gap-2 text-center">
+            <div class="bg-slate-50 border border-slate-900 rounded p-2">
+              <div class="text-xs font-black text-blue-950">① 何を記憶するか</div>
+              <div class="text-[11px] font-bold text-slate-900 mt-0.5">再利用価値の高い事実・嗜好</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-900 rounded p-2">
+              <div class="text-xs font-black text-blue-950">② 何を記憶しないか</div>
+              <div class="text-[11px] font-bold text-slate-900 mt-0.5">一時情報・機密・ノイズの除外</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-900 rounded p-2">
+              <div class="text-xs font-black text-emerald-950">③ いつRetrieveするか</div>
+              <div class="text-[11px] font-bold text-slate-900 mt-0.5">トリガー条件と検索精度</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-900 rounded p-2">
+              <div class="text-xs font-black text-orange-950">④ どうUpdateするか</div>
+              <div class="text-[11px] font-bold text-slate-900 mt-0.5">矛盾解消と最新状態への上書</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-900 rounded p-2">
+              <div class="text-xs font-black text-red-900">⑤ どうForgetするか</div>
+              <div class="text-[11px] font-bold text-slate-900 mt-0.5">期限切れ・不要記憶の廃棄</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">5 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 6: 5. Knowledge EngineeringがContextの品質を決める ==================== -->
+    <section class="slide" data-slide="6">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SECTION 05</span>
+          <h2 class="slide-title inline">5. Knowledge EngineeringがContextの品質を決める</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">Human Knowledge → Machine-Consumable Knowledge</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- 知識変換パイプライン (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="知識変換パイプライン図">
+            <defs>
+              <marker id="arr6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+            <text x="16" y="22" font-size="12" font-weight="900" fill="#0F172A">■ 暗黙知からHigh-Signal Contextへの変換パイプライン</text>
+
+            <!-- 6段階ボックス -->
+            <rect x="14" y="42" width="136" height="90" rx="8" fill="#FFF7ED" stroke="#9A3412" stroke-width="2.2"/>
+            <text x="82" y="72" text-anchor="middle" font-size="13" font-weight="900" fill="#9A3412">Tacit</text>
+            <text x="82" y="90" text-anchor="middle" font-size="13" font-weight="900" fill="#9A3412">Knowledge</text>
+            <text x="82" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">現場の暗黙知</text>
+            <line x1="150" y1="87" x2="170" y2="87" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr6)"/>
+
+            <rect x="174" y="42" width="136" height="90" rx="8" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+            <text x="242" y="78" text-anchor="middle" font-size="12.5" font-weight="900" fill="#000000">Externalization</text>
+            <text x="242" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">言語化・形式化</text>
+            <line x1="310" y1="87" x2="330" y2="87" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr6)"/>
+
+            <rect x="334" y="42" width="136" height="90" rx="8" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="402" y="72" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1E3A8A">Structured</text>
+            <text x="402" y="90" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1E3A8A">Knowledge</text>
+            <text x="402" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">スキーマ・ルール化</text>
+            <line x1="470" y1="87" x2="490" y2="87" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr6)"/>
+
+            <rect x="494" y="42" width="136" height="90" rx="8" fill="#F0FDF4" stroke="#065F46" stroke-width="2"/>
+            <text x="562" y="72" text-anchor="middle" font-size="12.5" font-weight="900" fill="#065F46">Knowledge</text>
+            <text x="562" y="90" text-anchor="middle" font-size="12.5" font-weight="900" fill="#065F46">Base</text>
+            <text x="562" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">検索可能な基盤整備</text>
+            <line x1="630" y1="87" x2="650" y2="87" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr6)"/>
+
+            <rect x="654" y="42" width="136" height="90" rx="8" fill="#F5F3FF" stroke="#5B21B6" stroke-width="2"/>
+            <text x="722" y="78" text-anchor="middle" font-size="13" font-weight="900" fill="#5B21B6">Retrieval</text>
+            <text x="722" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">状況に応じた抽出</text>
+            <line x1="790" y1="87" x2="810" y2="87" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr6)"/>
+
+            <rect x="814" y="42" width="132" height="90" rx="8" fill="#0F172A"/>
+            <text x="880" y="78" text-anchor="middle" font-size="14" font-weight="900" fill="#FFFFFF">Context</text>
+            <text x="880" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#DBEAFE">推論へ高Signal供給</text>
+
+            <!-- 下部ブラケット注釈 -->
+            <line x1="14" y1="148" x2="630" y2="148" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="322" y="166" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1E3A8A">Human Knowledge ──▶ Machine-Consumable Knowledge（企業の競争優位の源泉）</text>
+          </svg>
+        </div>
+
+        <!-- 現場の暗黙知例 -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="card-orange">
+            <div class="text-xs font-black text-orange-950 mb-1">暗黙知の例①：顧客固有の判断基準</div>
+            <p class="text-xs font-bold text-slate-950 m-0">「このCustomerの場合、表面上のこの数字だけでは判断しない（過去の経緯や商習慣を踏まえて解釈する）」</p>
+          </div>
+          <div class="card-orange">
+            <div class="text-xs font-black text-orange-950 mb-1">暗黙知の例②：例外時の着眼点</div>
+            <p class="text-xs font-bold text-slate-950 m-0">「このExceptionが起きた場合、ベテランはまずこのログとこの前提条件を確認する」</p>
+          </div>
+          <div class="card-orange">
+            <div class="text-xs font-black text-orange-950 mb-1">暗黙知の例③：マニュアル外の分岐</div>
+            <p class="text-xs font-bold text-slate-950 m-0">「公式Manualには書かれていないが、この複合条件に該当するなら実務上こちらを選ぶ」</p>
+          </div>
+        </div>
+
+        <!-- 核心メッセージ -->
+        <div class="card-blue">
+          <div class="text-xs font-black text-blue-950 mb-0.5">■ 生成AI時代における本質的な競争力</div>
+          <p class="text-xs font-bold text-slate-950 m-0">Retrievalの品質は元となるKnowledgeの品質を超えられない。LLM自体を賢くすること以上に、<strong>企業のDomain KnowledgeをLLMが機械可読（Machine-Consumable）に利用できる形へ整備するEngineering</strong>が、他社が模倣できない競争力となる。</p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">6 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 7: 6 & 7. Agent Harness と Bounded Autonomy ==================== -->
+    <section class="slide" data-slide="7">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SECTION 06 &amp; 07</span>
+          <h2 class="slide-title inline">6 &amp; 7. Agent Harness と Bounded Autonomy</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">自由な自律ではなく「制御された自律性」</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- 能力方程式 -->
+        <div class="formula-bar">
+          Production-Ready Agent ＝ Model Capability × Context Quality × Harness Reliability
+          <span class="text-xs font-extrabold text-red-900 ml-3">（※ Powerful Model ＋ Weak Harness は本番不可）</span>
+        </div>
+
+        <!-- Harness Scaffolding & Loop制約 抽象モデル図 (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agent HarnessとBounded Autonomyの構造図">
+            <defs>
+              <marker id="arr7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+
+            <!-- 左：Agent Harness Scaffolding -->
+            <rect x="12" y="10" width="512" height="200" rx="10" fill="#FFF7ED" stroke="#9A3412" stroke-width="2.5"/>
+            <rect x="12" y="10" width="512" height="28" rx="8" fill="#9A3412"/>
+            <text x="268" y="29" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">Agent Harness（実行のReliabilityを担う周囲のScaffolding）</text>
+
+            <!-- 外周：Harness機能8種 -->
+            <rect x="26" y="48" width="114" height="32" rx="5" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.6"/>
+            <text x="83" y="68" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">Tool Calling</text>
+
+            <rect x="148" y="48" width="114" height="32" rx="5" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.6"/>
+            <text x="205" y="68" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">Runtime Loop</text>
+
+            <rect x="270" y="48" width="114" height="32" rx="5" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.6"/>
+            <text x="327" y="68" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">Retry / Timeout</text>
+
+            <rect x="392" y="48" width="118" height="32" rx="5" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.6"/>
+            <text x="451" y="68" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">Guardrails</text>
+
+            <!-- 内側コア：Model + Context -->
+            <rect x="116" y="92" width="304" height="58" rx="8" fill="#0F172A"/>
+            <text x="268" y="116" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FFFFFF">LLM Model ＋ Working Context</text>
+            <text x="268" y="137" text-anchor="middle" font-size="11" font-weight="700" fill="#DBEAFE">推論の知能はHarnessの枠内で安全に実行される</text>
+
+            <rect x="26" y="162" width="114" height="34" rx="5" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.6"/>
+            <text x="83" y="183" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">Error Handling</text>
+
+            <rect x="148" y="162" width="114" height="34" rx="5" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.6"/>
+            <text x="205" y="183" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">Cost Control</text>
+
+            <rect x="270" y="162" width="114" height="34" rx="5" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.6"/>
+            <text x="327" y="183" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">State Mgmt</text>
+
+            <rect x="392" y="162" width="118" height="34" rx="5" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.8"/>
+            <text x="451" y="183" text-anchor="middle" font-size="11" font-weight="900" fill="#991B1B">Escalation</text>
+
+            <!-- 右：Workflow vs Bounded Agent Loop -->
+            <rect x="540" y="10" width="408" height="200" rx="10" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.2"/>
+            <rect x="540" y="10" width="408" height="28" rx="8" fill="#0F172A"/>
+            <text x="744" y="29" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">Static Workflow vs Bounded Agent Loop</text>
+
+            <!-- Static Workflow -->
+            <text x="556" y="56" font-size="11.5" font-weight="900" fill="#0F172A">① Static Workflow（人間が固定手順を定義）</text>
+            <rect x="556" y="64" width="100" height="28" rx="5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+            <text x="606" y="82" text-anchor="middle" font-size="11" font-weight="800" fill="#000000">Step A</text>
+            <line x1="656" y1="78" x2="682" y2="78" stroke="#0F172A" stroke-width="2" marker-end="url(#arr7)"/>
+            <rect x="686" y="64" width="100" height="28" rx="5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+            <text x="736" y="82" text-anchor="middle" font-size="11" font-weight="800" fill="#000000">Step B</text>
+            <line x1="786" y1="78" x2="812" y2="78" stroke="#0F172A" stroke-width="2" marker-end="url(#arr7)"/>
+            <rect x="816" y="64" width="114" height="28" rx="5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+            <text x="873" y="82" text-anchor="middle" font-size="11" font-weight="800" fill="#000000">Step C</text>
+
+            <!-- Bounded Agent Loop -->
+            <text x="556" y="114" font-size="11.5" font-weight="900" fill="#1E3A8A">② Bounded Agent Loop（制約された範囲で自律反復）</text>
+            <rect x="556" y="122" width="374" height="32" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="743" y="142" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1E3A8A">Goal → Plan → Action → Observation → Re-plan</text>
+
+            <!-- 境界制約ボックス -->
+            <rect x="556" y="162" width="374" height="38" rx="6" fill="#F0FDF4" stroke="#065F46" stroke-width="1.8"/>
+            <text x="743" y="177" text-anchor="middle" font-size="10.5" font-weight="900" fill="#065F46">Harness側で設計するBounded Autonomy制約：</text>
+            <text x="743" y="193" text-anchor="middle" font-size="10.2" font-weight="800" fill="#0F172A">Stop Conditions / Max Iterations / Budget / Tool Permissions / Validation / Human Escalation</text>
+          </svg>
+        </div>
+
+        <!-- 下段補足 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="card-orange">
+            <div class="text-xs font-black text-orange-950 mb-0.5">■ Controlled Autonomy（制御された自律性）</div>
+            <p class="text-xs font-semibold text-slate-950 m-0">Production Systemで求められるのは無制限の自由ではない。Harness Engineeringにより「実行の確実性（Reliability）」と安全境界を担保する。</p>
+          </div>
+          <div class="card-blue">
+            <div class="text-xs font-black text-blue-950 mb-0.5">■ Bounded Autonomy の設計価値</div>
+            <p class="text-xs font-semibold text-slate-950 m-0">終了条件・最大反復数・予算・権限・検証ルール・人間へのエスカレーションを明示することで、初めて業務で使えるAgent Loopになる。</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">7 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 8: 8. GeneratorとEvaluatorの分離 & Context Isolation ==================== -->
+    <section class="slide" data-slide="8">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SECTION 08</span>
+          <h2 class="slide-title inline">8. GeneratorとEvaluatorの分離 &amp; Context Isolation</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">役割分解によるSignal-to-Noise Ratio管理</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- 上段：生成・評価分離モデル (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GeneratorとEvaluatorの分離モデル">
+            <defs>
+              <marker id="arr8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+            <text x="16" y="20" font-size="12" font-weight="900" fill="#0F172A">■ 生成と評価の分離構造（1つのAgentに「作る・評価する・直す」を背負わせない）</text>
+
+            <rect x="20" y="38" width="166" height="54" rx="8" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.2"/>
+            <text x="103" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">Generator Agent</text>
+            <text x="103" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">成果物の生成に専念</text>
+            <line x1="186" y1="65" x2="218" y2="65" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr8)"/>
+
+            <rect x="224" y="38" width="128" height="54" rx="8" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+            <text x="288" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#000000">Artifact</text>
+            <text x="288" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">中間・最終成果物</text>
+            <line x1="352" y1="65" x2="384" y2="65" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr8)"/>
+
+            <rect x="390" y="38" width="186" height="54" rx="8" fill="#FEF2F2" stroke="#991B1B" stroke-width="2.2"/>
+            <text x="483" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#991B1B">Evaluator / Critic Agent</text>
+            <text x="483" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">独立した基準で厳格検証</text>
+            <line x1="576" y1="65" x2="608" y2="65" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr8)"/>
+
+            <rect x="614" y="38" width="136" height="54" rx="8" fill="#FFF7ED" stroke="#9A3412" stroke-width="2"/>
+            <text x="682" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#9A3412">Feedback</text>
+            <text x="682" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">具体的な欠陥指摘</text>
+            <line x1="750" y1="65" x2="782" y2="65" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr8)"/>
+
+            <rect x="788" y="38" width="152" height="54" rx="8" fill="#F0FDF4" stroke="#065F46" stroke-width="2.2"/>
+            <text x="864" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">Revision</text>
+            <text x="864" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">修正・品質収束</text>
+
+            <!-- 還流矢印 -->
+            <path d="M 864 92 L 864 114 L 103 114 L 103 98" fill="none" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arr8)"/>
+            <text x="483" y="110" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1E3A8A">基準を満たすまで反復改善（客観的評価の維持）</text>
+          </svg>
+        </div>
+
+        <!-- 下段：Role Decomposition & Context Isolation (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 154" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Role DecompositionとContext Isolationモデル">
+            <text x="16" y="20" font-size="12" font-weight="900" fill="#0F172A">■ Role Decomposition &amp; Context Isolation（各SubAgentへ必要なContextだけを分離供給）</text>
+
+            <!-- Orchestrator / Main -->
+            <rect x="16" y="42" width="166" height="94" rx="8" fill="#0F172A"/>
+            <text x="99" y="72" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">Main Orchestrator</text>
+            <text x="99" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#DBEAFE">全Contextを1つに</text>
+            <text x="99" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#DBEAFE">抱え込まない設計</text>
+
+            <!-- 分岐矢印 -->
+            <line x1="182" y1="89" x2="232" y2="89" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr8)"/>
+
+            <!-- 5 SubAgents with Isolated Context -->
+            <rect x="240" y="34" width="132" height="110" rx="8" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="306" y="56" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1E3A8A">Planner</text>
+            <rect x="250" y="66" width="112" height="68" rx="5" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/>
+            <text x="306" y="86" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">Isolated Context</text>
+            <text x="306" y="104" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">Goal・制約条件</text>
+            <text x="306" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">全体タスク構造</text>
+
+            <rect x="384" y="34" width="132" height="110" rx="8" fill="#F0FDF4" stroke="#065F46" stroke-width="2"/>
+            <text x="450" y="56" text-anchor="middle" font-size="12.5" font-weight="900" fill="#065F46">Researcher</text>
+            <rect x="394" y="66" width="112" height="68" rx="5" fill="#FFFFFF" stroke="#065F46" stroke-width="1.5"/>
+            <text x="450" y="86" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">Isolated Context</text>
+            <text x="450" y="104" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">検索クエリ・KB</text>
+            <text x="450" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">参照ソース群</text>
+
+            <rect x="528" y="34" width="132" height="110" rx="8" fill="#F5F3FF" stroke="#5B21B6" stroke-width="2"/>
+            <text x="594" y="56" text-anchor="middle" font-size="12.5" font-weight="900" fill="#5B21B6">Generator</text>
+            <rect x="538" y="66" width="112" height="68" rx="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.5"/>
+            <text x="594" y="86" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">Isolated Context</text>
+            <text x="594" y="104" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">要約済み調査結果</text>
+            <text x="594" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">出力仕様・形式</text>
+
+            <rect x="672" y="34" width="132" height="110" rx="8" fill="#FFF7ED" stroke="#9A3412" stroke-width="2"/>
+            <text x="738" y="56" text-anchor="middle" font-size="12.5" font-weight="900" fill="#9A3412">Reviewer</text>
+            <rect x="682" y="66" width="112" height="68" rx="5" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.5"/>
+            <text x="738" y="86" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">Isolated Context</text>
+            <text x="738" y="104" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">生成Artifact</text>
+            <text x="738" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">品質チェック観点</text>
+
+            <rect x="816" y="34" width="130" height="110" rx="8" fill="#FEF2F2" stroke="#991B1B" stroke-width="2"/>
+            <text x="881" y="56" text-anchor="middle" font-size="12.5" font-weight="900" fill="#991B1B">Evaluator</text>
+            <rect x="826" y="66" width="110" height="68" rx="5" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.5"/>
+            <text x="881" y="86" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">Isolated Context</text>
+            <text x="881" y="104" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">Rubric・要件</text>
+            <text x="881" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">Pass/Fail判定</text>
+          </svg>
+        </div>
+
+        <div class="card-blue">
+          <p class="text-xs font-bold text-slate-950 m-0">
+            <strong>Context Separation の本質的メリット：</strong> Multi-Agent化の利点は単なる並列処理ではない。各SubAgentのContextを分離（Isolation）し、担当タスクに必要な情報だけを供給することで、Context汚染を防ぎ<strong>Signal-to-Noise Ratioを高く維持</strong>できる。
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">8 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 9: 9. Assessmentは「Evals」として工学化する ==================== -->
+    <section class="slide" data-slide="9">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SECTION 09</span>
+          <h2 class="slide-title inline">9. Assessmentは「Evals」として工学化する</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">Non-deterministic出力に対するQuality Gate</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- 問題提起バー -->
+        <div class="formula-bar">
+          生成AIの出力は Non-deterministic（非決定的） ──▶ 「一度動いたから完成」とは言えない。EvalsをAgent Lifecycleへ組み込む。
+        </div>
+
+        <!-- Quality Gateモデル (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Evals Quality Gateモデル">
+            <defs>
+              <marker id="arr9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+            <text x="16" y="20" font-size="12" font-weight="900" fill="#0F172A">■ Evaluation Harness / Quality Gate パイプライン</text>
+
+            <rect x="16" y="38" width="132" height="58" rx="8" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="82" y="63" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1E3A8A">Requirements</text>
+            <text x="82" y="82" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">要件・成功定義</text>
+            <line x1="148" y1="67" x2="170" y2="67" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr9)"/>
+
+            <rect x="174" y="38" width="132" height="58" rx="8" fill="#F5F3FF" stroke="#5B21B6" stroke-width="2"/>
+            <text x="240" y="63" text-anchor="middle" font-size="12.5" font-weight="900" fill="#5B21B6">Rubric</text>
+            <text x="240" y="82" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">採点基準・観点</text>
+            <line x1="306" y1="67" x2="328" y2="67" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr9)"/>
+
+            <rect x="332" y="38" width="132" height="58" rx="8" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+            <text x="398" y="63" text-anchor="middle" font-size="12.5" font-weight="900" fill="#000000">Test Cases</text>
+            <text x="398" y="82" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">境界・例外データ</text>
+            <line x1="464" y1="67" x2="486" y2="67" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr9)"/>
+
+            <rect x="490" y="38" width="136" height="58" rx="8" fill="#0F172A"/>
+            <text x="558" y="63" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">Evaluation</text>
+            <text x="558" y="82" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DBEAFE">自動・人間ハイブリッド</text>
+            <line x1="626" y1="67" x2="648" y2="67" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr9)"/>
+
+            <rect x="652" y="38" width="132" height="58" rx="8" fill="#F0FDF4" stroke="#065F46" stroke-width="2.2"/>
+            <text x="718" y="63" text-anchor="middle" font-size="12.5" font-weight="900" fill="#065F46">Pass / Fail</text>
+            <text x="718" y="82" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">Quality Gate判定</text>
+            <line x1="784" y1="67" x2="806" y2="67" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr9)"/>
+
+            <rect x="810" y="38" width="134" height="58" rx="8" fill="#FFF7ED" stroke="#9A3412" stroke-width="2.2"/>
+            <text x="877" y="63" text-anchor="middle" font-size="12.5" font-weight="900" fill="#9A3412">Feedback</text>
+            <text x="877" y="82" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">修正・再設計へ還流</text>
+
+            <!-- ライフサイクル統合バー -->
+            <rect x="16" y="112" width="928" height="32" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.8"/>
+            <text x="480" y="133" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1E3A8A">Agent Lifecycle への組み込み： Generate ──▶ Evaluate ──▶ Revise のループ自体を工学化する</text>
+          </svg>
+        </div>
+
+        <!-- 5つの評価手法の統合 -->
+        <div class="card">
+          <div class="text-xs font-black text-black mb-2">■ 5つの評価手法（Multi-layered Evals）の組み合わせ</div>
+          <div class="grid grid-cols-5 gap-2">
+            <div class="bg-slate-50 border-2 border-slate-900 rounded p-2">
+              <div class="text-xs font-black text-blue-950">1. Deterministic Checks</div>
+              <p class="text-[11px] font-semibold text-slate-900 mt-1 mb-0">コード実行・計算結果・単体テストによる決定的検証</p>
+            </div>
+            <div class="bg-slate-50 border-2 border-slate-900 rounded p-2">
+              <div class="text-xs font-black text-blue-950">2. Schema Validation</div>
+              <p class="text-[11px] font-semibold text-slate-900 mt-1 mb-0">JSON構造・型・必須フィールドの厳密な適合確認</p>
+            </div>
+            <div class="bg-slate-50 border-2 border-slate-900 rounded p-2">
+              <div class="text-xs font-black text-emerald-950">3. Rule-based Checks</div>
+              <p class="text-[11px] font-semibold text-slate-900 mt-1 mb-0">禁止語・業務制約・コンプライアンス条件の自動照合</p>
+            </div>
+            <div class="bg-slate-50 border-2 border-slate-900 rounded p-2">
+              <div class="text-xs font-black text-purple-950">4. LLM-as-a-Judge</div>
+              <p class="text-[11px] font-semibold text-slate-900 mt-1 mb-0">Rubricに基づき別モデルが論理・品質を自動採点</p>
+            </div>
+            <div class="bg-slate-50 border-2 border-slate-900 rounded p-2">
+              <div class="text-xs font-black text-orange-950">5. Human Evaluation</div>
+              <p class="text-[11px] font-semibold text-slate-900 mt-1 mb-0">ドメイン専門家による最終品質・業務価値の判定</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">9 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 10: 10 & 11. System Intelligence と Jagged Intelligenceの補完 ==================== -->
+    <section class="slide" data-slide="10">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SECTION 10 &amp; 11</span>
+          <h2 class="slide-title inline">10 &amp; 11. System Intelligence と Jagged Intelligenceの補完</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">モデルの凹凸をSystem Architectureで補完する</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- 競争軸の転換 -->
+        <div class="grid grid-cols-12 gap-3 items-stretch">
+          <div class="col-span-4 card-slate flex flex-col justify-center">
+            <div class="text-xs font-black text-slate-900">従来の競争軸（Model中心）</div>
+            <div class="text-sm font-black text-black mt-0.5">Model Intelligence</div>
+            <div class="text-xs font-bold text-slate-900 mt-0.5">Better Model → Better AI</div>
+          </div>
+          <div class="col-span-8 card-blue flex flex-col justify-center">
+            <div class="text-xs font-black text-blue-950">Agentic AI時代の競争軸（System中心）</div>
+            <div class="text-sm font-black text-black mt-0.5">System Intelligence</div>
+            <div class="text-xs font-bold text-slate-950 mt-0.5">Model ＋ Context ＋ Retrieval ＋ Memory ＋ Tools ＋ Skills ＋ Harness ＋ Evals ＋ Human Feedback</div>
+          </div>
+        </div>
+
+        <!-- Jagged Intelligence補完モデル (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Jagged IntelligenceのSystem Architectureによる補完モデル">
+            <defs>
+              <marker id="arr10" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+
+            <!-- 左：Jagged Intelligence グラフ -->
+            <rect x="14" y="14" width="330" height="192" rx="10" fill="#FEF2F2" stroke="#991B1B" stroke-width="2.2"/>
+            <text x="179" y="38" text-anchor="middle" font-size="13" font-weight="900" fill="#991B1B">LLMの「Jagged Intelligence」</text>
+            <text x="179" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">高度タスクが得意な一方、単純タスクで失敗する凹凸</text>
+
+            <!-- 凹凸チャート -->
+            <rect x="34" y="68" width="290" height="106" rx="6" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.5"/>
+            <!-- 基準線（本番要求水準） -->
+            <line x1="42" y1="92" x2="316" y2="92" stroke="#065F46" stroke-width="2" stroke-dasharray="5,3"/>
+            <text x="312" y="86" text-anchor="end" font-size="10" font-weight="900" fill="#065F46">本番要求水準</text>
+            <!-- ギザギザ波形 -->
+            <polyline points="46,82 86,154 132,78 178,158 224,84 268,148 310,80" fill="none" stroke="#991B1B" stroke-width="3.2"/>
+            <!-- 凹みにマーク -->
+            <circle cx="86" cy="154" r="5" fill="#991B1B"/>
+            <circle cx="178" cy="158" r="5" fill="#991B1B"/>
+            <circle cx="268" cy="148" r="5" fill="#991B1B"/>
+            <text x="179" y="194" text-anchor="middle" font-size="11" font-weight="900" fill="#991B1B">※ 凹みをModel Scalingだけで解決しない</text>
+
+            <!-- 矢印 -->
+            <line x1="344" y1="110" x2="390" y2="110" stroke="#0F172A" stroke-width="2.8" marker-end="url(#arr10)"/>
+
+            <!-- 中央：System Architectureによる補完層 -->
+            <rect x="398" y="14" width="322" height="192" rx="10" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.2"/>
+            <rect x="398" y="14" width="322" height="28" rx="8" fill="#1E3A8A"/>
+            <text x="559" y="33" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">System Architecture による弱点補完</text>
+
+            <rect x="414" y="50" width="290" height="26" rx="5" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.6"/>
+            <text x="559" y="67" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">① Retrieval（最新・固有知識の不足を補完）</text>
+
+            <rect x="414" y="81" width="290" height="26" rx="5" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.6"/>
+            <text x="559" y="98" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">② Tool Use（計算・厳密処理・外部操作を委譲）</text>
+
+            <rect x="414" y="112" width="290" height="26" rx="5" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.6"/>
+            <text x="559" y="129" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">③ External Memory（長期文脈の忘却を補完）</text>
+
+            <rect x="414" y="143" width="290" height="26" rx="5" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.6"/>
+            <text x="559" y="160" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">④ Verification / Evals（誤り・ハルシネーション検知）</text>
+
+            <rect x="414" y="174" width="290" height="26" rx="5" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.6"/>
+            <text x="559" y="191" text-anchor="middle" font-size="11.5" font-weight="900" fill="#9A3412">⑤ Human-in-the-Loop（高リスク判断の担保）</text>
+
+            <!-- 矢印 -->
+            <line x1="720" y1="110" x2="764" y2="110" stroke="#0F172A" stroke-width="2.8" marker-end="url(#arr10)"/>
+
+            <!-- 右：安定したSystem Intelligence -->
+            <rect x="772" y="34" width="174" height="152" rx="10" fill="#F0FDF4" stroke="#065F46" stroke-width="2.5"/>
+            <text x="859" y="66" text-anchor="middle" font-size="14" font-weight="900" fill="#065F46">安定した</text>
+            <text x="859" y="86" text-anchor="middle" font-size="14" font-weight="900" fill="#065F46">System Intelligence</text>
+            <line x1="790" y1="100" x2="928" y2="100" stroke="#065F46" stroke-width="1.5"/>
+            <text x="859" y="124" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">凹みをシステムが吸収</text>
+            <text x="859" y="144" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">業務要求水準を安定達成</text>
+            <text x="859" y="168" text-anchor="middle" font-size="11" font-weight="900" fill="#065F46">Model Engineering →</text>
+            <text x="859" y="182" text-anchor="middle" font-size="11" font-weight="900" fill="#065F46">Context / Agent Eng.</text>
+          </svg>
+        </div>
+
+        <div class="card">
+          <p class="text-xs font-bold text-slate-950 m-0">
+            <strong>視点の転換：</strong> LLMの弱点を「次の次世代モデルが出るまで待つ（Model Scaling任せ）」のではなく、<strong>Retrieval・Tools・External Memory・Verification・Human-in-the-Loop</strong>というSystem Architecture側で補完し切る発想が、実務での競争優位を生む。
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">10 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 11: 12. Human-in-the-Loopはなくならない ==================== -->
+    <section class="slide" data-slide="11">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SECTION 12</span>
+          <h2 class="slide-title inline">12. Human-in-the-Loopはなくならない</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">Human vs AI ではなく「Human + Agent System」</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- 構図の転換バー -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="card-orange">
+            <div class="text-xs font-black text-orange-950">古い対立構図（誤った前提）</div>
+            <div class="text-base font-black text-black mt-0.5">Human vs AI（人間の代替・消滅）</div>
+          </div>
+          <div class="card-green">
+            <div class="text-xs font-black text-emerald-950">Agentic時代のSystem Design</div>
+            <div class="text-base font-black text-black mt-0.5">Human ＋ Agent System（役割の再配置と協調）</div>
+          </div>
+        </div>
+
+        <!-- 2領域協調モデル (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cyber SpaceとPhysical/Social Worldの協調モデル">
+            <defs>
+              <marker id="arr11" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+
+            <!-- 左：Cyber Space (AI Agent) -->
+            <rect x="16" y="16" width="388" height="200" rx="12" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.5"/>
+            <rect x="16" y="16" width="388" height="34" rx="10" fill="#1E3A8A"/>
+            <text x="210" y="38" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FFFFFF">Cyber Space（AI Agent System）</text>
+
+            <text x="210" y="76" text-anchor="middle" font-size="14" font-weight="900" fill="#1E3A8A">Information Processing の高度な自動化</text>
+            <rect x="38" y="92" width="344" height="106" rx="8" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.8"/>
+            <text x="54" y="118" font-size="12" font-weight="800" fill="#0F172A">• 大量情報の検索・構造化・要約（Retrieval / Context）</text>
+            <text x="54" y="142" font-size="12" font-weight="800" fill="#0F172A">• 高速な探索・草案生成・検証反復（Agent Loop）</text>
+            <text x="54" y="166" font-size="12" font-weight="800" fill="#0F172A">• API・DB・コード実行の自律連携（Tools / Harness）</text>
+            <text x="54" y="188" font-size="12" font-weight="800" fill="#1E3A8A">→ 認知・処理コストのボトルネックを劇的に解消</text>
+
+            <!-- 中央：双方向インタラクション -->
+            <line x1="404" y1="88" x2="550" y2="88" stroke="#0F172A" stroke-width="2.6" marker-end="url(#arr11)"/>
+            <rect x="418" y="54" width="124" height="26" rx="5" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.6"/>
+            <text x="480" y="71" text-anchor="middle" font-size="11" font-weight="900" fill="#000000">Artifact / 提案</text>
+
+            <line x1="556" y1="150" x2="410" y2="150" stroke="#065F46" stroke-width="2.6" marker-end="url(#arr11)"/>
+            <rect x="418" y="160" width="124" height="36" rx="5" fill="#F0FDF4" stroke="#065F46" stroke-width="1.6"/>
+            <text x="480" y="175" text-anchor="middle" font-size="10.5" font-weight="900" fill="#065F46">Intent / 承認 /</text>
+            <text x="480" y="190" text-anchor="middle" font-size="10.5" font-weight="900" fill="#065F46">Feedback / 介入</text>
+
+            <!-- 右：Physical / Social World (Human) -->
+            <rect x="556" y="16" width="388" height="200" rx="12" fill="#F0FDF4" stroke="#065F46" stroke-width="2.5"/>
+            <rect x="556" y="16" width="388" height="34" rx="10" fill="#065F46"/>
+            <text x="750" y="38" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FFFFFF">Physical / Social World（Human）</text>
+
+            <text x="750" y="74" text-anchor="middle" font-size="13.5" font-weight="900" fill="#065F46">Outputを現実社会の「Value」へ変換する7つの役割</text>
+            <!-- 7 roles grid -->
+            <rect x="574" y="88" width="112" height="32" rx="6" fill="#FFFFFF" stroke="#065F46" stroke-width="1.8"/>
+            <text x="630" y="108" text-anchor="middle" font-size="11.5" font-weight="900" fill="#000000">1. Intent</text>
+
+            <rect x="694" y="88" width="112" height="32" rx="6" fill="#FFFFFF" stroke="#065F46" stroke-width="1.8"/>
+            <text x="750" y="108" text-anchor="middle" font-size="11.5" font-weight="900" fill="#000000">2. Judgement</text>
+
+            <rect x="814" y="88" width="114" height="32" rx="6" fill="#FFFFFF" stroke="#065F46" stroke-width="1.8"/>
+            <text x="871" y="108" text-anchor="middle" font-size="11.5" font-weight="900" fill="#000000">3. Tacit Know.</text>
+
+            <rect x="574" y="128" width="170" height="32" rx="6" fill="#FFFFFF" stroke="#065F46" stroke-width="1.8"/>
+            <text x="659" y="148" text-anchor="middle" font-size="11.5" font-weight="900" fill="#000000">4. Physical Action</text>
+
+            <rect x="754" y="128" width="174" height="32" rx="6" fill="#FFFFFF" stroke="#065F46" stroke-width="1.8"/>
+            <text x="841" y="148" text-anchor="middle" font-size="11.5" font-weight="900" fill="#000000">5. Social Interaction</text>
+
+            <rect x="574" y="168" width="170" height="32" rx="6" fill="#FFF7ED" stroke="#9A3412" stroke-width="2"/>
+            <text x="659" y="188" text-anchor="middle" font-size="11.5" font-weight="900" fill="#9A3412">6. Value Judgement</text>
+
+            <rect x="754" y="168" width="174" height="32" rx="6" fill="#FEF2F2" stroke="#991B1B" stroke-width="2"/>
+            <text x="841" y="188" text-anchor="middle" font-size="11.5" font-weight="900" fill="#991B1B">7. Accountability</text>
+          </svg>
+        </div>
+
+        <div class="card">
+          <p class="text-xs font-bold text-slate-950 m-0">
+            <strong>人間の役割は「消滅」ではなく「移動」する：</strong> AIはCyber Spaceでの情報処理を大幅に自動化できるが、そのOutputをPhysical / Social Worldでどのような価値に変換し、誰が説明責任（Accountability）を負うのかは人間社会の中で決定される。プロセス内のどの地点で人間が判断・承認・介入するかを設計することが不可欠である。
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">11 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 12: 13. 生成AI活用を構成する10層 Engineering Stack ==================== -->
+    <section class="slide" data-slide="12">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SECTION 13</span>
+          <h2 class="slide-title inline">13. 生成AI活用を構成する10層 Engineering Stack</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">各レイヤーの責務と中心となる問い</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- 10層高コントラストテーブル -->
+        <table class="stack-table">
+          <thead>
+            <tr>
+              <th style="width: 7%; text-align: center;">Layer</th>
+              <th style="width: 28%;">Engineering 領域</th>
+              <th style="width: 44%;">中心となる問い（Core Question）</th>
+              <th style="width: 21%;">システム上の役割</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align: center; font-weight: 900;">1</td>
+              <td style="font-weight: 800;">Intent Engineering</td>
+              <td>What do we want to achieve?</td>
+              <td>目的・目標状態の定義</td>
+            </tr>
+            <tr>
+              <td style="text-align: center; font-weight: 900;">2</td>
+              <td style="font-weight: 800;">Knowledge Engineering</td>
+              <td>What does the organisation know?</td>
+              <td>暗黙知の形式化・基盤化</td>
+            </tr>
+            <tr class="highlight-ctx">
+              <td style="text-align: center; font-weight: 900;">3</td>
+              <td style="font-weight: 900; color: #1E3A8A;">Context Engineering</td>
+              <td style="font-weight: 800;">What should the model know right now?</td>
+              <td style="font-weight: 800; color: #1E3A8A;">現推論への高Signal供給</td>
+            </tr>
+            <tr class="highlight-mem">
+              <td style="text-align: center; font-weight: 900;">4</td>
+              <td style="font-weight: 900; color: #065F46;">Memory Engineering</td>
+              <td style="font-weight: 800;">What should persist across interactions?</td>
+              <td style="font-weight: 800; color: #065F46;">時間横断の知識保持・更新</td>
+            </tr>
+            <tr>
+              <td style="text-align: center; font-weight: 900;">5</td>
+              <td style="font-weight: 800;">Tool / Skill Engineering</td>
+              <td>What capabilities should the Agent access?</td>
+              <td>外部アクション・技能の付与</td>
+            </tr>
+            <tr class="highlight-har">
+              <td style="text-align: center; font-weight: 900;">6</td>
+              <td style="font-weight: 900; color: #9A3412;">Harness Engineering</td>
+              <td style="font-weight: 800;">How should Agent behaviour be constrained and controlled?</td>
+              <td style="font-weight: 800; color: #9A3412;">実行のReliability・制御</td>
+            </tr>
+            <tr>
+              <td style="text-align: center; font-weight: 900;">7</td>
+              <td style="font-weight: 800;">Workflow / Orchestration</td>
+              <td>How should Agents, Tools and Humans collaborate?</td>
+              <td>複数要素の協調・手順設計</td>
+            </tr>
+            <tr>
+              <td style="text-align: center; font-weight: 900;">8</td>
+              <td style="font-weight: 800;">Evals</td>
+              <td>How do we know the Output is good enough?</td>
+              <td>品質判定・Quality Gate</td>
+            </tr>
+            <tr>
+              <td style="text-align: center; font-weight: 900;">9</td>
+              <td style="font-weight: 800;">Observability</td>
+              <td>What happened inside the Agentic Workflow?</td>
+              <td>内部挙動・トレースの可視化</td>
+            </tr>
+            <tr>
+              <td style="text-align: center; font-weight: 900;">10</td>
+              <td style="font-weight: 800;">Human-in-the-Loop</td>
+              <td>Where should humans judge, approve or intervene?</td>
+              <td>人間の判断・承認・介入設計</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 注記：3領域の分離 -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="card-blue py-1.5 px-3">
+            <div class="text-xs font-black text-blue-950">Layer 3：Context Engineering</div>
+            <div class="text-[11px] font-bold text-slate-950">「現在の1推論」へ最適な情報セットを供給する問題</div>
+          </div>
+          <div class="card-green py-1.5 px-3">
+            <div class="text-xs font-black text-emerald-950">Layer 4：Memory Engineering</div>
+            <div class="text-[11px] font-bold text-slate-950">「時間を越えて」知識を保持・検索・更新・忘却する問題</div>
+          </div>
+          <div class="card-orange py-1.5 px-3">
+            <div class="text-xs font-black text-orange-950">Layer 6：Harness Engineering</div>
+            <div class="text-[11px] font-bold text-slate-950">「Agent実行のReliability」を制約・制御で担保する問題</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">12 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 13: 14. 全体統合モデル：Agentic System Architecture ==================== -->
+    <section class="slide" data-slide="13">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SECTION 14</span>
+          <h2 class="slide-title inline">14. 全体統合モデル：Agentic System Architecture</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">閉ループ循環アーキテクチャとWorking Setの概念</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- 閉ループ循環アーキテクチャ図 (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 288" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agentic System Architecture閉ループ循環モデル">
+            <defs>
+              <marker id="arr13" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+              <marker id="arr13b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E3A8A"/>
+              </marker>
+            </defs>
+
+            <!-- 上段（左→右） -->
+            <rect x="14" y="16" width="136" height="52" rx="8" fill="#0F172A"/>
+            <text x="82" y="47" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">Human Intent</text>
+            <line x1="150" y1="42" x2="174" y2="42" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr13)"/>
+
+            <rect x="178" y="16" width="150" height="52" rx="8" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+            <text x="253" y="38" text-anchor="middle" font-size="12" font-weight="900" fill="#000000">Knowledge</text>
+            <text x="253" y="55" text-anchor="middle" font-size="12" font-weight="900" fill="#000000">Engineering</text>
+            <line x1="328" y1="42" x2="352" y2="42" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr13)"/>
+
+            <rect x="356" y="16" width="174" height="52" rx="8" fill="#F0FDF4" stroke="#065F46" stroke-width="2.2"/>
+            <text x="443" y="38" text-anchor="middle" font-size="12" font-weight="900" fill="#065F46">Memory /</text>
+            <text x="443" y="55" text-anchor="middle" font-size="12" font-weight="900" fill="#065F46">Knowledge Base</text>
+
+            <!-- Retrieval矢印 -->
+            <line x1="530" y1="42" x2="602" y2="42" stroke="#1E3A8A" stroke-width="2.5" marker-end="url(#arr13b)"/>
+            <text x="566" y="34" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1E3A8A">Retrieval</text>
+
+            <!-- Context Engineering（中心ハイライト） -->
+            <rect x="608" y="12" width="180" height="60" rx="8" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.8"/>
+            <text x="698" y="37" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">Context Engineering</text>
+            <text x="698" y="56" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">Working Set の動的組立</text>
+
+            <line x1="788" y1="42" x2="812" y2="42" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr13)"/>
+
+            <rect x="816" y="16" width="130" height="52" rx="8" fill="#F5F3FF" stroke="#5B21B6" stroke-width="2"/>
+            <text x="881" y="38" text-anchor="middle" font-size="12" font-weight="900" fill="#5B21B6">Planning /</text>
+            <text x="881" y="55" text-anchor="middle" font-size="12" font-weight="900" fill="#5B21B6">Reasoning</text>
+
+            <!-- 右端下向き矢印 -->
+            <line x1="881" y1="68" x2="881" y2="108" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr13)"/>
+
+            <!-- 中段（右→左） -->
+            <rect x="786" y="114" width="160" height="52" rx="8" fill="#F5F3FF" stroke="#5B21B6" stroke-width="2.2"/>
+            <text x="866" y="136" text-anchor="middle" font-size="12" font-weight="900" fill="#5B21B6">Agent + Tools</text>
+            <text x="866" y="153" text-anchor="middle" font-size="12" font-weight="900" fill="#5B21B6">+ Skills</text>
+            <line x1="786" y1="140" x2="758" y2="140" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr13)"/>
+
+            <rect x="592" y="114" width="160" height="52" rx="8" fill="#FFF7ED" stroke="#9A3412" stroke-width="2.2"/>
+            <text x="672" y="136" text-anchor="middle" font-size="12" font-weight="900" fill="#9A3412">Harness /</text>
+            <text x="672" y="153" text-anchor="middle" font-size="12" font-weight="900" fill="#9A3412">Guardrails</text>
+            <line x1="592" y1="140" x2="564" y2="140" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr13)"/>
+
+            <rect x="412" y="114" width="146" height="52" rx="8" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+            <text x="485" y="136" text-anchor="middle" font-size="12" font-weight="900" fill="#000000">Artifact /</text>
+            <text x="485" y="153" text-anchor="middle" font-size="12" font-weight="900" fill="#000000">Action</text>
+            <line x1="412" y1="140" x2="384" y2="140" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr13)"/>
+
+            <rect x="218" y="114" width="160" height="52" rx="8" fill="#FEF2F2" stroke="#991B1B" stroke-width="2.2"/>
+            <text x="298" y="136" text-anchor="middle" font-size="12" font-weight="900" fill="#991B1B">Evals /</text>
+            <text x="298" y="153" text-anchor="middle" font-size="12" font-weight="900" fill="#991B1B">Assessment</text>
+
+            <!-- EvalsからのFeedback / Retry / Re-plan ループ -->
+            <path d="M 298 114 L 298 88 L 698 88 L 698 76" fill="none" stroke="#991B1B" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr13)"/>
+            <rect x="404" y="77" width="188" height="20" rx="4" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.3"/>
+            <text x="498" y="91" text-anchor="middle" font-size="10.2" font-weight="900" fill="#991B1B">Feedback / Retry / Re-plan</text>
+
+            <!-- 下向き矢印（Pass後） -->
+            <line x1="298" y1="166" x2="298" y2="210" stroke="#065F46" stroke-width="2.4" marker-end="url(#arr13)"/>
+
+            <!-- 下段（左→右） -->
+            <rect x="218" y="216" width="168" height="52" rx="8" fill="#F0FDF4" stroke="#065F46" stroke-width="2.2"/>
+            <text x="302" y="238" text-anchor="middle" font-size="12" font-weight="900" fill="#065F46">Validated</text>
+            <text x="302" y="255" text-anchor="middle" font-size="12" font-weight="900" fill="#065F46">Outcome</text>
+            <line x1="386" y1="242" x2="418" y2="242" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr13)"/>
+
+            <rect x="424" y="216" width="210" height="52" rx="8" fill="#065F46"/>
+            <text x="529" y="238" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">Human / Physical /</text>
+            <text x="529" y="255" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">Social Value</text>
+            <line x1="634" y1="242" x2="666" y2="242" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr13)"/>
+
+            <rect x="672" y="216" width="184" height="52" rx="8" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.2"/>
+            <text x="764" y="238" text-anchor="middle" font-size="12" font-weight="900" fill="#1E3A8A">New Knowledge /</text>
+            <text x="764" y="255" text-anchor="middle" font-size="12" font-weight="900" fill="#1E3A8A">Memory</text>
+
+            <!-- 還流ループ（New Knowledge → Memory/KBへ戻る） -->
+            <path d="M 856 242 L 952 242 L 952 280 L 96 280 L 96 190 L 443 190 L 443 74" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="6,3" marker-end="url(#arr13b)"/>
+            <rect x="16" y="216" width="174" height="46" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.8"/>
+            <text x="103" y="236" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A8A">学習・知識の還流ループ</text>
+            <text x="103" y="252" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">次のContextへと循環</text>
+          </svg>
+        </div>
+
+        <!-- 重要ポイント -->
+        <div class="card-blue">
+          <div class="text-xs font-black text-blue-950 mb-0.5">■ 設計を見通しよくする最重要の区別</div>
+          <p class="text-xs font-bold text-slate-950 m-0">
+            <strong>Contextは「保存場所」ではなく、その瞬間のInferenceに必要な知識を組み立てた「Working Set」である。</strong><br>
+            Memory・Knowledge Base・Conversation History・Tool ResultsはContextそのものではなく、ContextをAssemblyするための<strong>Source（情報源）</strong>として明確に区別すると、アーキテクチャ設計が極めて明快になる。
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">13 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 14: 15. FDEとビジネスモデルの転換 ==================== -->
+    <section class="slide" data-slide="14">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SECTION 15</span>
+          <h2 class="slide-title inline">15. FDE（Forward Deployed Engineering）とビジネスモデルの転換</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">Man-Month Business → Capability-as-a-Service</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- FDE価値変換モデル (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FDE価値変換モデル図">
+            <defs>
+              <marker id="arr14" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+
+            <!-- 左：General-purpose Intelligence -->
+            <rect x="14" y="34" width="164" height="122" rx="10" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.2"/>
+            <text x="96" y="72" text-anchor="middle" font-size="13.5" font-weight="900" fill="#000000">General-purpose</text>
+            <text x="96" y="92" text-anchor="middle" font-size="13.5" font-weight="900" fill="#000000">Intelligence</text>
+            <line x1="34" y1="106" x2="158" y2="106" stroke="#0F172A" stroke-width="1.5"/>
+            <text x="96" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">汎用LLMそのもの</text>
+            <text x="96" y="145" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991B1B">（単体では業務未適合）</text>
+
+            <line x1="178" y1="95" x2="212" y2="95" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr14)"/>
+
+            <!-- 中央：FDE変換プロセス -->
+            <rect x="218" y="12" width="522" height="166" rx="10" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.4"/>
+            <rect x="218" y="12" width="522" height="28" rx="8" fill="#1E3A8A"/>
+            <text x="479" y="31" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">FDE（Forward Deployed Engineering）のエンドツーエンド設計</text>
+
+            <!-- 2段ステップ -->
+            <rect x="232" y="52" width="114" height="44" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.8"/>
+            <text x="289" y="70" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A8A">1. Issue</text>
+            <text x="289" y="86" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A8A">Discovery</text>
+            <line x1="346" y1="74" x2="360" y2="74" stroke="#1E3A8A" stroke-width="1.8" marker-end="url(#arr14)"/>
+
+            <rect x="364" y="52" width="114" height="44" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.8"/>
+            <text x="421" y="70" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A8A">2. Intent</text>
+            <text x="421" y="86" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A8A">Definition</text>
+            <line x1="478" y1="74" x2="492" y2="74" stroke="#1E3A8A" stroke-width="1.8" marker-end="url(#arr14)"/>
+
+            <rect x="496" y="52" width="114" height="44" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.8"/>
+            <text x="553" y="70" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1E3A8A">3. Tacit Know.</text>
+            <text x="553" y="86" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1E3A8A">Externalization</text>
+            <line x1="610" y1="74" x2="624" y2="74" stroke="#1E3A8A" stroke-width="1.8" marker-end="url(#arr14)"/>
+
+            <rect x="628" y="52" width="98" height="44" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.8"/>
+            <text x="677" y="70" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1E3A8A">4. Knowledge</text>
+            <text x="677" y="86" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1E3A8A">&amp; Context</text>
+
+            <!-- 下段 -->
+            <rect x="232" y="114" width="154" height="48" rx="6" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.8"/>
+            <text x="309" y="134" text-anchor="middle" font-size="11" font-weight="900" fill="#9A3412">5. Agent / Tool /</text>
+            <text x="309" y="150" text-anchor="middle" font-size="11" font-weight="900" fill="#9A3412">Harness / Workflow</text>
+            <line x1="386" y1="138" x2="402" y2="138" stroke="#1E3A8A" stroke-width="1.8" marker-end="url(#arr14)"/>
+
+            <rect x="406" y="114" width="144" height="48" rx="6" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.8"/>
+            <text x="478" y="134" text-anchor="middle" font-size="11" font-weight="900" fill="#991B1B">6. Evals &amp;</text>
+            <text x="478" y="150" text-anchor="middle" font-size="11" font-weight="900" fill="#991B1B">Deployment</text>
+            <line x1="550" y1="138" x2="566" y2="138" stroke="#1E3A8A" stroke-width="1.8" marker-end="url(#arr14)"/>
+
+            <rect x="570" y="114" width="156" height="48" rx="6" fill="#F0FDF4" stroke="#065F46" stroke-width="1.8"/>
+            <text x="648" y="134" text-anchor="middle" font-size="11" font-weight="900" fill="#065F46">7. Continuous</text>
+            <text x="648" y="150" text-anchor="middle" font-size="11" font-weight="900" fill="#065F46">Improvement</text>
+
+            <line x1="740" y1="95" x2="774" y2="95" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr14)"/>
+
+            <!-- 右：Customer-specific Capability -->
+            <rect x="780" y="34" width="166" height="122" rx="10" fill="#F0FDF4" stroke="#065F46" stroke-width="2.5"/>
+            <text x="863" y="68" text-anchor="middle" font-size="13.5" font-weight="900" fill="#065F46">Customer-specific</text>
+            <text x="863" y="88" text-anchor="middle" font-size="13.5" font-weight="900" fill="#065F46">Capability</text>
+            <line x1="798" y1="102" x2="928" y2="102" stroke="#065F46" stroke-width="1.5"/>
+            <text x="863" y="124" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">Domain-specific</text>
+            <text x="863" y="142" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">Working System</text>
+          </svg>
+        </div>
+
+        <!-- ビジネスモデル転換の対比 -->
+        <div class="grid grid-cols-12 gap-3 items-stretch">
+          <div class="col-span-5 card-slate">
+            <div class="text-xs font-black text-slate-900 mb-1">■ 従来型SI：Man-Month Business</div>
+            <ul class="bullet-list">
+              <li>価値指標：<strong>「何人のEngineerを何か月投入したか」</strong></li>
+              <li>要件定義書に基づく受託開発・工数課金</li>
+              <li>LLM導入自体が目的化しやすい</li>
+            </ul>
+          </div>
+          <div class="col-span-2 flex items-center justify-center">
+            <div class="bg-slate-950 text-white font-black text-xs px-3 py-2 rounded-lg text-center">
+              ビジネスモデル<br>の転換 ▶
+            </div>
+          </div>
+          <div class="col-span-5 card-green">
+            <div class="text-xs font-black text-emerald-950 mb-1">■ FDE型：Capability-as-a-Service</div>
+            <ul class="bullet-list">
+              <li>価値指標：<strong>「Business IssueをどこまでAI-enabledなCapabilityへ変換できたか」</strong></li>
+              <li>現場へ入り込み、暗黙知の形式化からEvals運用まで一貫構築</li>
+              <li>企業が本当に求める「動く業務能力」を提供</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">14 / 15</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 15: まとめ ==================== -->
+    <section class="slide" data-slide="15">
+      <header class="slide-header">
+        <div>
+          <span class="slide-kicker">SUMMARY</span>
+          <h2 class="slide-title inline">まとめ：生成AI時代の本質は「Contextを設計する能力」へ</h2>
+        </div>
+        <span class="text-xs font-extrabold text-slate-900">Agentic System Engineering の中核</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- 一文での定義（強調ボックス） -->
+        <div class="bg-blue-50 border-2 border-blue-950 border-l-8 rounded-lg p-3.5">
+          <div class="text-xs font-black text-blue-950 mb-1">■ Context Engineering の言葉による一文定義</div>
+          <p class="text-[13.5px] font-black text-black leading-relaxed m-0">
+            生成AIの活用とは、LLMにPromptを入力することではなく、人間のIntentとTacit KnowledgeをKnowledgeとして形式化し、必要な情報をRetrievalして高SignalなContextをAssemblyし、Memory・Tools・Skills・Harness・Agentic Workflow・Evalsを組み合わせながら、LLMのGeneral IntelligenceをDomain-specific Capabilityへ変換するSystems Engineeringである。
+          </p>
+        </div>
+
+        <!-- 価値創出チェーン図 (SVG) -->
+        <div class="svg-box">
+          <svg viewBox="0 0 960 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="生成AI時代の価値創出チェーン図">
+            <defs>
+              <marker id="arr15" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+            <text x="16" y="20" font-size="12" font-weight="900" fill="#0F172A">■ 生成AI時代に重要となるEngineeringの価値創出チェーン</text>
+
+            <!-- 上段 1〜5 -->
+            <rect x="16" y="34" width="166" height="44" rx="7" fill="#0F172A"/>
+            <text x="99" y="61" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">1. Intent</text>
+            <line x1="182" y1="56" x2="204" y2="56" stroke="#0F172A" stroke-width="2" marker-end="url(#arr15)"/>
+
+            <rect x="208" y="34" width="166" height="44" rx="7" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+            <text x="291" y="61" text-anchor="middle" font-size="12.5" font-weight="900" fill="#000000">2. Knowledge</text>
+            <line x1="374" y1="56" x2="396" y2="56" stroke="#0F172A" stroke-width="2" marker-end="url(#arr15)"/>
+
+            <rect x="400" y="34" width="166" height="44" rx="7" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.6"/>
+            <text x="483" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">3. Context</text>
+            <line x1="566" y1="56" x2="588" y2="56" stroke="#0F172A" stroke-width="2" marker-end="url(#arr15)"/>
+
+            <rect x="592" y="34" width="166" height="44" rx="7" fill="#F0FDF4" stroke="#065F46" stroke-width="2"/>
+            <text x="675" y="61" text-anchor="middle" font-size="12.5" font-weight="900" fill="#065F46">4. Memory</text>
+            <line x1="758" y1="56" x2="780" y2="56" stroke="#0F172A" stroke-width="2" marker-end="url(#arr15)"/>
+
+            <rect x="784" y="34" width="160" height="44" rx="7" fill="#F5F3FF" stroke="#5B21B6" stroke-width="2"/>
+            <text x="864" y="61" text-anchor="middle" font-size="12.5" font-weight="900" fill="#5B21B6">5. Agent / Tool</text>
+
+            <!-- 折り返し矢印 -->
+            <path d="M 864 78 L 864 90 L 99 90 L 99 98" fill="none" stroke="#0F172A" stroke-width="2" marker-end="url(#arr15)"/>
+
+            <!-- 下段 6〜10 -->
+            <rect x="16" y="102" width="166" height="44" rx="7" fill="#FFF7ED" stroke="#9A3412" stroke-width="2"/>
+            <text x="99" y="129" text-anchor="middle" font-size="12.5" font-weight="900" fill="#9A3412">6. Harness</text>
+            <line x1="182" y1="124" x2="204" y2="124" stroke="#0F172A" stroke-width="2" marker-end="url(#arr15)"/>
+
+            <rect x="208" y="102" width="166" height="44" rx="7" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+            <text x="291" y="129" text-anchor="middle" font-size="12.5" font-weight="900" fill="#000000">7. Workflow</text>
+            <line x1="374" y1="124" x2="396" y2="124" stroke="#0F172A" stroke-width="2" marker-end="url(#arr15)"/>
+
+            <rect x="400" y="102" width="166" height="44" rx="7" fill="#FEF2F2" stroke="#991B1B" stroke-width="2"/>
+            <text x="483" y="129" text-anchor="middle" font-size="11.8" font-weight="900" fill="#991B1B">8. Evals / Observability</text>
+            <line x1="566" y1="124" x2="588" y2="124" stroke="#0F172A" stroke-width="2" marker-end="url(#arr15)"/>
+
+            <rect x="592" y="102" width="166" height="44" rx="7" fill="#F0FDF4" stroke="#065F46" stroke-width="2"/>
+            <text x="675" y="129" text-anchor="middle" font-size="12" font-weight="900" fill="#065F46">9. Human-in-the-Loop</text>
+            <line x1="758" y1="124" x2="780" y2="124" stroke="#0F172A" stroke-width="2" marker-end="url(#arr15)"/>
+
+            <rect x="784" y="102" width="160" height="44" rx="7" fill="#065F46"/>
+            <text x="864" y="129" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">10. Value Creation</text>
+          </svg>
+        </div>
+
+        <!-- 結びの問い -->
+        <div class="card-orange">
+          <div class="text-xs font-black text-orange-950 mb-1">■ これから向き合うべき本質的な問い（「LLMがどれほど賢くなるか」だけでは不十分）</div>
+          <p class="text-sm font-black text-black leading-snug m-0">
+            「LLMの周囲にどのようなContext、Memory、Tools、Harness、Workflow、Evalsを構築すれば、<br>
+            人間がこれまでResource制約のために解けなかったIssueを解けるのか」
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>生成AI活用を「Context Engineering」から捉え直す</span>
+        <span class="slide-num">15 / 15</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * スライドナビゲーション・表示切替・印刷制御スクリプト
+     */
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+      let isOverviewMode = false;
+
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const toggleViewBtn = document.getElementById('toggleViewBtn');
+      const printBtn = document.getElementById('printBtn');
+      const slideCounter = document.getElementById('slideCounter');
+
+      /**
+       * 指定インデックスのスライドを表示し、UI状態を更新する
+       * @param {number} index - 0始まりのスライド番号
+       */
+      function showSlide(index) {
+        if (index < 0) index = 0;
+        if (index >= totalSlides) index = totalSlides - 1;
+        currentIndex = index;
+
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === currentIndex);
+        });
+
+        slideCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+        prevBtn.disabled = !isOverviewMode && currentIndex === 0;
+        nextBtn.disabled = !isOverviewMode && currentIndex === totalSlides - 1;
+
+        if (isOverviewMode) {
+          slides[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      /**
+       * スライド単体表示 ⇔ 全スライド一覧表示 を切り替える
+       */
+      function toggleOverviewMode() {
+        isOverviewMode = !isOverviewMode;
+        document.body.classList.toggle('overview-mode', isOverviewMode);
+        toggleViewBtn.textContent = isOverviewMode ? 'スライド表示' : '一覧表示';
+        prevBtn.disabled = !isOverviewMode && currentIndex === 0;
+        nextBtn.disabled = !isOverviewMode && currentIndex === totalSlides - 1;
+      }
+
+      // ボタンイベント
+      prevBtn.addEventListener('click', () => showSlide(currentIndex - 1));
+      nextBtn.addEventListener('click', () => showSlide(currentIndex + 1));
+      toggleViewBtn.addEventListener('click', toggleOverviewMode);
+      printBtn.addEventListener('click', () => {
+        try {
+          window.print();
+        } catch (err) {
+          console.error('印刷の起動に失敗しました:', err);
+        }
+      });
+
+      // キーボード左右矢印キー操作
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          showSlide(currentIndex - 1);
+        }
+      });
+
+      // タッチスワイプ対応（モバイル・タブレット操作）
+      let touchStartX = 0;
+      let touchEndX = 0;
+      document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (isOverviewMode) return;
+        touchEndX = e.changedTouches[0].screenX;
+        const diff = touchStartX - touchEndX;
+        if (Math.abs(diff) > 50) {
+          if (diff > 0) {
+            showSlide(currentIndex + 1);
+          } else {
+            showSlide(currentIndex - 1);
+          }
+        }
+      }, { passive: true });
+
+      // 初期表示
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

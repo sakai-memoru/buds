@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Domain Knowledge Learning Model in the Age of Generative AI</title>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: '#0f172a',
+            canvas: '#f8fafc',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Base layout and smooth transitions */
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 16:9 Stage Container */
+    #stage-wrapper {
+      position: relative;
+      width: 100vw;
+      height: calc(100vh - 64px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    #deck-stage {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      background: #f8fafc;
+      border-radius: 20px;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* Individual Slides */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      padding: 48px 56px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(36px) scale(0.985);
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      background-color: #f8fafc;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+      z-index: 10;
+    }
+
+    .slide.prev {
+      opacity: 0;
+      transform: translateX(-36px) scale(0.985);
+      z-index: 5;
+    }
+
+    /* Drawer transition */
+    #agenda-drawer {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    /* Print / Export PDF Media Query */
+    @media print {
+      @page {
+        size: 1280px 720px landscape;
+        margin: 0;
+      }
+      html, body {
+        width: 1280px;
+        height: auto;
+        overflow: visible !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #control-bar, #agenda-drawer, #drawer-backdrop {
+        display: none !important;
+      }
+      #stage-wrapper {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #deck-stage {
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+        border-radius: 0 !important;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body class="select-none">
+
+  <!-- Main 16:9 Presentation Stage -->
+  <main id="stage-wrapper" aria-label="Presentation viewport">
+    <div id="deck-stage">
+
+      <!-- =========================================================
+           SLIDE 1: TITLE SLIDE
+           ========================================================= -->
+      <section class="slide active justify-between relative overflow-hidden" data-title="Title Slide">
+        <!-- Subtle Decorative Background SVG -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-40" viewBox="0 0 1280 720" fill="none">
+          <circle cx="1120" cy="120" r="240" fill="url(#grad1)" />
+          <circle cx="140" cy="640" r="220" fill="url(#grad2)" />
+          <path d="M980 540 L1080 460 L1180 520 L1120 620 Z" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 6" />
+          <circle cx="980" cy="540" r="6" fill="#38bdf8" />
+          <circle cx="1080" cy="460" r="6" fill="#34d399" />
+          <circle cx="1180" cy="520" r="6" fill="#fbbf24" />
+          <circle cx="1120" cy="620" r="6" fill="#a78bfa" />
+          <defs>
+            <radialGradient id="grad1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1120 120) rotate(90) scale(240)">
+              <stop stop-color="#bae6fd" stop-opacity="0.6" />
+              <stop offset="1" stop-color="#f8fafc" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="grad2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(140 640) rotate(90) scale(220)">
+              <stop stop-color="#ddd6fe" stop-opacity="0.6" />
+              <stop offset="1" stop-color="#f8fafc" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+        </svg>
+
+        <!-- Top Color Strip Accent -->
+        <div class="relative z-10 flex items-center gap-2">
+          <span class="h-2 w-12 rounded-full bg-[#38bdf8]"></span>
+          <span class="h-2 w-12 rounded-full bg-[#34d399]"></span>
+          <span class="h-2 w-12 rounded-full bg-[#fbbf24]"></span>
+          <span class="h-2 w-12 rounded-full bg-[#fb923c]"></span>
+          <span class="h-2 w-12 rounded-full bg-[#a78bfa]"></span>
+          <span class="ml-3 text-xs font-semibold uppercase tracking-widest text-slate-500">Framework &amp; Learning Model</span>
+        </div>
+
+        <!-- Center Title Content -->
+        <div class="relative z-10 max-w-4xl my-auto">
+          <h1 class="text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.12] mb-6">
+            Domain Knowledge Learning Model<br />
+            <span class="bg-gradient-to-r from-[#0284c7] via-[#059669] to-[#7c3aed] bg-clip-text text-transparent">
+              in the Age of Generative AI
+            </span>
+          </h1>
+          <p class="text-2xl text-slate-600 font-medium leading-relaxed max-w-3xl mb-10">
+            From experience to knowledge, from knowledge to models, and from models to reusable skills — Learn and grow with AI.
+          </p>
+
+          <!-- Highlight Badge -->
+          <div class="inline-flex items-center gap-4 bg-white border border-sky-200/80 shadow-md shadow-sky-100/60 rounded-2xl px-6 py-4 max-w-3xl">
+            <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center flex-shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <p class="text-base font-semibold text-slate-800 leading-snug">
+              "See the big picture. Understand how it works. Use it. Explain it. Turn it into a system. Learn continuously, with AI."
+            </p>
+          </div>
+        </div>
+
+        <!-- Bottom Footer -->
+        <div class="relative z-10 flex items-center justify-between text-sm text-slate-500 border-t border-slate-200 pt-4">
+          <span>Use <kbd class="px-2 py-0.5 bg-slate-200 rounded text-slate-700 font-mono text-xs">←</kbd> <kbd class="px-2 py-0.5 bg-slate-200 rounded text-slate-700 font-mono text-xs">→</kbd> or <kbd class="px-2 py-0.5 bg-slate-200 rounded text-slate-700 font-mono text-xs">Space</kbd> to navigate</span>
+          <span class="font-medium text-slate-600">5-Level Mastery Progression</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 2: OVERVIEW
+           ========================================================= -->
+      <section class="slide justify-between" data-title="Overview — 5-Level Mastery Progression">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-sky-600">Roadmap</span>
+          <h2 class="text-4xl font-extrabold text-slate-900 mt-1">Overview — The 5-Level Mastery Progression</h2>
+          <p class="text-slate-600 text-lg mt-2">A structured journey from recognising isolated terms to building executable AI-powered systems.</p>
+        </div>
+
+        <!-- 5-Step Horizontal Roadmap -->
+        <div class="grid grid-cols-5 gap-4 my-auto">
+          <!-- Level 0 -->
+          <div class="bg-white rounded-2xl border-t-4 border-[#0284c7] shadow-sm border-x border-b border-slate-200 p-5 flex flex-col justify-between relative">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-sky-100 text-[#0284c7] text-xs font-bold mb-3">0–10%</span>
+              <h3 class="text-lg font-bold text-slate-900 leading-tight">Level 0:<br/>Beginner</h3>
+              <p class="text-sm font-semibold text-[#0284c7] mt-3">See the words</p>
+              <p class="text-xs text-slate-500 mt-1">(dots on the map)</p>
+            </div>
+            <div class="mt-6 pt-3 border-t border-slate-100 text-xs text-slate-600">
+              Key terms, basic concepts, and initial domain feel.
+            </div>
+          </div>
+
+          <!-- Level 1 -->
+          <div class="bg-white rounded-2xl border-t-4 border-[#059669] shadow-sm border-x border-b border-slate-200 p-5 flex flex-col justify-between relative">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 text-[#059669] text-xs font-bold mb-3">10–40%</span>
+              <h3 class="text-lg font-bold text-slate-900 leading-tight">Level 1:<br/>Basic Understanding</h3>
+              <p class="text-sm font-semibold text-[#059669] mt-3">See the structure</p>
+              <p class="text-xs text-slate-500 mt-1">(from dots to connections)</p>
+            </div>
+            <div class="mt-6 pt-3 border-t border-slate-100 text-xs text-slate-600">
+              Main objects, static relationships, and overview map.
+            </div>
+          </div>
+
+          <!-- Level 2 -->
+          <div class="bg-white rounded-2xl border-t-4 border-[#d97706] shadow-sm border-x border-b border-slate-200 p-5 flex flex-col justify-between relative">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-100 text-[#d97706] text-xs font-bold mb-3">40–60%</span>
+              <h3 class="text-lg font-bold text-slate-900 leading-tight">Level 2:<br/>Intermediate</h3>
+              <p class="text-sm font-semibold text-[#d97706] mt-3">See how it works</p>
+              <p class="text-xs text-slate-500 mt-1">(from structure to process)</p>
+            </div>
+            <div class="mt-6 pt-3 border-t border-slate-100 text-xs text-slate-600">
+              Dynamic flows, state transitions, and real exceptions.
+            </div>
+          </div>
+
+          <!-- Level 3 -->
+          <div class="bg-white rounded-2xl border-t-4 border-[#ea580c] shadow-sm border-x border-b border-slate-200 p-5 flex flex-col justify-between relative">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-orange-100 text-[#ea580c] text-xs font-bold mb-3">60–80%</span>
+              <h3 class="text-lg font-bold text-slate-900 leading-tight">Level 3:<br/>Advanced</h3>
+              <p class="text-sm font-semibold text-[#ea580c] mt-3">See patterns &amp; build models</p>
+              <p class="text-xs text-slate-500 mt-1">(from process to causes)</p>
+            </div>
+            <div class="mt-6 pt-3 border-t border-slate-100 text-xs text-slate-600">
+              Key factors, root causes, and reusable domain models.
+            </div>
+          </div>
+
+          <!-- Level 4 -->
+          <div class="bg-white rounded-2xl border-t-4 border-[#7c3aed] shadow-sm border-x border-b border-slate-200 p-5 flex flex-col justify-between relative">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-purple-100 text-[#7c3aed] text-xs font-bold mb-3">80%+</span>
+              <h3 class="text-lg font-bold text-slate-900 leading-tight">Level 4:<br/>Expert / Apply</h3>
+              <p class="text-sm font-semibold text-[#7c3aed] mt-3">Turn knowledge into a system</p>
+              <p class="text-xs text-slate-500 mt-1">(from model to execution)</p>
+            </div>
+            <div class="mt-6 pt-3 border-t border-slate-100 text-xs text-slate-600">
+              Formalised SKILL.md, scripts, macros, and AI agents.
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Insight Banner -->
+        <div class="bg-slate-900 text-white rounded-2xl px-6 py-4 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0 text-sky-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </div>
+          <p class="text-sm leading-relaxed text-slate-200">
+            <strong class="text-white">How Generative AI Accelerates Progression:</strong> AI acts as an interactive partner at every stage—explaining unfamiliar terms, structuring tacit experience into models, simulating edge cases, and executing formalised skills as computational systems.
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 3: LEVEL 0 - BEGINNER (0-10%)
+           ========================================================= -->
+      <section class="slide justify-between" data-title="Level 0: Beginner (0–10%)">
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b border-sky-200 pb-4">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-full bg-sky-100 text-[#0284c7] text-xs font-bold uppercase tracking-wider">Level 0 • 0–10%</span>
+              <span class="text-sm font-semibold text-slate-500">Beginners' Learning Points</span>
+            </div>
+            <h2 class="text-4xl font-extrabold text-slate-900 mt-2">See the words <span class="text-[#0284c7] font-semibold text-2xl">(dots on the map)</span></h2>
+          </div>
+          <div class="w-14 h-14 rounded-2xl bg-sky-100 text-[#0284c7] flex items-center justify-center font-extrabold text-2xl">L0</div>
+        </div>
+
+        <!-- Main 2-Column Content -->
+        <div class="grid grid-cols-12 gap-8 my-auto items-center">
+          <!-- Left: Visual SVG Illustration -->
+          <div class="col-span-5 bg-sky-50/70 border border-sky-200 rounded-3xl p-6 flex flex-col items-center justify-center h-[430px]">
+            <svg viewBox="0 0 360 320" class="w-full h-full" fill="none">
+              <!-- Scattered Concept Dots -->
+              <circle cx="55" cy="50" r="8" fill="#38bdf8" opacity="0.7" />
+              <circle cx="310" cy="60" r="10" fill="#0284c7" opacity="0.4" />
+              <circle cx="290" cy="240" r="7" fill="#38bdf8" opacity="0.8" />
+              <circle cx="65" cy="260" r="11" fill="#7dd3fc" />
+              <circle cx="185" cy="35" r="6" fill="#0284c7" opacity="0.6" />
+              <circle cx="325" cy="155" r="5" fill="#38bdf8" />
+
+              <!-- Question Mark -->
+              <text x="58" y="135" font-size="44" font-weight="800" fill="#0284c7">?</text>
+
+              <!-- Speech Bubble -->
+              <rect x="135" y="55" width="195" height="96" rx="22" fill="#ffffff" stroke="#38bdf8" stroke-width="2.5" />
+              <path d="M165 151 L150 172 L182 151 Z" fill="#ffffff" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" />
+              <line x1="166" y1="151" x2="181" y2="151" stroke="#ffffff" stroke-width="4" />
+              <text x="232" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">What does this</text>
+              <text x="232" y="111" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">term mean?</text>
+              <text x="232" y="134" text-anchor="middle" font-size="13" font-weight="500" fill="#0284c7">How does this work?</text>
+
+              <!-- Curious Learner Avatar -->
+              <circle cx="110" cy="195" r="36" fill="#fde68a" stroke="#0f172a" stroke-width="2.5" />
+              <!-- Hair -->
+              <path d="M74 190 C74 162, 146 162, 146 190 C138 175, 118 172, 95 178 C84 181, 78 185, 74 190 Z" fill="#1e293b" />
+              <!-- Eyes & Curious Expression -->
+              <circle cx="98" cy="196" r="3.5" fill="#0f172a" />
+              <circle cx="122" cy="196" r="3.5" fill="#0f172a" />
+              <path d="M104 212 Q110 208 116 212" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" />
+              <!-- Shoulders / Shirt -->
+              <path d="M58 285 C58 248, 162 248, 162 285 Z" fill="#0284c7" stroke="#0f172a" stroke-width="2.5" />
+              <!-- Thinking Hand -->
+              <circle cx="132" cy="235" r="10" fill="#fde68a" stroke="#0f172a" stroke-width="2" />
+            </svg>
+            <p class="text-xs font-semibold text-sky-700 uppercase tracking-wider mt-2">Exploring Isolated Concepts</p>
+          </div>
+
+          <!-- Right: You Learn & Example Outputs -->
+          <div class="col-span-7 flex flex-col gap-6">
+            <!-- You Learn Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-7">
+              <h3 class="text-lg font-bold text-[#0284c7] uppercase tracking-wider mb-4 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8]"></span> You Learn
+              </h3>
+              <ul class="space-y-3.5 text-slate-700 text-lg">
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#0284c7] flex-shrink-0"></span>
+                  <span><strong>Key terms and phrases</strong> used across the domain</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#0284c7] flex-shrink-0"></span>
+                  <span><strong>Basic concepts</strong> and foundational definitions</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#0284c7] flex-shrink-0"></span>
+                  <span><strong>Main objects and facts</strong> that populate the landscape</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#0284c7] flex-shrink-0"></span>
+                  <span><strong>Get a general feel</strong> for the domain</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Example Outputs Card -->
+            <div class="bg-sky-50 rounded-2xl border border-sky-200 p-6">
+              <h3 class="text-sm font-bold text-[#0284c7] uppercase tracking-wider mb-3">Example Outputs (Artifacts)</h3>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="bg-white rounded-xl p-3.5 border border-sky-100 shadow-sm text-center font-semibold text-slate-800 text-sm">
+                  Glossary<br/><span class="text-xs font-normal text-slate-500">(term list)</span>
+                </div>
+                <div class="bg-white rounded-xl p-3.5 border border-sky-100 shadow-sm text-center font-semibold text-slate-800 text-sm">
+                  Learning Notes<br/><span class="text-xs font-normal text-slate-500">(Q&amp;A summaries)</span>
+                </div>
+                <div class="bg-white rounded-xl p-3.5 border border-sky-100 shadow-sm text-center font-semibold text-slate-800 text-sm">
+                  Basic Concepts Map<br/><span class="text-xs font-normal text-slate-500">(initial dots)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 4: LEVEL 1 - BASIC UNDERSTANDING (10-40%)
+           ========================================================= -->
+      <section class="slide justify-between" data-title="Level 1: Basic Understanding (10–40%)">
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b border-emerald-200 pb-4">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-full bg-emerald-100 text-[#059669] text-xs font-bold uppercase tracking-wider">Level 1 • 10–40%</span>
+              <span class="text-sm font-semibold text-slate-500">Basic Understanding Points</span>
+            </div>
+            <h2 class="text-4xl font-extrabold text-slate-900 mt-2">See the structure <span class="text-[#059669] font-semibold text-2xl">(from dots to connections)</span></h2>
+          </div>
+          <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-[#059669] flex items-center justify-center font-extrabold text-2xl">L1</div>
+        </div>
+
+        <!-- Main 2-Column Content -->
+        <div class="grid grid-cols-12 gap-8 my-auto items-center">
+          <!-- Left: Entity Relationship SVG -->
+          <div class="col-span-5 bg-emerald-50/70 border border-emerald-200 rounded-3xl p-6 flex flex-col items-center justify-center h-[430px]">
+            <svg viewBox="0 0 360 300" class="w-full h-full" fill="none">
+              <!-- Connecting Lines -->
+              <line x1="180" y1="88" x2="72" y2="215" stroke="#0f172a" stroke-width="3" />
+              <line x1="180" y1="88" x2="180" y2="215" stroke="#0f172a" stroke-width="3" />
+              <line x1="180" y1="88" x2="288" y2="215" stroke="#0f172a" stroke-width="3" />
+
+              <!-- Customer Node (Top) -->
+              <circle cx="180" cy="80" r="46" fill="#38bdf8" stroke="#0284c7" stroke-width="3" />
+              <text x="180" y="85" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">Customer</text>
+
+              <!-- Product Node (Bottom Left) -->
+              <circle cx="72" cy="222" r="42" fill="#34d399" stroke="#059669" stroke-width="3" />
+              <text x="72" y="227" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Product</text>
+
+              <!-- Contract Node (Bottom Center) -->
+              <circle cx="180" cy="222" r="42" fill="#fb923c" stroke="#ea580c" stroke-width="3" />
+              <text x="180" y="227" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Contract</text>
+
+              <!-- Supplier Node (Bottom Right) -->
+              <circle cx="288" cy="222" r="42" fill="#a78bfa" stroke="#7c3aed" stroke-width="3" />
+              <text x="288" y="227" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Supplier</text>
+            </svg>
+            <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wider mt-2">Static Entity Relationships</p>
+          </div>
+
+          <!-- Right: You Learn & Example Outputs -->
+          <div class="col-span-7 flex flex-col gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-7">
+              <h3 class="text-lg font-bold text-[#059669] uppercase tracking-wider mb-4 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#34d399]"></span> You Learn
+              </h3>
+              <ul class="space-y-3.5 text-slate-700 text-lg">
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#059669] flex-shrink-0"></span>
+                  <span><strong>Main objects</strong> in the domain</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#059669] flex-shrink-0"></span>
+                  <span><strong>Relationships between objects</strong> (static structure)</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#059669] flex-shrink-0"></span>
+                  <span><strong>Overall structure</strong> of how entities fit together</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#059669] flex-shrink-0"></span>
+                  <span><strong>Basic processes</strong> at a high level</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="bg-emerald-50 rounded-2xl border border-emerald-200 p-6">
+              <h3 class="text-sm font-bold text-[#059669] uppercase tracking-wider mb-3">Example Outputs (Artifacts)</h3>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="bg-white rounded-xl p-3.5 border border-emerald-100 shadow-sm text-center font-semibold text-slate-800 text-sm">
+                  Object List
+                </div>
+                <div class="bg-white rounded-xl p-3.5 border border-emerald-100 shadow-sm text-center font-semibold text-slate-800 text-sm">
+                  Relationship Diagram
+                </div>
+                <div class="bg-white rounded-xl p-3.5 border border-emerald-100 shadow-sm text-center font-semibold text-slate-800 text-sm">
+                  Overview Map
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 5: LEVEL 2 - INTERMEDIATE (40-60%)
+           ========================================================= -->
+      <section class="slide justify-between" data-title="Level 2: Intermediate (40–60%)">
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b border-amber-200 pb-4">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-[#d97706] text-xs font-bold uppercase tracking-wider">Level 2 • 40–60%</span>
+              <span class="text-sm font-semibold text-slate-500">Intermediate Mastery</span>
+            </div>
+            <h2 class="text-4xl font-extrabold text-slate-900 mt-2">See how it works <span class="text-[#d97706] font-semibold text-2xl">(from structure to process)</span></h2>
+          </div>
+          <div class="w-14 h-14 rounded-2xl bg-amber-100 text-[#d97706] flex items-center justify-center font-extrabold text-2xl">L2</div>
+        </div>
+
+        <!-- Main 2-Column Content -->
+        <div class="grid grid-cols-12 gap-8 my-auto items-center">
+          <!-- Left: Process Flow SVG -->
+          <div class="col-span-5 bg-amber-50/70 border border-amber-200 rounded-3xl p-6 flex flex-col items-center justify-center h-[430px]">
+            <svg viewBox="0 0 380 260" class="w-full h-full" fill="none">
+              <defs>
+                <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a" />
+                </marker>
+              </defs>
+
+              <!-- Boxes: Order -> Process -> Check -> Deliver -->
+              <!-- Order -->
+              <rect x="10" y="80" width="74" height="44" rx="10" fill="#38bdf8" stroke="#0284c7" stroke-width="2" />
+              <text x="47" y="107" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Order</text>
+
+              <!-- Arrow 1 -->
+              <line x1="84" y1="102" x2="104" y2="102" stroke="#0f172a" stroke-width="2.5" marker-end="url(#arrow-dark)" />
+
+              <!-- Process -->
+              <rect x="108" y="80" width="76" height="44" rx="10" fill="#34d399" stroke="#059669" stroke-width="2" />
+              <text x="146" y="107" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Process</text>
+
+              <!-- Arrow 2 -->
+              <line x1="184" y1="102" x2="204" y2="102" stroke="#0f172a" stroke-width="2.5" marker-end="url(#arrow-dark)" />
+
+              <!-- Check -->
+              <rect x="208" y="80" width="72" height="44" rx="10" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+              <text x="244" y="107" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Check</text>
+
+              <!-- Arrow 3 -->
+              <line x1="280" y1="102" x2="298" y2="102" stroke="#0f172a" stroke-width="2.5" marker-end="url(#arrow-dark)" />
+
+              <!-- Deliver -->
+              <rect x="302" y="80" width="70" height="44" rx="10" fill="#fb923c" stroke="#ea580c" stroke-width="2" />
+              <text x="337" y="107" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Deliver</text>
+
+              <!-- Feedback Loop: Exception / Rework -->
+              <path d="M 337 124 L 337 175 L 146 175 L 146 130" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow-dark)" />
+              <line x1="244" y1="124" x2="244" y2="175" stroke="#0f172a" stroke-width="2.5" />
+              <rect x="172" y="188" width="142" height="28" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+              <text x="243" y="207" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">Exception / Rework</text>
+            </svg>
+            <p class="text-xs font-semibold text-amber-700 uppercase tracking-wider mt-2">Dynamic Flows &amp; Feedback Loops</p>
+          </div>
+
+          <!-- Right: You Learn & Example Outputs -->
+          <div class="col-span-7 flex flex-col gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-7">
+              <h3 class="text-lg font-bold text-[#d97706] uppercase tracking-wider mb-4 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#fbbf24]"></span> You Learn
+              </h3>
+              <ul class="space-y-3 text-slate-700 text-lg">
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#d97706] flex-shrink-0"></span>
+                  <span><strong>Dynamic relations</strong> (how things interact)</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#d97706] flex-shrink-0"></span>
+                  <span><strong>State transitions</strong> (how things change)</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#d97706] flex-shrink-0"></span>
+                  <span><strong>Standard procedures</strong> and decision points</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#d97706] flex-shrink-0"></span>
+                  <span><strong>Exceptions and variations</strong> in practice</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#d97706] flex-shrink-0"></span>
+                  <span><strong>Learn from multiple real cases</strong></span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="bg-amber-50 rounded-2xl border border-amber-200 p-6">
+              <h3 class="text-sm font-bold text-[#d97706] uppercase tracking-wider mb-3">Example Outputs (Artifacts)</h3>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="bg-white rounded-xl p-3.5 border border-amber-100 shadow-sm text-center font-semibold text-slate-800 text-sm">
+                  Process Model<br/><span class="text-xs font-normal text-slate-500">(flow chart)</span>
+                </div>
+                <div class="bg-white rounded-xl p-3.5 border border-amber-100 shadow-sm text-center font-semibold text-slate-800 text-sm">
+                  State Transition<br/><span class="text-xs font-normal text-slate-500">diagram</span>
+                </div>
+                <div class="bg-white rounded-xl p-3.5 border border-amber-100 shadow-sm text-center font-semibold text-slate-800 text-sm">
+                  Case Examples<br/><span class="text-xs font-normal text-slate-500">&amp; exceptions</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 6: LEVEL 3 - ADVANCED (60-80%)
+           ========================================================= -->
+      <section class="slide justify-between" data-title="Level 3: Advanced (60–80%)">
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b border-orange-200 pb-4">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-full bg-orange-100 text-[#ea580c] text-xs font-bold uppercase tracking-wider">Level 3 • 60–80%</span>
+              <span class="text-sm font-semibold text-slate-500">Advanced Mastery</span>
+            </div>
+            <h2 class="text-4xl font-extrabold text-slate-900 mt-2">See patterns and build models <span class="text-[#ea580c] font-semibold text-2xl">(from process to causes)</span></h2>
+          </div>
+          <div class="w-14 h-14 rounded-2xl bg-orange-100 text-[#ea580c] flex items-center justify-center font-extrabold text-2xl">L3</div>
+        </div>
+
+        <!-- Main 2-Column Content -->
+        <div class="grid grid-cols-12 gap-8 my-auto items-center">
+          <!-- Left: Key Factors -> Domain Model SVG -->
+          <div class="col-span-5 bg-orange-50/70 border border-orange-200 rounded-3xl p-6 flex flex-col items-center justify-center h-[430px]">
+            <svg viewBox="0 0 380 280" class="w-full h-full" fill="none">
+              <defs>
+                <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a" />
+                </marker>
+              </defs>
+
+              <!-- Left Inputs: Market, Customer, Technology -->
+              <rect x="8" y="42" width="100" height="38" rx="19" fill="#fecdd3" stroke="#e11d48" stroke-width="2" />
+              <text x="58" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#881337">Market</text>
+
+              <rect x="8" y="120" width="100" height="38" rx="19" fill="#fecdd3" stroke="#e11d48" stroke-width="2" />
+              <text x="58" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="#881337">Customer</text>
+
+              <rect x="8" y="198" width="100" height="38" rx="19" fill="#fecdd3" stroke="#e11d48" stroke-width="2" />
+              <text x="58" y="222" text-anchor="middle" font-size="13" font-weight="700" fill="#881337">Technology</text>
+
+              <!-- Arrows to Key Factors -->
+              <line x1="108" y1="61" x2="152" y2="112" stroke="#0f172a" stroke-width="2" marker-end="url(#arrow-orange)" />
+              <line x1="108" y1="139" x2="144" y2="139" stroke="#0f172a" stroke-width="2" marker-end="url(#arrow-orange)" />
+              <line x1="108" y1="217" x2="152" y2="166" stroke="#0f172a" stroke-width="2" marker-end="url(#arrow-orange)" />
+
+              <!-- Key Factors Center Circle -->
+              <circle cx="190" cy="139" r="42" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5" />
+              <text x="190" y="135" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">Key</text>
+              <text x="190" y="153" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">Factors</text>
+
+              <!-- Arrow to Domain Model -->
+              <line x1="232" y1="139" x2="258" y2="139" stroke="#0f172a" stroke-width="2.5" marker-end="url(#arrow-orange)" />
+
+              <!-- Domain Model Box -->
+              <rect x="264" y="55" width="108" height="168" rx="16" fill="#ffffff" stroke="#ea580c" stroke-width="2.5" />
+              <text x="318" y="82" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">Domain</text>
+              <text x="318" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">Model</text>
+
+              <!-- Network Graph inside Domain Model -->
+              <line x1="318" y1="130" x2="290" y2="178" stroke="#0284c7" stroke-width="2.5" />
+              <line x1="318" y1="130" x2="346" y2="178" stroke="#0284c7" stroke-width="2.5" />
+              <line x1="290" y1="178" x2="346" y2="178" stroke="#0284c7" stroke-width="2.5" />
+              <circle cx="318" cy="130" r="9" fill="#0284c7" />
+              <circle cx="290" cy="178" r="9" fill="#ea580c" />
+              <circle cx="346" cy="178" r="9" fill="#ea580c" />
+            </svg>
+            <p class="text-xs font-semibold text-orange-700 uppercase tracking-wider mt-2">Causal Factors &amp; Conceptual Models</p>
+          </div>
+
+          <!-- Right: You Learn & Example Outputs -->
+          <div class="col-span-7 flex flex-col gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-7">
+              <h3 class="text-lg font-bold text-[#ea580c] uppercase tracking-wider mb-4 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#fb923c]"></span> You Learn
+              </h3>
+              <ul class="space-y-3 text-slate-700 text-lg">
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#ea580c] flex-shrink-0"></span>
+                  <span><strong>Find patterns</strong> from many cases</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#ea580c] flex-shrink-0"></span>
+                  <span><strong>Understand key factors</strong> and underlying causes</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#ea580c] flex-shrink-0"></span>
+                  <span><strong>Build abstract models</strong> of the domain</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#ea580c] flex-shrink-0"></span>
+                  <span><strong>Turn experience</strong> into reusable knowledge</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#ea580c] flex-shrink-0"></span>
+                  <span><strong>Explain and communicate</strong> your model clearly</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="bg-orange-50 rounded-2xl border border-orange-200 p-6">
+              <h3 class="text-sm font-bold text-[#ea580c] uppercase tracking-wider mb-3">Example Outputs (Artifacts)</h3>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="bg-white rounded-xl p-3.5 border border-orange-100 shadow-sm text-center font-semibold text-slate-800 text-sm">
+                  Pattern Library
+                </div>
+                <div class="bg-white rounded-xl p-3.5 border border-orange-100 shadow-sm text-center font-semibold text-slate-800 text-sm">
+                  Domain Model<br/><span class="text-xs font-normal text-slate-500">(conceptual model)</span>
+                </div>
+                <div class="bg-white rounded-xl p-3.5 border border-orange-100 shadow-sm text-center font-semibold text-slate-800 text-sm">
+                  Key Factors<br/><span class="text-xs font-normal text-slate-500">&amp; insights</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 7: LEVEL 4 - EXPERTS / APPLY (80%+)
+           ========================================================= -->
+      <section class="slide justify-between" data-title="Level 4: Expert / Apply (80%+)">
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b border-purple-200 pb-4">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-full bg-purple-100 text-[#7c3aed] text-xs font-bold uppercase tracking-wider">Level 4 • 80%+</span>
+              <span class="text-sm font-semibold text-slate-500">Experts / Apply</span>
+            </div>
+            <h2 class="text-4xl font-extrabold text-slate-900 mt-2">Turn knowledge into a system <span class="text-[#7c3aed] font-semibold text-2xl">(from model to execution)</span></h2>
+          </div>
+          <div class="w-14 h-14 rounded-2xl bg-purple-100 text-[#7c3aed] flex items-center justify-center font-extrabold text-2xl">L4</div>
+        </div>
+
+        <!-- Main 2-Column Content -->
+        <div class="grid grid-cols-12 gap-8 my-auto items-center">
+          <!-- Left: SKILL.md -> AI Agent SVG -->
+          <div class="col-span-5 bg-purple-50/70 border border-purple-200 rounded-3xl p-6 flex flex-col items-center justify-center h-[430px]">
+            <svg viewBox="0 0 380 280" class="w-full h-full" fill="none">
+              <!-- SKILL.md Card -->
+              <rect x="12" y="40" width="152" height="200" rx="16" fill="#ffffff" stroke="#7c3aed" stroke-width="2.5" />
+              <rect x="12" y="40" width="152" height="38" rx="14" fill="#ede9fe" />
+              <text x="88" y="65" text-anchor="middle" font-size="15" font-weight="800" fill="#5b21b6">SKILL.md</text>
+
+              <!-- Checklist Items -->
+              <text x="30" y="106" font-size="13" font-weight="600" fill="#0f172a">✓  Goal</text>
+              <text x="30" y="132" font-size="13" font-weight="600" fill="#0f172a">✓  Inputs</text>
+              <text x="30" y="158" font-size="13" font-weight="600" fill="#0f172a">✓  Procedure</text>
+              <text x="30" y="184" font-size="13" font-weight="600" fill="#0f172a">✓  Outputs</text>
+              <text x="30" y="210" font-size="13" font-weight="600" fill="#0f172a">✓  Constraints</text>
+
+              <!-- Big Arrow -->
+              <path d="M178 140 L216 140" stroke="#7c3aed" stroke-width="6" stroke-linecap="round" />
+              <path d="M208 128 L224 140 L208 152" stroke="#7c3aed" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Right Box: AI Agent / Automation -->
+              <rect x="236" y="40" width="132" height="200" rx="16" fill="#ffffff" stroke="#a78bfa" stroke-width="2" />
+              <!-- Robot Icon -->
+              <rect x="274" y="64" width="56" height="44" rx="12" fill="#7c3aed" />
+              <circle cx="290" cy="86" r="5" fill="#ffffff" />
+              <circle cx="314" cy="86" r="5" fill="#ffffff" />
+              <line x1="302" y1="64" x2="302" y2="52" stroke="#7c3aed" stroke-width="3" />
+              <circle cx="302" cy="50" r="4" fill="#a78bfa" />
+              <!-- Labels -->
+              <text x="302" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Script</text>
+              <text x="302" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Macro</text>
+              <text x="302" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Program</text>
+              <rect x="256" y="194" width="92" height="28" rx="8" fill="#ede9fe" />
+              <text x="302" y="213" text-anchor="middle" font-size="13" font-weight="800" fill="#6d28d9">AI Agent</text>
+            </svg>
+            <p class="text-xs font-semibold text-purple-700 uppercase tracking-wider mt-2">Executable Knowledge Systems</p>
+          </div>
+
+          <!-- Right: You Learn & Example Outputs -->
+          <div class="col-span-7 flex flex-col gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-7">
+              <h3 class="text-lg font-bold text-[#7c3aed] uppercase tracking-wider mb-4 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#a78bfa]"></span> You Learn
+              </h3>
+              <ul class="space-y-3.5 text-slate-700 text-lg">
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#7c3aed] flex-shrink-0"></span>
+                  <span><strong>Formalise knowledge as SKILL</strong></span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#7c3aed] flex-shrink-0"></span>
+                  <span><strong>Turn repeatable parts</strong> into computational processes</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#7c3aed] flex-shrink-0"></span>
+                  <span><strong>Use scripts, macros, programs, or AI agents</strong></span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-[#7c3aed] flex-shrink-0"></span>
+                  <span><strong>Run in real work</strong> and continuously improve the model</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="bg-purple-50 rounded-2xl border border-purple-200 p-6">
+              <h3 class="text-sm font-bold text-[#7c3aed] uppercase tracking-wider mb-3">Example Outputs (Artifacts)</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm font-semibold text-slate-800 text-sm flex items-center gap-2">
+                  <span class="text-[#7c3aed]">●</span> SKILL.md (reusable procedure)
+                </div>
+                <div class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm font-semibold text-slate-800 text-sm flex items-center gap-2">
+                  <span class="text-[#7c3aed]">●</span> Script / Macro / Program
+                </div>
+                <div class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm font-semibold text-slate-800 text-sm flex items-center gap-2">
+                  <span class="text-[#7c3aed]">●</span> AI Agent
+                </div>
+                <div class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm font-semibold text-slate-800 text-sm flex items-center gap-2">
+                  <span class="text-[#7c3aed]">●</span> Model Change History
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 8: LEARNING CYCLE WITH AI
+           ========================================================= -->
+      <section class="slide justify-between" data-title="Learning Cycle with AI">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-sky-600">Continuous Iteration</span>
+          <h2 class="text-3xl font-extrabold text-slate-900 mt-0.5">Learning Cycle with AI <span class="text-slate-500 font-medium text-xl ml-2">— Turn experience into knowledge, and keep improving it.</span></h2>
+        </div>
+
+        <!-- Top: 7-Step Horizontal Flow -->
+        <div class="grid grid-cols-7 gap-2.5 mt-3">
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 flex flex-col">
+            <span class="text-xs font-extrabold text-[#0284c7] mb-1">1. Observe</span>
+            <p class="text-[11px] text-slate-600 leading-snug">See real situations and experience them.</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-col">
+            <span class="text-xs font-extrabold text-[#059669] mb-1">2. Describe</span>
+            <p class="text-[11px] text-slate-600 leading-snug">Explain what happened to AI.</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-col">
+            <span class="text-xs font-extrabold text-[#d97706] mb-1">3. Structure</span>
+            <p class="text-[11px] text-slate-600 leading-snug">Organise into objects, relations &amp; procedures.</p>
+          </div>
+          <div class="bg-orange-50 border border-orange-200 rounded-xl p-3 flex flex-col">
+            <span class="text-xs font-extrabold text-[#ea580c] mb-1">4. Compare</span>
+            <p class="text-[11px] text-slate-600 leading-snug">Compare with other cases and find patterns.</p>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 flex flex-col">
+            <span class="text-xs font-extrabold text-rose-600 mb-1">5. Abstract</span>
+            <p class="text-[11px] text-slate-600 leading-snug">Find key factors and build a model.</p>
+          </div>
+          <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 flex flex-col">
+            <span class="text-xs font-extrabold text-[#7c3aed] mb-1">6. Execute</span>
+            <p class="text-[11px] text-slate-600 leading-snug">Use as SKILL, script or agent in real work.</p>
+          </div>
+          <div class="bg-cyan-50 border border-cyan-200 rounded-xl p-3 flex flex-col">
+            <span class="text-xs font-extrabold text-cyan-700 mb-1">7. Review</span>
+            <p class="text-[11px] text-slate-600 leading-snug">Check the results and improve the model.</p>
+          </div>
+        </div>
+
+        <!-- Loop Banner -->
+        <div class="bg-sky-600 text-white rounded-xl py-2.5 px-5 flex items-center justify-center gap-3 text-sm font-semibold shadow-sm my-2">
+          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Keep learning from new experience:</span>
+          <span class="bg-white/20 px-3 py-0.5 rounded-full text-xs tracking-wide">Experience → Model → Application → Verification → Next Learning</span>
+        </div>
+
+        <!-- Bottom: Six Main Roles of Generative AI -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> Six Main Roles of Generative AI
+          </h3>
+          <div class="grid grid-cols-3 gap-3.5">
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="w-7 h-7 rounded-full bg-sky-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">1</span>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">Tutor</div>
+                <div class="text-xs text-slate-600">Explain terms and concepts</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">2</span>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">Observer</div>
+                <div class="text-xs text-slate-600">Help analyse your experiences</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="w-7 h-7 rounded-full bg-amber-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">3</span>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">Interviewer</div>
+                <div class="text-xs text-slate-600">Ask questions to draw out tacit knowledge</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="w-7 h-7 rounded-full bg-orange-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">4</span>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">Structurer</div>
+                <div class="text-xs text-slate-600">Help you organise and create SKILL</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="w-7 h-7 rounded-full bg-rose-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">5</span>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">Simulator</div>
+                <div class="text-xs text-slate-600">Generate variations, edge cases and scenarios</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="w-7 h-7 rounded-full bg-purple-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">6</span>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">Modeler</div>
+                <div class="text-xs text-slate-600">Help build patterns and domain models</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 9: TACIT KNOWLEDGE TO COMPUTATIONAL KNOWLEDGE
+           ========================================================= -->
+      <section class="slide justify-between" data-title="Tacit to Computational Knowledge">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-600">Knowledge Transformation</span>
+          <h2 class="text-4xl font-extrabold text-slate-900 mt-1">From Tacit Knowledge to Computational Knowledge</h2>
+          <p class="text-slate-600 text-lg mt-1">Formalising human expertise into executable systems.</p>
+        </div>
+
+        <!-- 5-Stage Pipeline -->
+        <div class="flex items-center justify-between gap-2 my-6">
+          <div class="flex-1 bg-white border-2 border-slate-200 rounded-2xl p-5 text-center shadow-sm">
+            <div class="text-xs font-bold text-slate-400 uppercase mb-1">Stage 1</div>
+            <div class="text-lg font-extrabold text-slate-900">Experience</div>
+            <div class="text-xs text-slate-500 mt-1">(tacit knowledge)</div>
+          </div>
+          <svg class="w-7 h-7 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+
+          <div class="flex-1 bg-white border-2 border-sky-200 rounded-2xl p-5 text-center shadow-sm">
+            <div class="text-xs font-bold text-sky-500 uppercase mb-1">Stage 2</div>
+            <div class="text-lg font-extrabold text-slate-900">Externalise</div>
+            <div class="text-xs text-slate-500 mt-1">(express in words)</div>
+          </div>
+          <svg class="w-7 h-7 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+
+          <div class="flex-1 bg-white border-2 border-emerald-200 rounded-2xl p-5 text-center shadow-sm">
+            <div class="text-xs font-bold text-emerald-600 uppercase mb-1">Stage 3</div>
+            <div class="text-lg font-extrabold text-slate-900">Structure</div>
+            <div class="text-xs text-slate-500 mt-1">(organise)</div>
+          </div>
+          <svg class="w-7 h-7 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+
+          <div class="flex-1 bg-purple-50 border-2 border-purple-300 rounded-2xl p-5 text-center shadow-sm">
+            <div class="text-xs font-bold text-purple-600 uppercase mb-1">Stage 4</div>
+            <div class="text-lg font-extrabold text-purple-900">SKILL</div>
+            <div class="text-xs text-purple-700 mt-1">(reusable knowledge)</div>
+          </div>
+          <svg class="w-7 h-7 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+
+          <div class="flex-1 bg-slate-900 border-2 border-slate-800 rounded-2xl p-5 text-center shadow-md">
+            <div class="text-xs font-bold text-sky-400 uppercase mb-1">Stage 5</div>
+            <div class="text-base font-extrabold text-white leading-tight">Computational Process</div>
+            <div class="text-xs text-slate-300 mt-1">(script / program)</div>
+          </div>
+        </div>
+
+        <!-- Highlighted Formula Callout Box -->
+        <div class="bg-gradient-to-br from-indigo-50 via-white to-purple-50 border-2 border-indigo-200 rounded-3xl p-8 shadow-sm">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+            <div class="text-center md:text-left">
+              <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-3">Core Equation</span>
+              <div class="text-4xl font-extrabold tracking-tight text-slate-900">
+                <span class="text-[#7c3aed]">SKILL</span> = <span class="text-[#0284c7]">Procedures</span> + <span class="text-[#059669]">Reasoning</span>
+              </div>
+            </div>
+            <div class="max-w-xl text-slate-700 text-base leading-relaxed border-l-4 border-indigo-300 pl-6">
+              Combining explicit step-by-step procedures (<strong>Goal, Inputs, Procedure, Outputs, Constraints</strong>) with underlying <strong>domain reasoning</strong> bridges human intuition and machine execution—enabling both humans and AI agents to execute, verify, and continuously improve real-world work.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 10: SUMMARY
+           ========================================================= -->
+      <section class="slide justify-between" data-title="Summary Matrix">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-slate-500">At a Glance</span>
+          <h2 class="text-4xl font-extrabold text-slate-900 mt-1">Summary — Mastery Level Comparison</h2>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden my-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-sm uppercase tracking-wider">
+                <th class="py-4 px-6 font-bold w-1/5">Level</th>
+                <th class="py-4 px-6 font-bold w-1/4">Mental Shift</th>
+                <th class="py-4 px-6 font-bold w-1/4">Core Focus</th>
+                <th class="py-4 px-6 font-bold w-3/10">Key Artifact</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-base">
+              <tr class="hover:bg-sky-50/50 transition-colors">
+                <td class="py-4 px-6 font-bold text-[#0284c7]">
+                  <span class="inline-block w-3 h-3 rounded-full bg-[#38bdf8] mr-2"></span>Level 0 (0–10%)
+                </td>
+                <td class="py-4 px-6 font-medium text-slate-800">Dots on the map</td>
+                <td class="py-4 px-6 text-slate-600">Terms &amp; basic concepts</td>
+                <td class="py-4 px-6 text-slate-700 font-medium">Glossary &amp; concept map</td>
+              </tr>
+              <tr class="hover:bg-emerald-50/50 transition-colors">
+                <td class="py-4 px-6 font-bold text-[#059669]">
+                  <span class="inline-block w-3 h-3 rounded-full bg-[#34d399] mr-2"></span>Level 1 (10–40%)
+                </td>
+                <td class="py-4 px-6 font-medium text-slate-800">Dots to connections</td>
+                <td class="py-4 px-6 text-slate-600">Objects &amp; static relationships</td>
+                <td class="py-4 px-6 text-slate-700 font-medium">Relationship diagram</td>
+              </tr>
+              <tr class="hover:bg-amber-50/50 transition-colors">
+                <td class="py-4 px-6 font-bold text-[#d97706]">
+                  <span class="inline-block w-3 h-3 rounded-full bg-[#fbbf24] mr-2"></span>Level 2 (40–60%)
+                </td>
+                <td class="py-4 px-6 font-medium text-slate-800">Structure to process</td>
+                <td class="py-4 px-6 text-slate-600">Dynamic flows &amp; exceptions</td>
+                <td class="py-4 px-6 text-slate-700 font-medium">Process &amp; state diagrams</td>
+              </tr>
+              <tr class="hover:bg-orange-50/50 transition-colors">
+                <td class="py-4 px-6 font-bold text-[#ea580c]">
+                  <span class="inline-block w-3 h-3 rounded-full bg-[#fb923c] mr-2"></span>Level 3 (60–80%)
+                </td>
+                <td class="py-4 px-6 font-medium text-slate-800">Process to causes</td>
+                <td class="py-4 px-6 text-slate-600">Patterns &amp; abstract models</td>
+                <td class="py-4 px-6 text-slate-700 font-medium">Pattern library &amp; domain model</td>
+              </tr>
+              <tr class="hover:bg-purple-50/50 transition-colors">
+                <td class="py-4 px-6 font-bold text-[#7c3aed]">
+                  <span class="inline-block w-3 h-3 rounded-full bg-[#a78bfa] mr-2"></span>Level 4 (80%+)
+                </td>
+                <td class="py-4 px-6 font-medium text-slate-800">Model to execution</td>
+                <td class="py-4 px-6 text-slate-600">Formalised SKILL &amp; automation</td>
+                <td class="py-4 px-6 text-slate-700 font-medium">SKILL.md, Scripts &amp; AI Agents</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="text-sm text-slate-500 text-right">
+          Progression is iterative: real-world execution at Level 4 feeds new insights back into Level 0–3.
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 11: KEY TAKEAWAYS
+           ========================================================= -->
+      <section class="slide justify-between" data-title="Key Takeaways">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-rose-600">Closing</span>
+          <h2 class="text-4xl font-extrabold text-slate-900 mt-1">Key Takeaways</h2>
+        </div>
+
+        <div class="grid grid-cols-12 gap-8 my-auto items-stretch">
+          <!-- Left Column: Key Skills for the AI Era -->
+          <div class="col-span-6 bg-white rounded-3xl border border-slate-200 shadow-sm p-8 flex flex-col justify-center">
+            <h3 class="text-xl font-extrabold text-slate-900 mb-6 flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-sky-100 text-[#0284c7] flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+              Key Skills for the AI Era
+            </h3>
+            <ul class="space-y-4 text-lg text-slate-700 font-medium">
+              <li class="flex items-center gap-3.5">
+                <span class="w-6 h-6 rounded-full bg-sky-600 text-white flex items-center justify-center flex-shrink-0 text-xs font-bold">✓</span>
+                <span>Turn experience into structured knowledge</span>
+              </li>
+              <li class="flex items-center gap-3.5">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 text-xs font-bold">✓</span>
+                <span>Express knowledge so AI can use it</span>
+              </li>
+              <li class="flex items-center gap-3.5">
+                <span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center flex-shrink-0 text-xs font-bold">✓</span>
+                <span>Understand, model and explain the domain</span>
+              </li>
+              <li class="flex items-center gap-3.5">
+                <span class="w-6 h-6 rounded-full bg-orange-500 text-white flex items-center justify-center flex-shrink-0 text-xs font-bold">✓</span>
+                <span>Reuse, automate and keep improving</span>
+              </li>
+              <li class="flex items-center gap-3.5">
+                <span class="w-6 h-6 rounded-full bg-purple-600 text-white flex items-center justify-center flex-shrink-0 text-xs font-bold">✓</span>
+                <span>Stay curious and keep learning</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Right Column: Closing Callout Card -->
+          <div class="col-span-6 bg-gradient-to-br from-rose-50 via-pink-50 to-rose-100 border-2 border-rose-200 rounded-3xl p-10 flex flex-col justify-between shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-white/80 text-rose-600 flex items-center justify-center shadow-sm">
+              <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
+              </svg>
+            </div>
+
+            <blockquote class="text-2xl font-bold text-rose-950 leading-relaxed my-6">
+              "Generative AI is not just a tool that gives answers. It is a partner to think with, build knowledge with, and become a wiser you."
+            </blockquote>
+
+            <div class="pt-5 border-t border-rose-200/80">
+              <p class="text-lg font-extrabold tracking-tight text-rose-700">
+                Better Learning. A Bigger Future. With AI.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-xs text-slate-400 text-center">
+          Domain Knowledge Learning Model in the Age of Generative AI
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- =========================================================
+       BOTTOM INTERACTIVE CONTROL BAR
+       ========================================================= -->
+  <footer id="control-bar" class="fixed bottom-0 left-0 right-0 h-16 bg-white/95 backdrop-blur border-t border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 z-40">
+    <!-- Left: Agenda Toggle & Print -->
+    <div class="flex items-center gap-2">
+      <button id="btn-agenda" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors" aria-label="Toggle Slide Overview">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <span class="hidden sm:inline">Agenda</span>
+      </button>
+      <button id="btn-print" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors" aria-label="Print or Export PDF">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span class="hidden md:inline">Print / PDF</span>
+      </button>
+    </div>
+
+    <!-- Center: Clickable Progress Bar -->
+    <div class="flex-1 max-w-md flex items-center gap-3">
+      <div id="progress-track" class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden cursor-pointer relative" title="Click to jump to slide">
+        <div id="progress-fill" class="h-full bg-gradient-to-r from-[#0284c7] via-[#059669] to-[#7c3aed] rounded-full transition-all duration-300" style="width: 9.09%;"></div>
+      </div>
+      <span id="slide-counter" class="text-sm font-bold text-slate-700 tabular-nums min-w-[54px] text-right">1 / 11</span>
+    </div>
+
+    <!-- Right: Prev / Next Buttons -->
+    <div class="flex items-center gap-2">
+      <button id="btn-prev" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-800 font-semibold text-sm transition-colors" aria-label="Previous Slide">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span class="hidden sm:inline">Prev</span>
+      </button>
+      <button id="btn-next" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm transition-colors" aria-label="Next Slide">
+        <span class="hidden sm:inline">Next</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       SLIDE OVERVIEW / AGENDA DRAWER
+       ========================================================= -->
+  <div id="drawer-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden"></div>
+  <aside id="agenda-drawer" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl z-50 transform -translate-x-full flex flex-col">
+    <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+      <div>
+        <h3 class="font-extrabold text-slate-900 text-base">Slide Agenda</h3>
+        <p class="text-xs text-slate-500">Jump to any slide (11 total)</p>
+      </div>
+      <button id="btn-close-drawer" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Close Agenda">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <nav id="agenda-list" class="flex-1 overflow-y-auto p-3 space-y-1.5"></nav>
+  </aside>
+
+  <!-- =========================================================
+       INTERACTIVE PRESENTATION SCRIPT
+       ========================================================= -->
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+
+      // UI Elements
+      const stage = document.getElementById('deck-stage');
+      const stageWrapper = document.getElementById('stage-wrapper');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnAgenda = document.getElementById('btn-agenda');
+      const btnCloseDrawer = document.getElementById('btn-close-drawer');
+      const btnPrint = document.getElementById('btn-print');
+      const progressTrack = document.getElementById('progress-track');
+      const progressFill = document.getElementById('progress-fill');
+      const slideCounter = document.getElementById('slide-counter');
+      const agendaDrawer = document.getElementById('agenda-drawer');
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      const agendaList = document.getElementById('agenda-list');
+
+      // Scale 1280x720 stage to fit viewport cleanly
+      function scaleStage() {
+        const availW = stageWrapper.clientWidth - 32;
+        const availH = stageWrapper.clientHeight - 32;
+        const scale = Math.min(availW / 1280, availH / 720, 1.25);
+        stage.style.transform = `scale(${Math.max(scale, 0.2)})`;
+      }
+
+      // Build Agenda Drawer items
+      function buildAgenda() {
+        agendaList.innerHTML = '';
+        slides.forEach((slide, idx) => {
+          const title = slide.getAttribute('data-title') || `Slide ${idx + 1}`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-3 transition-colors';
+          btn.dataset.index = idx;
+          btn.innerHTML = `
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 agenda-num">${idx + 1}</span>
+            <span class="truncate">${title}</span>
+          `;
+          btn.addEventListener('click', () => {
+            goToSlide(idx);
+            closeDrawer();
+          });
+          agendaList.appendChild(btn);
+        });
+      }
+
+      // Update active slide and controls
+      function goToSlide(index) {
+        const clamped = Math.max(0, Math.min(index, totalSlides - 1));
+        currentIndex = clamped;
+
+        slides.forEach((slide, idx) => {
+          slide.classList.remove('active', 'prev');
+          if (idx === currentIndex) {
+            slide.classList.add('active');
+          } else if (idx < currentIndex) {
+            slide.classList.add('prev');
+          }
+        });
+
+        // Update counter & progress bar
+        slideCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+        const pct = ((currentIndex + 1) / totalSlides) * 100;
+        progressFill.style.width = `${pct}%`;
+
+        // Update buttons
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.disabled = currentIndex === totalSlides - 1;
+
+        // Highlight active item in Agenda
+        const agendaButtons = agendaList.querySelectorAll('button');
+        agendaButtons.forEach((btn, idx) => {
+          const numBadge = btn.querySelector('.agenda-num');
+          if (idx === currentIndex) {
+            btn.classList.add('bg-sky-50', 'text-sky-900', 'font-bold');
+            btn.classList.remove('text-slate-700', 'hover:bg-slate-100');
+            numBadge.classList.add('bg-sky-600', 'text-white');
+            numBadge.classList.remove('bg-slate-200', 'text-slate-600');
+          } else {
+            btn.classList.remove('bg-sky-50', 'text-sky-900', 'font-bold');
+            btn.classList.add('text-slate-700', 'hover:bg-slate-100');
+            numBadge.classList.remove('bg-sky-600', 'text-white');
+            numBadge.classList.add('bg-slate-200', 'text-slate-600');
+          }
+        });
+      }
+
+      // Drawer controls
+      function openDrawer() {
+        agendaDrawer.classList.remove('-translate-x-full');
+        drawerBackdrop.classList.remove('hidden');
+      }
+
+      function closeDrawer() {
+        agendaDrawer.classList.add('-translate-x-full');
+        drawerBackdrop.classList.add('hidden');
+      }
+
+      // Event Listeners
+      btnPrev.addEventListener('click', () => goToSlide(currentIndex - 1));
+      btnNext.addEventListener('click', () => goToSlide(currentIndex + 1));
+      btnAgenda.addEventListener('click', openDrawer);
+      btnCloseDrawer.addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+      btnPrint.addEventListener('click', () => window.print());
+
+      // Clickable progress bar
+      progressTrack.addEventListener('click', (e) => {
+        const rect = progressTrack.getBoundingClientRect();
+        const ratio = (e.clientX - rect.left) / rect.width;
+        const targetIndex = Math.floor(ratio * totalSlides);
+        goToSlide(targetIndex);
+      });
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(currentIndex - 1);
+        } else if (e.key === 'Escape') {
+          closeDrawer();
+        } else if (e.key === 'Home') {
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          goToSlide(totalSlides - 1);
+        }
+      });
+
+      // Touch swipe navigation for mobile/tablets
+      let touchStartX = 0;
+      stageWrapper.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      stageWrapper.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diff) > 50) {
+          if (diff < 0) goToSlide(currentIndex + 1);
+          else goToSlide(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      // Initialize
+      window.addEventListener('resize', scaleStage);
+      buildAgenda();
+      scaleStage();
+      goToSlide(0);
+    })();
+  </script>
+</body>
+</html>
