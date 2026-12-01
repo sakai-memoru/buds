@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       ベース設計・高コントラスト濃色設計・A4横厳密レイアウト
+       ============================================================ */
+    :root {
+      /* 印刷時にも絶対に薄くならない高コントラスト文字色 */
+      --ink-black: #000000;
+      --ink-primary: #0F172A;
+
+      /* 3層＋横断軸 統一カラーパレット（全スライド・全SVG厳密統一） */
+      /* Layer 1: 要件層 ＝ 価値定義（紫：濃紫 #581C87 / 淡背景 #F5F3FF / 枠 #7E22CE） */
+      --l1-dark: #581C87;
+      --l1-bg: #F5F3FF;
+      --l1-border: #7E22CE;
+
+      /* Layer 2: 設計層 ＝ 仕様定義（黄色・高視認性アンバー：濃文字 #713F12 / 淡背景 #FEF9C3 / 枠 #CA8A04 / 強調帯 #FACC15） */
+      --l2-dark: #713F12;
+      --l2-accent: #FACC15;
+      --l2-bg: #FEF9C3;
+      --l2-border: #CA8A04;
+
+      /* Layer 3: 実装層 ＝ コード＋テスト（青：濃青 #1E3A8A / 淡背景 #EFF6FF / 枠 #1D4ED8） */
+      --l3-dark: #1E3A8A;
+      --l3-bg: #EFF6FF;
+      --l3-border: #1D4ED8;
+
+      /* 全層貫通: 人間の判断・検証（深緑 #065F46 / 淡背景 #ECFDF5 / 枠 #047857） */
+      --human-dark: #065F46;
+      --human-bg: #ECFDF5;
+      --human-border: #047857;
+
+      /* 警告・誤解・崩壊（濃赤） */
+      --danger-dark: #991B1B;
+      --danger-bg: #FEF2F2;
+      --danger-border: #B91C1C;
+
+      /* A4横（297mm × 210mm @ 96dpi ≒ 1122px × 794px） */
+      --slide-w: 1122px;
+      --slide-h: 794px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      background-color: #CBD5E1;
+      color: var(--ink-primary);
+      overflow-x: hidden;
+    }
+
+    /* 画面表示時：上部固定コントロールバー（印刷時非表示） */
+    .control-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ステージコンテナ */
+    .stage-wrapper {
+      padding-top: 68px;
+      padding-bottom: 24px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    /* 全スライド一覧表示モード */
+    body.overview-mode .stage-wrapper {
+      justify-content: flex-start;
+      gap: 24px;
+      padding-top: 76px;
+      padding-bottom: 48px;
+    }
+
+    .slide-slot {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+    }
+
+    /* スライド本体（固定比率 1122px × 794px） */
+    .slide {
+      width: var(--slide-w);
+      height: var(--slide-h);
+      background-color: #FFFFFF;
+      color: var(--ink-primary);
+      position: relative;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 36px 20px 36px;
+      overflow: hidden;
+      transform-origin: top left;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    body.overview-mode .slide {
+      display: flex;
+      cursor: pointer;
+    }
+
+    /* 共通ヘッダー・ボディ・フッター */
+    .slide-header {
+      border-bottom: 3px solid #0F172A;
+      padding-bottom: 7px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-shrink: 0;
+      gap: 12px;
+    }
+
+    .slide-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      border-top: 2px solid #0F172A;
+      padding-top: 6px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0F172A;
+      flex-shrink: 0;
+    }
+
+    /* 高コントラスト・カスタムカラーユーティリティ */
+    .c-l1-bg { background-color: var(--l1-bg); }
+    .c-l1-dark { background-color: var(--l1-dark); }
+    .c-l1-text { color: var(--l1-dark); }
+    .c-l1-border { border: 2px solid var(--l1-border); }
+
+    .c-l2-bg { background-color: var(--l2-bg); }
+    .c-l2-dark { background-color: var(--l2-accent); color: #000000 !important; }
+    .c-l2-text { color: var(--l2-dark); }
+    .c-l2-border { border: 2px solid var(--l2-border); }
+
+    .c-l3-bg { background-color: var(--l3-bg); }
+    .c-l3-dark { background-color: var(--l3-dark); }
+    .c-l3-text { color: var(--l3-dark); }
+    .c-l3-border { border: 2px solid var(--l3-border); }
+
+    .c-human-bg { background-color: var(--human-bg); }
+    .c-human-dark { background-color: var(--human-dark); }
+    .c-human-text { color: var(--human-dark); }
+    .c-human-border { border: 2px solid var(--human-border); }
+
+    .c-danger-bg { background-color: var(--danger-bg); }
+    .c-danger-dark { background-color: var(--danger-dark); }
+    .c-danger-text { color: var(--danger-dark); }
+    .c-danger-border { border: 2px solid var(--danger-border); }
+
+    /* 高コントラスト・テーブル */
+    table.hc-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 2px solid #0F172A;
+    }
+
+    table.hc-table th,
+    table.hc-table td {
+      border: 1.5px solid #0F172A;
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+      color: #000000;
+    }
+
+    table.hc-table thead th {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    table.hc-table.compact th,
+    table.hc-table.compact td {
+      padding: 5.5px 8px;
+      line-height: 1.32;
+    }
+
+    /* コマンド・ファイル表記用バッジ（印刷でもくっきり） */
+    .cmd-chip {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      letter-spacing: -0.01em;
+    }
+
+    .file-chip {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      background-color: #F1F5F9;
+      color: #000000;
+      border: 1.5px solid #0F172A;
+      padding: 0.5px 5px;
+      border-radius: 4px;
+      font-size: 10.5px;
+    }
+
+    svg text {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    }
+
+    /* トースト通知（alert()不使用） */
+    .toast-box {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background-color: #0F172A;
+      color: #FFFFFF;
+      padding: 12px 22px;
+      border-radius: 10px;
+      border: 2px solid #38BDF8;
+      font-size: 13.5px;
+      font-weight: 800;
+      z-index: 200;
+      transition: transform 0.25s ease;
+      pointer-events: none;
+    }
+    .toast-box.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ============================================================
+       印刷専用スタイル（A4横・1スライド1ページ厳密改ページ・濃色徹底）
+       ============================================================ */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 297mm !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        overflow: visible !important;
+      }
+
+      .control-bar,
+      .toast-box,
+      .no-print {
+        display: none !important;
+      }
+
+      .stage-wrapper {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: auto !important;
+        width: 297mm !important;
+      }
+
+      .slide-slot {
+        display: block !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      /* 最終スライド（15枚目）のみ改ページを無効化し、末尾の白紙ページを防止 */
+      .slide-slot:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .slide {
+        display: flex !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        transform: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 6.5mm 9.5mm 5.5mm 9.5mm !important;
+        background-color: #FFFFFF !important;
+        color: #000000 !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .slide-header {
+        border-bottom-color: #000000 !important;
+      }
+
+      .slide-footer {
+        border-top-color: #000000 !important;
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 画面表示専用コントロールバー -->
+  <header class="control-bar no-print" role="banner">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="inline-flex items-center justify-center px-2.5 py-1 rounded c-l1-dark border border-purple-300 text-white text-xs font-black tracking-wide shrink-0">v0.1 たたき台</span>
+      <h1 class="text-sm sm:text-base font-extrabold text-white truncate">要件開発✕仕様駆動✕Agentic Coding</h1>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div id="navControls" class="flex items-center gap-1.5 mr-1">
+        <button id="prevBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-400 text-white text-xs sm:text-sm font-bold transition cursor-pointer" aria-label="前のスライド">
+          ◀ 前へ
+        </button>
+        <span id="slideCounter" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-500 text-white text-xs sm:text-sm font-extrabold tabular-nums">
+          1 / 15
+        </span>
+        <button id="nextBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-400 text-white text-xs sm:text-sm font-bold transition cursor-pointer" aria-label="次のスライド">
+          次へ ▶
+        </button>
+      </div>
+
+      <button id="toggleOverviewBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-800 hover:bg-indigo-700 border border-indigo-400 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+        全スライド一覧
+      </button>
+
+      <button id="printBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-emerald-400 text-white text-xs sm:text-sm font-extrabold transition cursor-pointer flex items-center gap-1.5">
+        <span>🖨️</span>
+        <span class="hidden sm:inline">印刷 / PDF保存</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- トースト通知 -->
+  <div id="toastBox" class="toast-box no-print" role="status" aria-live="polite"></div>
+
+  <!-- 全15枚スライドステージ -->
+  <main id="slidesContainer" class="stage-wrapper">
+
+    <!-- ============================================================
+         SLIDE 1: 表紙（Cover）
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide active" data-slide="1" aria-label="スライド1：表紙">
+        <!-- トップバー -->
+        <div class="flex items-center justify-between border-b-4 border-slate-900 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded c-l1-dark text-white text-xs font-black tracking-wider">HYPOTHESIS MODEL v0.1</span>
+            <span class="px-3 py-1 rounded c-human-dark text-white text-xs font-black tracking-wider">実践検証用たたき台</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-extrabold">
+            <span class="px-2.5 py-1 rounded c-l1-border c-l1-bg c-l1-text">Layer 1：要件層＝価値定義</span>
+            <span class="px-2.5 py-1 rounded c-l2-border c-l2-bg c-l2-text">Layer 2：設計層＝仕様定義</span>
+            <span class="px-2.5 py-1 rounded c-l3-border c-l3-bg c-l3-text">Layer 3：実装層＝コード＋テスト</span>
+          </div>
+        </div>
+
+        <!-- ボディ -->
+        <div class="slide-body py-2">
+          <div class="grid grid-cols-12 gap-6 items-center">
+            <!-- 左側：メインタイトルとコアメッセージ -->
+            <div class="col-span-8 flex flex-col gap-4">
+              <div>
+                <p class="text-xs font-black tracking-widest c-l1-text uppercase mb-1.5">POSITIONING &amp; DESIGN PROCESS FRAMEWORK</p>
+                <h2 class="text-5xl font-black text-black leading-tight tracking-tight">
+                  要件開発✕仕様駆動✕<br>Agentic Coding
+                </h2>
+                <p class="text-xl font-extrabold text-slate-900 mt-2.5 leading-snug">
+                  位置付けと設計プロセスのたたき台（v0.1）
+                </p>
+              </div>
+
+              <!-- コアメッセージ強調ボックス -->
+              <div class="rounded-xl border-4 border-slate-900 c-l1-bg p-5">
+                <div class="text-xs font-black tracking-widest c-l1-text uppercase mb-1.5">CORE MESSAGE — 一文の位置付け</div>
+                <p class="text-[26px] font-black text-black leading-snug tracking-tight">
+                  「要件が価値を決め、仕様が制御し、<br>Agentがコードを実装する」
+                </p>
+
+                <!-- 3行サマリー -->
+                <div class="mt-4 pt-3 border-t-2 border-slate-900 space-y-2 text-sm font-extrabold text-black">
+                  <div class="flex items-start gap-2">
+                    <span class="px-2 py-0.5 rounded c-l1-dark text-white text-xs font-black shrink-0 mt-0.5">Layer 1</span>
+                    <span>何を作れば顧客の価値になるか → <strong class="c-l1-text">要件開発（Feature）</strong>が決める</span>
+                  </div>
+                  <div class="flex items-start gap-2">
+                    <span class="px-2 py-0.5 rounded c-l2-dark text-black text-xs font-black shrink-0 mt-0.5">Layer 2</span>
+                    <span>どう作れば意図通りに仕上がるか → <strong class="c-l2-text">仕様（Spec）</strong>が制御する</span>
+                  </div>
+                  <div class="flex items-start gap-2">
+                    <span class="px-2 py-0.5 rounded c-l3-dark text-white text-xs font-black shrink-0 mt-0.5">Layer 3</span>
+                    <span>実際にコードとテストを作る作業 → <strong class="c-l3-text">Agent</strong>が実装し、<strong class="c-human-text">人間</strong>が判断と検証を担う</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右側：3層＋人間統治シンボルSVG -->
+            <div class="col-span-4 flex items-center justify-center">
+              <svg viewBox="0 0 320 375" class="w-full h-auto" role="img" aria-label="3層モデルと人間統治の概略図">
+                <rect x="6" y="6" width="308" height="363" rx="14" fill="#ECFDF5" stroke="#047857" stroke-width="2.5" stroke-dasharray="6,4"/>
+                <text x="160" y="30" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">人間の判断・検証（Human Governance）</text>
+
+                <!-- Layer 1 -->
+                <rect x="22" y="46" width="276" height="80" rx="10" fill="#F5F3FF" stroke="#7E22CE" stroke-width="2.5"/>
+                <text x="160" y="68" text-anchor="middle" font-size="11.5" font-weight="900" fill="#581C87">Layer 1（最上位）</text>
+                <text x="160" y="93" text-anchor="middle" font-size="16" font-weight="900" fill="#581C87">要件層 ＝ 価値定義</text>
+                <text x="160" y="114" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">要件開発（FDD / Feature抽出・分割）</text>
+
+                <line x1="160" y1="126" x2="160" y2="150" stroke="#0F172A" stroke-width="3.2"/>
+                <polygon points="152,145 168,145 160,157" fill="#0F172A"/>
+
+                <!-- Layer 2 -->
+                <rect x="22" y="159" width="276" height="80" rx="10" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2.5"/>
+                <text x="160" y="181" text-anchor="middle" font-size="11.5" font-weight="900" fill="#713F12">Layer 2（中間・正本）</text>
+                <text x="160" y="206" text-anchor="middle" font-size="16" font-weight="900" fill="#713F12">設計層 ＝ 仕様定義</text>
+                <text x="160" y="227" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">仕様駆動（V字基本設計 / Spec確定）</text>
+
+                <line x1="160" y1="239" x2="160" y2="263" stroke="#0F172A" stroke-width="3.2"/>
+                <polygon points="152,258 168,258 160,270" fill="#0F172A"/>
+
+                <!-- Layer 3 -->
+                <rect x="22" y="272" width="276" height="80" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+                <text x="160" y="294" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1E3A8A">Layer 3（最下位・実装）</text>
+                <text x="160" y="319" text-anchor="middle" font-size="16" font-weight="900" fill="#1E3A8A">実装層 ＝ コード＋テスト</text>
+                <text x="160" y="340" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">Agentic Coding（Feature単位 高速反復）</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- フッター注記 -->
+          <div class="mt-3 rounded-lg border-2 border-slate-900 bg-slate-100 px-5 py-2.5 flex items-center gap-3">
+            <span class="px-2.5 py-0.5 rounded bg-slate-900 text-white text-xs font-black shrink-0">位置付け注記</span>
+            <p class="text-sm font-bold text-black leading-snug">
+              本資料は確定手法の解説ではなく、<strong>実践で検証・更新していくための仮説モデル（v0.1）</strong>です。抽象化・設計モデル（1〜12枚）と GitHub Spec Kit 実践フロー（13〜15枚）で構成しています。
+            </p>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>1 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 2: 3層アーキテクチャ抽象化モデル（SVG図解）
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="2" aria-label="スライド2：3層アーキテクチャ抽象化モデル">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l1-text uppercase">01. THREE-LAYER ABSTRACT ARCHITECTURE</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">3層アーキテクチャ抽象化モデル：上位制約と人間統治</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded border-2 border-slate-900 bg-slate-100 text-black">要件 → 仕様 → Agent の一方向制約</span>
+        </header>
+
+        <div class="slide-body">
+          <svg viewBox="0 0 1040 550" class="w-full h-auto max-h-[550px]" role="img" aria-label="3層アーキテクチャ抽象化モデル図">
+            <defs>
+              <marker id="arrDownBlack" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#0F172A"/>
+              </marker>
+              <marker id="arrLeftHuman" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 10 0 L 0 5 L 10 10 z" fill="#047857"/>
+              </marker>
+              <marker id="arrRightHuman" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#047857"/>
+              </marker>
+            </defs>
+
+            <!-- 左端：上位が下位を制約する（Top-Down Constraint） -->
+            <rect x="6" y="12" width="138" height="524" rx="12" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.5"/>
+            <text x="75" y="40" text-anchor="middle" font-size="13.5" font-weight="900" fill="#000000">制約の方向性</text>
+            <text x="75" y="59" text-anchor="middle" font-size="11.5" font-weight="900" fill="#581C87">Top-Down</text>
+            <text x="75" y="75" text-anchor="middle" font-size="11.5" font-weight="900" fill="#581C87">Constraint</text>
+
+            <line x1="75" y1="94" x2="75" y2="436" stroke="#0F172A" stroke-width="7"/>
+            <polygon points="60,428 90,428 75,458" fill="#0F172A"/>
+
+            <rect x="16" y="216" width="118" height="88" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+            <text x="75" y="241" text-anchor="middle" font-size="12.5" font-weight="900" fill="#000000">上位が下位を</text>
+            <text x="75" y="260" text-anchor="middle" font-size="12.5" font-weight="900" fill="#000000">制約・規定する</text>
+            <text x="75" y="286" text-anchor="middle" font-size="11" font-weight="900" fill="#991B1B">逆向き（後付け）禁止</text>
+
+            <text x="75" y="488" text-anchor="middle" font-size="12" font-weight="900" fill="#000000">要件 → 仕様 → 実装</text>
+            <text x="75" y="508" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">意図の貫通を担保</text>
+
+            <!-- 中央3層スタック -->
+            <!-- Layer 1: 要件層 ＝ 価値定義（紫） -->
+            <rect x="162" y="12" width="600" height="146" rx="12" fill="#F5F3FF" stroke="#7E22CE" stroke-width="2.5"/>
+            <rect x="162" y="12" width="176" height="146" rx="10" fill="#581C87"/>
+            <text x="250" y="44" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">LAYER 1（最上位）</text>
+            <text x="250" y="76" text-anchor="middle" font-size="20" font-weight="900" fill="#FFFFFF">要件層</text>
+            <text x="250" y="100" text-anchor="middle" font-size="16" font-weight="900" fill="#FFFFFF">＝ 価値定義</text>
+            <text x="250" y="132" text-anchor="middle" font-size="11.5" font-weight="800" fill="#EDE9FE">要件開発 / FDD</text>
+
+            <text x="354" y="42" font-size="14" font-weight="900" fill="#581C87">FDD / 要件開発：顧客価値の単位となるFeatureを定義</text>
+            <text x="354" y="70" font-size="13" font-weight="800" fill="#000000">• VPC＋Goal思考で顧客価値と達成ゴールを構造化する</text>
+            <text x="354" y="92" font-size="13" font-weight="800" fill="#000000">• UseCaseとロバストネス分析（GUI/Control/Repo）でFeature分割</text>
+            <rect x="354" y="114" width="392" height="28" rx="6" fill="#FFFFFF" stroke="#7E22CE" stroke-width="1.8"/>
+            <text x="366" y="133" font-size="12" font-weight="900" fill="#581C87">成果物：価値定義（VPC/Goal）・UseCase・ロバストネス図・Feature一覧</text>
+
+            <!-- 層間制約 1 -> 2 -->
+            <line x1="462" y1="158" x2="462" y2="195" stroke="#0F172A" stroke-width="3.5" marker-end="url(#arrDownBlack)"/>
+            <rect x="478" y="164" width="272" height="26" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+            <text x="614" y="182" text-anchor="middle" font-size="12" font-weight="900" fill="#000000">Feature境界・価値の優先順位を制約</text>
+
+            <!-- Layer 2: 設計層 ＝ 仕様定義（黄色・高視認性アンバー） -->
+            <rect x="162" y="201" width="600" height="146" rx="12" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2.5"/>
+            <rect x="162" y="201" width="176" height="146" rx="10" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+            <text x="250" y="233" text-anchor="middle" font-size="12" font-weight="900" fill="#422006">LAYER 2（中間・正本）</text>
+            <text x="250" y="265" text-anchor="middle" font-size="20" font-weight="900" fill="#000000">設計層</text>
+            <text x="250" y="289" text-anchor="middle" font-size="16" font-weight="900" fill="#000000">＝ 仕様定義</text>
+            <text x="250" y="321" text-anchor="middle" font-size="11.5" font-weight="900" fill="#422006">仕様駆動 / V字基本設計</text>
+
+            <text x="354" y="231" font-size="14" font-weight="900" fill="#713F12">仕様駆動開発：仕様（Spec）を正本とし、設計と検証基準を確定</text>
+            <text x="354" y="259" font-size="13" font-weight="800" fill="#000000">• V字モデル「基本設計」の仕様書と検証基準をコードより先に確定</text>
+            <text x="354" y="281" font-size="13" font-weight="800" fill="#000000">• 外部IF・契約・データ構造・非機能制約を固定（GitHub Spec Kit等）</text>
+            <rect x="354" y="303" width="392" height="28" rx="6" fill="#FFFFFF" stroke="#CA8A04" stroke-width="1.8"/>
+            <text x="366" y="322" font-size="12" font-weight="900" fill="#713F12">成果物：基本設計仕様（spec.md / plan.md / contracts）・検証基準</text>
+
+            <!-- 層間制約 2 -> 3 -->
+            <line x1="462" y1="347" x2="462" y2="384" stroke="#0F172A" stroke-width="3.5" marker-end="url(#arrDownBlack)"/>
+            <rect x="478" y="353" width="278" height="26" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+            <text x="617" y="371" text-anchor="middle" font-size="12" font-weight="900" fill="#000000">仕様・IF契約・検証基準・実装範囲を制約</text>
+
+            <!-- Layer 3: 実装層 ＝ コード＋テスト（青） -->
+            <rect x="162" y="390" width="600" height="146" rx="12" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+            <rect x="162" y="390" width="176" height="146" rx="10" fill="#1E3A8A"/>
+            <text x="250" y="422" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">LAYER 3（最下位・実装）</text>
+            <text x="250" y="454" text-anchor="middle" font-size="20" font-weight="900" fill="#FFFFFF">実装層</text>
+            <text x="250" y="478" text-anchor="middle" font-size="15.5" font-weight="900" fill="#FFFFFF">＝ コード＋テスト</text>
+            <text x="250" y="510" text-anchor="middle" font-size="11.5" font-weight="800" fill="#DBEAFE">Agentic Coding</text>
+
+            <text x="354" y="420" font-size="14" font-weight="900" fill="#1E3A8A">Agentic Coding：Feature単位で詳細設計・実装・単体テストを高速実行</text>
+            <text x="354" y="448" font-size="13" font-weight="800" fill="#000000">• 確定した基本設計仕様（Spec）に従い、AI Agentが迷走せず実装</text>
+            <text x="354" y="470" font-size="13" font-weight="800" fill="#000000">• 単体テスト実行とエラー自己修正の高速ループをFeature単位で完遂</text>
+            <rect x="354" y="492" width="392" height="28" rx="6" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+            <text x="366" y="511" font-size="12" font-weight="900" fill="#1E3A8A">成果物：詳細設計・ソースコード・単体テスト・仕様差分レポート</text>
+
+            <!-- 右端：人間の判断・検証（Human Governance：深緑） -->
+            <rect x="798" y="12" width="236" height="524" rx="12" fill="#ECFDF5" stroke="#047857" stroke-width="2.5"/>
+            <rect x="798" y="12" width="236" height="62" rx="10" fill="#065F46"/>
+            <text x="916" y="38" text-anchor="middle" font-size="15" font-weight="900" fill="#FFFFFF">人間の判断・検証</text>
+            <text x="916" y="59" text-anchor="middle" font-size="11.5" font-weight="800" fill="#D1FAE5">Human Governance（品質ゲート）</text>
+
+            <rect x="814" y="90" width="204" height="96" rx="8" fill="#FFFFFF" stroke="#047857" stroke-width="2"/>
+            <text x="916" y="114" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">Gate 1：価値の承認</text>
+            <text x="916" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="#000000">顧客価値の有無・優先順位、</text>
+            <text x="916" y="158" text-anchor="middle" font-size="12" font-weight="800" fill="#000000">境界とFeature分割を判断</text>
+
+            <rect x="814" y="218" width="204" height="114" rx="8" fill="#FFFFFF" stroke="#047857" stroke-width="2"/>
+            <text x="916" y="242" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">Gate 2：仕様の確定</text>
+            <text x="916" y="266" text-anchor="middle" font-size="12" font-weight="800" fill="#000000">アーキテクチャ・非機能水準、</text>
+            <text x="916" y="286" text-anchor="middle" font-size="12" font-weight="800" fill="#000000">基本設計仕様と検証基準を</text>
+            <text x="916" y="306" text-anchor="middle" font-size="12" font-weight="800" fill="#000000">正本（Spec）として確定</text>
+
+            <rect x="814" y="396" width="204" height="122" rx="8" fill="#FFFFFF" stroke="#047857" stroke-width="2"/>
+            <text x="916" y="420" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">Gate 3：品質・納品判断</text>
+            <text x="916" y="444" text-anchor="middle" font-size="12" font-weight="800" fill="#000000">Agent生成コードの採否と</text>
+            <text x="916" y="464" text-anchor="middle" font-size="12" font-weight="800" fill="#000000">保守性・仕様準拠を検証し、</text>
+            <text x="916" y="484" text-anchor="middle" font-size="12" font-weight="800" fill="#000000">納品可否・顧客説明を担う</text>
+
+            <!-- 双方向接続矢印 -->
+            <line x1="765" y1="85" x2="795" y2="85" stroke="#047857" stroke-width="2.5" marker-start="url(#arrLeftHuman)" marker-end="url(#arrRightHuman)"/>
+            <line x1="765" y1="274" x2="795" y2="274" stroke="#047857" stroke-width="2.5" marker-start="url(#arrLeftHuman)" marker-end="url(#arrRightHuman)"/>
+            <line x1="765" y1="463" x2="795" y2="463" stroke="#047857" stroke-width="2.5" marker-start="url(#arrLeftHuman)" marker-end="url(#arrRightHuman)"/>
+          </svg>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>2 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 3: 3層の位置付けと役割・比較表
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="3" aria-label="スライド3：3層の位置付けと役割">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l1-text uppercase">02. THREE-LAYER POSITIONING &amp; ROLE MATRIX</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">3層の位置付けと役割・比較表</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded border-2 border-slate-900 bg-slate-100 text-black">価値・制御・実装の責務を明確に分離</span>
+        </header>
+
+        <div class="slide-body gap-5">
+          <!-- 高コントラスト比較表 -->
+          <table class="hc-table text-sm">
+            <thead>
+              <tr>
+                <th style="width: 17%;">層（統一名称）</th>
+                <th style="width: 18%;">担う手法</th>
+                <th style="width: 26%;">本質的役割</th>
+                <th style="width: 18%;">答える問い</th>
+                <th style="width: 21%;">主な成果物</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="c-l1-bg font-black c-l1-text">
+                  <span class="inline-block px-2 py-0.5 rounded c-l1-dark text-white text-xs mb-1">Layer 1</span><br>
+                  要件層 ＝ 価値定義
+                </td>
+                <td class="font-extrabold">
+                  要件開発（FDD）<br>
+                  <span class="text-xs font-bold text-black">VPC＋Goal思考<br>UseCase＋ロバストネス</span>
+                </td>
+                <td class="font-bold">
+                  価値の単位と進め方の枠組み。開発全体を「顧客にとって価値のある小さな機能（Feature）」で組み立て、境界と責務を整理する。
+                </td>
+                <td class="font-extrabold">
+                  何を、どの順で作れば顧客の価値になるか？
+                </td>
+                <td class="font-bold">
+                  価値定義（VPC/Goal）、UseCase、ロバストネス図、Feature一覧
+                </td>
+              </tr>
+              <tr>
+                <td class="c-l2-bg font-black c-l2-text">
+                  <span class="inline-block px-2 py-0.5 rounded c-l2-dark text-black text-xs mb-1">Layer 2</span><br>
+                  設計層 ＝ 仕様定義
+                </td>
+                <td class="font-extrabold">
+                  仕様駆動開発（SDD）<br>
+                  <span class="text-xs font-bold text-black">V字基本設計の仕様確定<br>GitHub Spec Kit 等</span>
+                </td>
+                <td class="font-bold">
+                  正本の置き方。基本設計レベルの仕様書と検証基準を正本（Single Source of Truth）として確定し、コードとテストを制御する。
+                </td>
+                <td class="font-extrabold">
+                  どう作れば意図とずれないか？何をもって正しいとするか？
+                </td>
+                <td class="font-bold">
+                  基本設計仕様（spec.md / plan.md / contracts）、検証基準
+                </td>
+              </tr>
+              <tr>
+                <td class="c-l3-bg font-black c-l3-text">
+                  <span class="inline-block px-2 py-0.5 rounded c-l3-dark text-white text-xs mb-1">Layer 3</span><br>
+                  実装層 ＝ コード＋テスト
+                </td>
+                <td class="font-extrabold">
+                  Agentic Coding<br>
+                  <span class="text-xs font-bold text-black">AI Agent による<br>Feature単位の自律実行</span>
+                </td>
+                <td class="font-bold">
+                  実装と加速の担い手。確定した仕様（Spec）に基づき、Feature単位で詳細設計・コーディング・単体テストを高速に反復実行する。
+                </td>
+                <td class="font-extrabold">
+                  誰が・何が作業を速く正確に実装するか？
+                </td>
+                <td class="font-bold">
+                  詳細設計、ソースコード、単体テスト、仕様差分レポート
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- 制約原則ボックス -->
+          <div class="rounded-xl border-4 border-slate-900 bg-slate-50 p-4">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="px-3 py-1 rounded bg-slate-900 text-white text-xs font-black tracking-wider">CONSTRAINT PRINCIPLE — 上位制約の原則</span>
+              <span class="text-xs font-black c-danger-text">※ 逆向き（Agent出力への後付け）禁止</span>
+            </div>
+            <p class="text-lg font-black text-black leading-snug">
+              「要件が仕様の範囲を決め、仕様がAgentの実装範囲と検証基準を決める。」
+            </p>
+            <div class="grid grid-cols-3 gap-3 mt-3 pt-2.5 border-t-2 border-slate-900 text-xs font-extrabold">
+              <div class="rounded c-l1-bg c-l1-border px-3 py-2 text-black">
+                <span class="c-l1-text font-black">① 要件が価値を決める：</span>顧客価値に紐づくFeature範囲を確定
+              </div>
+              <div class="rounded c-l2-bg c-l2-border px-3 py-2 text-black">
+                <span class="c-l2-text font-black">② 仕様が制御する：</span>正本Specと検証基準で解釈のズレを防ぐ
+              </div>
+              <div class="rounded c-l3-bg c-l3-border px-3 py-2 text-black">
+                <span class="c-l3-text font-black">③ Agentが実装する：</span>制約内で詳細設計〜単体テストを高速実行
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>3 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 4: Feature-Driven（FDD）の手法と他Driven手法との比較・統合
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="4" aria-label="スライド4：Feature-Driven（FDD）の手法と他Driven手法との比較・統合">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l1-text uppercase">03. FEATURE-DRIVEN (FDD) &amp; DRIVEN METHODOLOGIES</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">Feature-Driven（FDD）の手法と他Driven手法との比較・統合</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded c-l1-border c-l1-bg c-l1-text">FDDを背骨に、UseCase・BDD・Data-Drivenを各層で補完</span>
+        </header>
+
+        <div class="slide-body gap-3">
+          <!-- 上段：FDDの5プロセス（SVGフロー） -->
+          <div class="rounded-xl c-l1-border c-l1-bg p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded c-l1-dark text-white text-xs font-black">FDD（Feature-Driven Development）の5プロセス</span>
+              <span class="text-xs font-black c-l1-text">Feature記述規約：<span class="file-chip">&lt;Action&gt; &lt;Result&gt; &lt;Object&gt;</span>（例：注文の合計金額を計算する）</span>
+            </div>
+            <svg viewBox="0 0 1000 106" class="w-full h-auto max-h-[106px]" role="img" aria-label="FDDの5プロセス図">
+              <defs>
+                <marker id="fddArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#581C87"/>
+                </marker>
+                <marker id="fddArrL2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#CA8A04"/>
+                </marker>
+              </defs>
+              <!-- Process 1 -->
+              <rect x="2" y="6" width="182" height="92" rx="8" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2.2"/>
+              <rect x="2" y="6" width="182" height="24" rx="6" fill="#581C87"/>
+              <text x="93" y="22" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">1. 全体モデル構築</text>
+              <text x="93" y="45" text-anchor="middle" font-size="10.5" font-weight="900" fill="#581C87">Develop an Overall Model</text>
+              <text x="93" y="65" text-anchor="middle" font-size="10.5" font-weight="800" fill="#000000">ドメイン全体の俯瞰と</text>
+              <text x="93" y="81" text-anchor="middle" font-size="10.5" font-weight="800" fill="#000000">主要オブジェクト構造を把握</text>
+
+              <line x1="184" y1="52" x2="202" y2="52" stroke="#581C87" stroke-width="2.8" marker-end="url(#fddArr)"/>
+
+              <!-- Process 2 -->
+              <rect x="206" y="6" width="182" height="92" rx="8" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2.2"/>
+              <rect x="206" y="6" width="182" height="24" rx="6" fill="#581C87"/>
+              <text x="297" y="22" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">2. Feature一覧作成</text>
+              <text x="297" y="45" text-anchor="middle" font-size="10.5" font-weight="900" fill="#581C87">Build a Features List</text>
+              <text x="297" y="65" text-anchor="middle" font-size="10.5" font-weight="800" fill="#000000">&lt;Action&gt;&lt;Result&gt;&lt;Object&gt;</text>
+              <text x="297" y="81" text-anchor="middle" font-size="10.5" font-weight="800" fill="#000000">形式で顧客価値単位に定義</text>
+
+              <line x1="388" y1="52" x2="406" y2="52" stroke="#581C87" stroke-width="2.8" marker-end="url(#fddArr)"/>
+
+              <!-- Process 3 -->
+              <rect x="410" y="6" width="182" height="92" rx="8" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2.2"/>
+              <rect x="410" y="6" width="182" height="24" rx="6" fill="#581C87"/>
+              <text x="501" y="22" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">3. Feature単位計画</text>
+              <text x="501" y="45" text-anchor="middle" font-size="10.5" font-weight="900" fill="#581C87">Plan by Feature</text>
+              <text x="501" y="65" text-anchor="middle" font-size="10.5" font-weight="800" fill="#000000">依存関係・ビジネス価値から</text>
+              <text x="501" y="81" text-anchor="middle" font-size="10.5" font-weight="800" fill="#000000">実装順序と担当を決定</text>
+
+              <line x1="592" y1="52" x2="610" y2="52" stroke="#581C87" stroke-width="2.8" marker-end="url(#fddArr)"/>
+
+              <!-- Process 4 (Layer 2: 黄色) -->
+              <rect x="614" y="6" width="182" height="92" rx="8" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2.4"/>
+              <rect x="614" y="6" width="182" height="24" rx="6" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+              <text x="705" y="22" text-anchor="middle" font-size="11" font-weight="900" fill="#000000">4. Feature単位設計</text>
+              <text x="705" y="45" text-anchor="middle" font-size="10.5" font-weight="900" fill="#713F12">Design by Feature</text>
+              <text x="705" y="65" text-anchor="middle" font-size="10.5" font-weight="800" fill="#000000">Feature毎の仕様（Spec）・</text>
+              <text x="705" y="81" text-anchor="middle" font-size="10.5" font-weight="800" fill="#000000">IF契約・検証基準を確定</text>
+
+              <line x1="796" y1="52" x2="814" y2="52" stroke="#CA8A04" stroke-width="2.8" marker-end="url(#fddArrL2)"/>
+
+              <!-- Process 5 (Layer 3: 青) -->
+              <rect x="818" y="6" width="180" height="92" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.4"/>
+              <rect x="818" y="6" width="180" height="24" rx="6" fill="#1E3A8A"/>
+              <text x="908" y="22" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">5. Feature単位構築</text>
+              <text x="908" y="45" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1E3A8A">Build by Feature</text>
+              <text x="908" y="65" text-anchor="middle" font-size="10.5" font-weight="800" fill="#000000">AI Agentによる実装・</text>
+              <text x="908" y="81" text-anchor="middle" font-size="10.5" font-weight="800" fill="#000000">単体テスト・検査を反復</text>
+            </svg>
+          </div>
+
+          <!-- 下段：4つのDriven手法の比較・補完マトリクス表 -->
+          <table class="hc-table compact text-xs">
+            <thead>
+              <tr>
+                <th style="width: 19%;">手法名</th>
+                <th style="width: 22%;">駆動の起点</th>
+                <th style="width: 20%;">答える問い</th>
+                <th style="width: 39%;">本3層モデルでの位置づけ・補完役割</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="c-l1-bg font-black c-l1-text">
+                  Feature-Driven<br>（FDD）
+                </td>
+                <td class="font-extrabold">顧客価値のある小さな機能（Feature）</td>
+                <td class="font-extrabold">何を・どの順で届けるか</td>
+                <td class="font-extrabold c-l1-bg">
+                  <span class="c-l1-text font-black">本モデルの背骨</span>（Layer 1〜3を貫通するデリバリー単位・進捗と合意の軸）
+                </td>
+              </tr>
+              <tr>
+                <td class="c-l1-bg font-black c-l1-text">
+                  Use-Case Driven
+                </td>
+                <td class="font-bold">アクターとシステムの相互作用（UseCase）</td>
+                <td class="font-bold">誰がシステムをどう使うか</td>
+                <td class="font-bold">
+                  <span class="c-l1-text font-black">Layer 1で併用</span>（System–User境界の明確化と、ロバストネス分析・Feature抽出の起点）
+                </td>
+              </tr>
+              <tr>
+                <td class="c-l2-bg font-black c-l2-text">
+                  Behavior-Driven<br>（BDD）
+                </td>
+                <td class="font-bold">具体的な振る舞い（Given-When-Then）</td>
+                <td class="font-bold">何をもって正しいとするか</td>
+                <td class="font-bold">
+                  <span class="c-l2-text font-black">Layer 2で併用</span>（Spec内の受入条件・検証基準を厳密化し、Agentのテスト生成へ直結）
+                </td>
+              </tr>
+              <tr>
+                <td class="c-human-bg font-black c-human-text">
+                  Data-Driven
+                </td>
+                <td class="font-bold">ドメインデータ構造・計測指標（KPI/ログ）</td>
+                <td class="font-bold">何のデータが価値を生むか</td>
+                <td class="font-bold">
+                  <span class="c-human-text font-black">Layer 1・2で併用</span>（価値仮説の定量検証と、Repository / データモデル設計の根拠付け）
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- 下部インサイト -->
+          <div class="rounded-lg border-2 border-slate-900 bg-slate-100 px-4 py-2 text-xs sm:text-sm font-extrabold text-black">
+            統合インサイト：<strong>FDDを「価値デリバリーの背骨」</strong>とし、<strong>Use-Case（境界）・BDD（検証基準）・Data-Driven（データ構造と定量根拠）</strong>を各層で組み合わせることで、要件から実装・検証までが一気通貫する。
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>4 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 5: Layer 1 要件開発の設計プロセス（SVG図解）
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="5" aria-label="スライド5：Layer 1 要件開発の設計プロセス">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l1-text uppercase">04. LAYER 1 DESIGN PROCESS — VALUE TO FEATURE</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">Layer 1 要件開発の設計プロセス：価値定義からFeature分割へ</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded c-l1-border c-l1-bg c-l1-text">VPC＋Goal → UseCase → ロバストネス分析 → Feature</span>
+        </header>
+
+        <div class="slide-body gap-3">
+          <svg viewBox="0 0 1040 465" class="w-full h-auto max-h-[465px]" role="img" aria-label="価値定義からUseCase・ロバストネス分析を経てFeature分割に至る4段階フロー図">
+            <defs>
+              <marker id="l1Arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#7E22CE"/>
+              </marker>
+              <marker id="l1ToL2Arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#CA8A04"/>
+              </marker>
+            </defs>
+
+            <!-- 1. 価値定義 -->
+            <rect x="6" y="10" width="224" height="444" rx="12" fill="#F5F3FF" stroke="#7E22CE" stroke-width="2.5"/>
+            <rect x="6" y="10" width="224" height="52" rx="10" fill="#581C87"/>
+            <text x="118" y="31" text-anchor="middle" font-size="11.5" font-weight="900" fill="#EDE9FE">STEP 1</text>
+            <text x="118" y="52" text-anchor="middle" font-size="15.5" font-weight="900" fill="#FFFFFF">価値定義</text>
+
+            <rect x="20" y="78" width="196" height="122" rx="8" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2"/>
+            <text x="118" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#581C87">Value Proposition Canvas</text>
+            <text x="30" y="124" font-size="12" font-weight="800" fill="#000000">• 顧客の Job（片付けたい用事）</text>
+            <text x="30" y="146" font-size="12" font-weight="800" fill="#000000">• Pain（課題）と Gain（利得）</text>
+            <text x="30" y="168" font-size="12" font-weight="800" fill="#000000">• 提供価値の適合（Fit）を定義</text>
+
+            <text x="118" y="220" text-anchor="middle" font-size="18" font-weight="900" fill="#581C87">＋</text>
+
+            <rect x="20" y="234" width="196" height="124" rx="8" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2"/>
+            <text x="118" y="257" text-anchor="middle" font-size="13.5" font-weight="900" fill="#581C87">Goal思考（ゴール分解）</text>
+            <text x="30" y="281" font-size="12" font-weight="800" fill="#000000">• 達成すべき上位ゴールを明文化</text>
+            <text x="30" y="303" font-size="12" font-weight="800" fill="#000000">• サブゴールと成功基準を構造化</text>
+            <text x="30" y="325" font-size="12" font-weight="800" fill="#000000">• 「なぜ作るか」の軸を固定</text>
+
+            <rect x="20" y="376" width="196" height="62" rx="8" fill="#581C87"/>
+            <text x="118" y="402" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">焦点：顧客の課題・利得と</text>
+            <text x="118" y="422" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">達成ゴールの明確化</text>
+
+            <line x1="232" y1="232" x2="256" y2="232" stroke="#7E22CE" stroke-width="4" marker-end="url(#l1Arr)"/>
+
+            <!-- 2. 境界の特定（UseCase分析） -->
+            <rect x="262" y="10" width="232" height="444" rx="12" fill="#F5F3FF" stroke="#7E22CE" stroke-width="2.5"/>
+            <rect x="262" y="10" width="232" height="52" rx="10" fill="#581C87"/>
+            <text x="378" y="31" text-anchor="middle" font-size="11.5" font-weight="900" fill="#EDE9FE">STEP 2</text>
+            <text x="378" y="52" text-anchor="middle" font-size="15.5" font-weight="900" fill="#FFFFFF">境界の特定（UseCase分析）</text>
+
+            <rect x="276" y="78" width="204" height="178" rx="8" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2"/>
+            <text x="378" y="98" text-anchor="middle" font-size="12" font-weight="900" fill="#581C87">System と User の Interface</text>
+            <!-- User アクター -->
+            <circle cx="308" cy="138" r="11" fill="none" stroke="#0F172A" stroke-width="2.3"/>
+            <line x1="308" y1="149" x2="308" y2="178" stroke="#0F172A" stroke-width="2.3"/>
+            <line x1="294" y1="160" x2="322" y2="160" stroke="#0F172A" stroke-width="2.3"/>
+            <line x1="308" y1="178" x2="296" y2="198" stroke="#0F172A" stroke-width="2.3"/>
+            <line x1="308" y1="178" x2="320" y2="198" stroke="#0F172A" stroke-width="2.3"/>
+            <text x="308" y="218" text-anchor="middle" font-size="11.5" font-weight="900" fill="#000000">User</text>
+
+            <!-- System 境界 -->
+            <rect x="352" y="114" width="118" height="126" rx="8" fill="#F5F3FF" stroke="#7E22CE" stroke-width="2" stroke-dasharray="5,3"/>
+            <text x="411" y="131" text-anchor="middle" font-size="11" font-weight="900" fill="#581C87">System 境界</text>
+            <ellipse cx="411" cy="162" rx="46" ry="18" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2"/>
+            <text x="411" y="166" text-anchor="middle" font-size="10.5" font-weight="900" fill="#000000">UseCase A</text>
+            <ellipse cx="411" cy="212" rx="46" ry="18" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2"/>
+            <text x="411" y="216" text-anchor="middle" font-size="10.5" font-weight="900" fill="#000000">UseCase B</text>
+
+            <line x1="322" y1="162" x2="364" y2="162" stroke="#0F172A" stroke-width="2"/>
+            <line x1="322" y1="170" x2="364" y2="212" stroke="#0F172A" stroke-width="2"/>
+
+            <rect x="276" y="270" width="204" height="88" rx="8" fill="#FFFFFF" stroke="#7E22CE" stroke-width="1.8"/>
+            <text x="288" y="293" font-size="12" font-weight="800" fill="#000000">• 価値・GoalからUseCase導出</text>
+            <text x="288" y="315" font-size="12" font-weight="800" fill="#000000">• System–User間のIF境界を特定</text>
+            <text x="288" y="337" font-size="12" font-weight="800" fill="#000000">• 内外スコープと利用シナリオ確定</text>
+
+            <rect x="276" y="376" width="204" height="62" rx="8" fill="#581C87"/>
+            <text x="378" y="402" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">焦点：SystemとUserの</text>
+            <text x="378" y="422" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">Interface境界の明確化</text>
+
+            <line x1="496" y1="232" x2="520" y2="232" stroke="#7E22CE" stroke-width="4" marker-end="url(#l1Arr)"/>
+
+            <!-- 3. 責務の分離（ロバストネス分析） -->
+            <rect x="526" y="10" width="318" height="444" rx="12" fill="#F5F3FF" stroke="#7E22CE" stroke-width="2.5"/>
+            <rect x="526" y="10" width="318" height="52" rx="10" fill="#581C87"/>
+            <text x="685" y="31" text-anchor="middle" font-size="11.5" font-weight="900" fill="#EDE9FE">STEP 3</text>
+            <text x="685" y="52" text-anchor="middle" font-size="15.5" font-weight="900" fill="#FFFFFF">責務の分離（ロバストネス分析）</text>
+
+            <rect x="540" y="78" width="290" height="280" rx="8" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2"/>
+            <text x="685" y="100" text-anchor="middle" font-size="12.5" font-weight="900" fill="#581C87">3記号で構造分解し責務境界を見極める</text>
+
+            <!-- GUI［境界］記号（紫） -->
+            <g transform="translate(556, 118)">
+              <line x1="4" y1="8" x2="4" y2="44" stroke="#7E22CE" stroke-width="3"/>
+              <line x1="4" y1="26" x2="18" y2="26" stroke="#7E22CE" stroke-width="3"/>
+              <circle cx="34" cy="26" r="16" fill="#F5F3FF" stroke="#7E22CE" stroke-width="3"/>
+              <text x="64" y="21" font-size="13.5" font-weight="900" fill="#581C87">GUI［境界］</text>
+              <text x="64" y="40" font-size="11.5" font-weight="800" fill="#000000">画面・UI・外部インターフェース</text>
+            </g>
+
+            <line x1="590" y1="167" x2="590" y2="189" stroke="#0F172A" stroke-width="2.4"/>
+            <polygon points="585,185 595,185 590,193" fill="#0F172A"/>
+
+            <!-- Control［制御］記号（黄色・アンバー） -->
+            <g transform="translate(556, 196)">
+              <circle cx="34" cy="26" r="16" fill="#FEF9C3" stroke="#CA8A04" stroke-width="3"/>
+              <polygon points="30,6 41,10 32,16" fill="#CA8A04"/>
+              <text x="64" y="21" font-size="13.5" font-weight="900" fill="#713F12">Control［制御］</text>
+              <text x="64" y="40" font-size="11.5" font-weight="800" fill="#000000">業務ロジック・状態遷移・調整処理</text>
+            </g>
+
+            <line x1="590" y1="245" x2="590" y2="267" stroke="#0F172A" stroke-width="2.4"/>
+            <polygon points="585,263 595,263 590,271" fill="#0F172A"/>
+
+            <!-- Repository［データ/永続化］記号（青） -->
+            <g transform="translate(556, 274)">
+              <circle cx="34" cy="24" r="16" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="3"/>
+              <line x1="16" y1="45" x2="52" y2="45" stroke="#1D4ED8" stroke-width="3.2"/>
+              <text x="64" y="21" font-size="13.5" font-weight="900" fill="#1E3A8A">Repository［データ/永続化］</text>
+              <text x="64" y="40" font-size="11.5" font-weight="800" fill="#000000">ドメインデータ・DB永続化・外部取得</text>
+            </g>
+
+            <rect x="540" y="376" width="290" height="62" rx="8" fill="#581C87"/>
+            <text x="685" y="402" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">焦点：GUI–Control–Repositoryの分離により</text>
+            <text x="685" y="422" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">仕様化・実装しやすい構造境界を切る</text>
+
+            <line x1="846" y1="232" x2="870" y2="232" stroke="#CA8A04" stroke-width="4" marker-end="url(#l1ToL2Arr)"/>
+
+            <!-- 4. Feature分割（Layer 2へ引渡し：黄色） -->
+            <rect x="876" y="10" width="158" height="444" rx="12" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2.5"/>
+            <rect x="876" y="10" width="158" height="52" rx="10" fill="#FACC15" stroke="#CA8A04" stroke-width="1.8"/>
+            <text x="955" y="31" text-anchor="middle" font-size="11.5" font-weight="900" fill="#422006">STEP 4</text>
+            <text x="955" y="52" text-anchor="middle" font-size="15.5" font-weight="900" fill="#000000">Feature分割</text>
+
+            <rect x="888" y="78" width="134" height="76" rx="8" fill="#FFFFFF" stroke="#CA8A04" stroke-width="2"/>
+            <text x="955" y="102" text-anchor="middle" font-size="12.5" font-weight="900" fill="#713F12">Feature 001</text>
+            <text x="955" y="122" text-anchor="middle" font-size="10.5" font-weight="800" fill="#000000">GUI / Control / Repo</text>
+            <text x="955" y="140" text-anchor="middle" font-size="10.5" font-weight="900" fill="#581C87">顧客価値・最優先</text>
+
+            <rect x="888" y="168" width="134" height="76" rx="8" fill="#FFFFFF" stroke="#CA8A04" stroke-width="2"/>
+            <text x="955" y="192" text-anchor="middle" font-size="12.5" font-weight="900" fill="#713F12">Feature 002</text>
+            <text x="955" y="212" text-anchor="middle" font-size="10.5" font-weight="800" fill="#000000">GUI / Control / Repo</text>
+            <text x="955" y="230" text-anchor="middle" font-size="10.5" font-weight="900" fill="#581C87">顧客価値・優先度高</text>
+
+            <rect x="888" y="258" width="134" height="76" rx="8" fill="#FFFFFF" stroke="#CA8A04" stroke-width="2"/>
+            <text x="955" y="282" text-anchor="middle" font-size="12.5" font-weight="900" fill="#713F12">Feature N</text>
+            <text x="955" y="302" text-anchor="middle" font-size="10.5" font-weight="800" fill="#000000">GUI / Control / Repo</text>
+            <text x="955" y="320" text-anchor="middle" font-size="10.5" font-weight="900" fill="#581C87">価値判断できる最小単位</text>
+
+            <rect x="888" y="352" width="134" height="86" rx="8" fill="#FACC15" stroke="#CA8A04" stroke-width="1.8"/>
+            <text x="955" y="378" text-anchor="middle" font-size="12" font-weight="900" fill="#000000">Layer 2 へ引渡し</text>
+            <text x="955" y="400" text-anchor="middle" font-size="11" font-weight="900" fill="#422006">仕様（Spec）定義と</text>
+            <text x="955" y="418" text-anchor="middle" font-size="11" font-weight="900" fill="#422006">Agent実装の単位へ</text>
+          </svg>
+
+          <div class="rounded-lg border-2 border-slate-900 bg-slate-100 px-4 py-2.5 text-sm font-extrabold text-black">
+            要件開発の肝：顧客価値（VPC＋Goal）を直接Agentに渡さず、<strong>UseCase（境界）</strong>と<strong>ロバストネス分析（3責務分離）</strong>を経由することで、顧客が価値を判断できる最小単位（Feature一覧）へ落とし込む。
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>5 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 6: 要件〜仕様を補強する推奨設計プロセス4選
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="6" aria-label="スライド6：要件〜仕様を補強する推奨設計プロセス4選">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l1-text uppercase">05. RECOMMENDED COMPLEMENTARY DESIGN PROCESSES</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">要件〜仕様を補強する推奨設計プロセス4選</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded border-2 border-slate-900 bg-slate-100 text-black">VPC・UseCase・ロバストネス分析の接続を強固にする</span>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid grid-cols-2 gap-4 h-full py-1">
+            <!-- 1. Event Storming -->
+            <div class="rounded-xl c-l1-border bg-white p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded c-l1-dark text-white text-xs font-black">推奨 01</span>
+                  <span class="text-xs font-black c-l1-text c-l1-bg px-2.5 py-0.5 rounded c-l1-border">挿入位置：価値定義 〜 UseCase 間</span>
+                </div>
+                <h3 class="text-lg font-black text-black mb-1.5">Event Storming / Domain Storytelling</h3>
+                <p class="text-sm font-bold text-black leading-relaxed">
+                  業務イベントを時系列で可視化し、<strong>境界コンテキスト（Bounded Context）</strong>と、顧客・人間・AI Agent間でブレない共通語彙を発見・合意する。
+                </p>
+              </div>
+              <div class="mt-3 pt-2.5 border-t-2 border-slate-900 grid grid-cols-2 gap-2 text-xs">
+                <div class="c-l1-bg rounded p-2 font-extrabold text-black">
+                  <span class="block c-l1-text font-black mb-0.5">狙い</span>
+                  業務境界の発見と用語揺れによる誤実装防止
+                </div>
+                <div class="bg-slate-100 rounded p-2 font-extrabold text-black">
+                  <span class="block text-black font-black mb-0.5">主な成果物</span>
+                  業務イベント時系列図、境界コンテキスト、用語集
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. User Story Mapping -->
+            <div class="rounded-xl c-l1-border bg-white p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded c-l1-dark text-white text-xs font-black">推奨 02</span>
+                  <span class="text-xs font-black c-l1-text c-l1-bg px-2.5 py-0.5 rounded c-l1-border">挿入位置：UseCase 〜 Feature分割 間</span>
+                </div>
+                <h3 class="text-lg font-black text-black mb-1.5">User Story Mapping</h3>
+                <p class="text-sm font-bold text-black leading-relaxed">
+                  抽出したFeature群を顧客体験の時系列（横軸）と優先度（縦軸）で俯瞰し、<strong>リリース優先度とMVPスライス</strong>を決定する。
+                </p>
+              </div>
+              <div class="mt-3 pt-2.5 border-t-2 border-slate-900 grid grid-cols-2 gap-2 text-xs">
+                <div class="c-l1-bg rounded p-2 font-extrabold text-black">
+                  <span class="block c-l1-text font-black mb-0.5">狙い</span>
+                  全体俯瞰を保ったまま小さく価値を届ける順序設計
+                </div>
+                <div class="bg-slate-100 rounded p-2 font-extrabold text-black">
+                  <span class="block text-black font-black mb-0.5">主な成果物</span>
+                  ストーリーマップ、リリーススライス計画
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. 実例マッピング / BDD -->
+            <div class="rounded-xl c-l2-border bg-white p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded c-l2-dark text-black text-xs font-black">推奨 03</span>
+                  <span class="text-xs font-black c-l2-text c-l2-bg px-2.5 py-0.5 rounded c-l2-border">挿入位置：Feature分割 〜 仕様（Spec）確定 間</span>
+                </div>
+                <h3 class="text-lg font-black text-black mb-1.5">実例マッピング / BDD（Given-When-Then）</h3>
+                <p class="text-sm font-bold text-black leading-relaxed">
+                  Featureごとに具体的な入出力例・例外系を対話で具体化し、<strong>仕様の曖昧さを排除した受入基準（Given-When-Then）</strong>を定義する。
+                </p>
+              </div>
+              <div class="mt-3 pt-2.5 border-t-2 border-slate-900 grid grid-cols-2 gap-2 text-xs">
+                <div class="c-l2-bg rounded p-2 font-extrabold text-black">
+                  <span class="block c-l2-text font-black mb-0.5">狙い</span>
+                  解釈ブレの排除と、Agentによる自動テスト化への直結
+                </div>
+                <div class="bg-slate-100 rounded p-2 font-extrabold text-black">
+                  <span class="block text-black font-black mb-0.5">主な成果物</span>
+                  GWT受入シナリオ、境界値・例外実例リスト
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. インターフェース契約 / Design by Contract -->
+            <div class="rounded-xl c-l2-border bg-white p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded c-l2-dark text-black text-xs font-black">推奨 04</span>
+                  <span class="text-xs font-black c-l2-text c-l2-bg px-2.5 py-0.5 rounded c-l2-border">挿入位置：ロバストネス分析 〜 基本設計 間</span>
+                </div>
+                <h3 class="text-lg font-black text-black mb-1.5">インターフェース契約 / Design by Contract</h3>
+                <p class="text-sm font-bold text-black leading-relaxed">
+                  GUI–Control–Repository間の境界に対し、<strong>事前条件・事後条件・不変条件と型スキーマ</strong>を明記して仕様（Spec）を厳密化する。
+                </p>
+              </div>
+              <div class="mt-3 pt-2.5 border-t-2 border-slate-900 grid grid-cols-2 gap-2 text-xs">
+                <div class="c-l2-bg rounded p-2 font-extrabold text-black">
+                  <span class="block c-l2-text font-black mb-0.5">狙い</span>
+                  Agent実装時の結合破綻・契約違反を構造的に防止
+                </div>
+                <div class="bg-slate-100 rounded p-2 font-extrabold text-black">
+                  <span class="block text-black font-black mb-0.5">主な成果物</span>
+                  OpenAPI / 型契約、事前・事後・不変条件定義
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>6 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 7: V字モデルにおける3層とAgentの位置付け（SVG図解）
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="7" aria-label="スライド7：V字モデルにおける3層とAgentの位置付け">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l2-text uppercase">06. V-MODEL ZONING &amp; AGENT POSITIONING</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">V字モデルにおける3層とAgentの位置付け</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded c-l2-border c-l2-bg c-l2-text">基本設計＝Spec確定ポイント ／ Vの谷＝AI Agent自律ループ</span>
+        </header>
+
+        <div class="slide-body">
+          <svg viewBox="0 0 1040 548" class="w-full h-auto max-h-[548px]" role="img" aria-label="V字モデル左翼・底・右翼と3層ゾーニングおよびAI Agent自律ループ図">
+            <defs>
+              <marker id="vmArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#0F172A"/>
+              </marker>
+              <marker id="vmLeftL1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 10 0 L 0 5 L 10 10 z" fill="#7E22CE"/>
+              </marker>
+              <marker id="vmRightL1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#7E22CE"/>
+              </marker>
+              <marker id="vmLeftL2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 10 0 L 0 5 L 10 10 z" fill="#CA8A04"/>
+              </marker>
+              <marker id="vmRightL2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#CA8A04"/>
+              </marker>
+              <marker id="vmL3" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#1D4ED8"/>
+              </marker>
+            </defs>
+
+            <!-- 上部ゾーン: Layer 1 要件層（紫） -->
+            <rect x="6" y="6" width="1028" height="142" rx="10" fill="#F5F3FF" stroke="#7E22CE" stroke-width="2.2" stroke-dasharray="7,4"/>
+            <rect x="6" y="6" width="214" height="30" rx="8" fill="#581C87"/>
+            <text x="113" y="26" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">Layer 1：要件層 ＝ 価値定義</text>
+
+            <!-- 中部ゾーン: Layer 2 設計層（黄色） -->
+            <rect x="6" y="158" width="1028" height="162" rx="10" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2.5" stroke-dasharray="7,4"/>
+            <rect x="6" y="158" width="246" height="30" rx="8" fill="#FACC15" stroke="#CA8A04" stroke-width="1.8"/>
+            <text x="129" y="178" text-anchor="middle" font-size="12" font-weight="900" fill="#000000">Layer 2：設計層 ＝ 仕様定義 ★核</text>
+
+            <!-- Vの谷ゾーン: Layer 3 実装層（青） -->
+            <rect x="6" y="330" width="1028" height="210" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5" stroke-dasharray="7,4"/>
+            <rect x="6" y="330" width="272" height="30" rx="8" fill="#1E3A8A"/>
+            <text x="142" y="350" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">Layer 3：実装層 ＝ コード＋テスト ★Agent</text>
+
+            <!-- ========== 上部（要件定義 ⇄ 受入テスト） ========== -->
+            <rect x="26" y="46" width="330" height="90" rx="10" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2.5"/>
+            <text x="42" y="70" font-size="15" font-weight="900" fill="#581C87">要件定義（左翼：価値・Feature）</text>
+            <text x="42" y="94" font-size="12" font-weight="800" fill="#000000">VPC＋Goal思考 → UseCase＋ロバストネス分析</text>
+            <text x="42" y="114" font-size="12" font-weight="800" fill="#000000">→ Feature単位の顧客価値と優先順位を確定</text>
+
+            <rect x="684" y="46" width="330" height="90" rx="10" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2.5"/>
+            <text x="700" y="70" font-size="15" font-weight="900" fill="#581C87">受入テスト（右翼：価値検証）</text>
+            <text x="700" y="94" font-size="12" font-weight="800" fill="#000000">Feature単位で顧客の期待価値が実現されたか検証</text>
+            <text x="700" y="114" font-size="12" font-weight="900" fill="#065F46">（人間ゲート：納品判断・顧客合意）</text>
+
+            <line x1="360" y1="91" x2="680" y2="91" stroke="#7E22CE" stroke-width="2.5" stroke-dasharray="6,4" marker-start="url(#vmLeftL1)" marker-end="url(#vmRightL1)"/>
+            <rect x="442" y="76" width="156" height="28" rx="6" fill="#FFFFFF" stroke="#7E22CE" stroke-width="1.8"/>
+            <text x="520" y="95" text-anchor="middle" font-size="12" font-weight="900" fill="#581C87">価値の照合（FDD）</text>
+
+            <!-- ========== 中部（基本設計 ⇄ 結合テスト） ========== -->
+            <rect x="116" y="198" width="352" height="108" rx="10" fill="#FFFFFF" stroke="#CA8A04" stroke-width="2.8"/>
+            <rect x="116" y="198" width="352" height="28" rx="8" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+            <text x="292" y="217" text-anchor="middle" font-size="12.5" font-weight="900" fill="#000000">★ 基本設計 ＝ Spec確定ポイント（正本化）</text>
+            <text x="130" y="247" font-size="12" font-weight="800" fill="#000000">• 仕様書（IF・契約・データ・非機能）を確定</text>
+            <text x="130" y="268" font-size="12" font-weight="800" fill="#000000">• 結合・受入の検証基準を正本として固定</text>
+            <text x="130" y="291" font-size="11.5" font-weight="900" fill="#713F12">→ ここが確定することで下位Agentが自律実行可能</text>
+
+            <rect x="596" y="198" width="352" height="108" rx="10" fill="#FFFFFF" stroke="#CA8A04" stroke-width="2.8"/>
+            <rect x="596" y="198" width="352" height="28" rx="8" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+            <text x="772" y="217" text-anchor="middle" font-size="12.5" font-weight="900" fill="#000000">結合テスト（正本Specとの整合検証）</text>
+            <text x="610" y="247" font-size="12" font-weight="800" fill="#000000">• GUI–Control–Repository間の契約・結合を検証</text>
+            <text x="610" y="268" font-size="12" font-weight="800" fill="#000000">• 正本仕様と実装の差分を検出・記録</text>
+            <text x="610" y="291" font-size="11.5" font-weight="900" fill="#713F12">→ 検証基準クリア後に上位の受入テストへ</text>
+
+            <line x1="472" y1="252" x2="592" y2="252" stroke="#CA8A04" stroke-width="2.5" stroke-dasharray="6,4" marker-start="url(#vmLeftL2)" marker-end="url(#vmRightL2)"/>
+            <rect x="484" y="234" width="96" height="36" rx="6" fill="#FFFFFF" stroke="#CA8A04" stroke-width="1.8"/>
+            <text x="532" y="250" text-anchor="middle" font-size="11" font-weight="900" fill="#713F12">正本Specに</text>
+            <text x="532" y="264" text-anchor="middle" font-size="11" font-weight="900" fill="#713F12">基づく検証</text>
+
+            <!-- ========== Vの谷（詳細設計 → コーディング → 単体テスト） ========== -->
+            <rect x="192" y="368" width="656" height="162" rx="14" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="3"/>
+            <rect x="192" y="368" width="656" height="28" rx="10" fill="#1E3A8A"/>
+            <text x="520" y="387" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">★ AI Agent が Feature単位で自律ループを回す領域（Agentic Coding）</text>
+
+            <!-- 左下：詳細設計 -->
+            <rect x="218" y="408" width="180" height="52" rx="9" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.2"/>
+            <text x="308" y="430" text-anchor="middle" font-size="14" font-weight="900" fill="#1E3A8A">詳細設計</text>
+            <text x="308" y="449" text-anchor="middle" font-size="11" font-weight="800" fill="#000000">モジュール・関数設計</text>
+
+            <!-- 底：コーディング -->
+            <rect x="430" y="464" width="180" height="54" rx="9" fill="#1E3A8A" stroke="#1D4ED8" stroke-width="2.2"/>
+            <text x="520" y="487" text-anchor="middle" font-size="14.5" font-weight="900" fill="#FFFFFF">コーディング（Vの底）</text>
+            <text x="520" y="507" text-anchor="middle" font-size="11" font-weight="800" fill="#DBEAFE">Feature単位の実装生成</text>
+
+            <!-- 右下：単体テスト -->
+            <rect x="642" y="408" width="180" height="52" rx="9" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.2"/>
+            <text x="732" y="430" text-anchor="middle" font-size="14" font-weight="900" fill="#1E3A8A">単体テスト</text>
+            <text x="732" y="449" text-anchor="middle" font-size="11" font-weight="800" fill="#000000">自動テスト生成・実行検証</text>
+
+            <!-- 谷内部のV字＋自己修正フィードバック -->
+            <line x1="358" y1="460" x2="426" y2="484" stroke="#1D4ED8" stroke-width="3" marker-end="url(#vmL3)"/>
+            <line x1="612" y1="484" x2="680" y2="460" stroke="#1D4ED8" stroke-width="3" marker-end="url(#vmL3)"/>
+            <path d="M 642 430 L 404 430" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#vmL3)"/>
+            <rect x="448" y="416" width="144" height="24" rx="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+            <text x="520" y="432" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1E3A8A">失敗時の自律修正ループ</text>
+
+            <!-- V字の斜め接続矢印（左翼下降・右翼上昇） -->
+            <line x1="142" y1="136" x2="196" y2="194" stroke="#0F172A" stroke-width="3.5" marker-end="url(#vmArr)"/>
+            <line x1="234" y1="306" x2="286" y2="404" stroke="#0F172A" stroke-width="3.5" marker-end="url(#vmArr)"/>
+            <line x1="752" y1="408" x2="804" y2="310" stroke="#0F172A" stroke-width="3.5" marker-end="url(#vmArr)"/>
+            <line x1="844" y1="198" x2="896" y2="140" stroke="#0F172A" stroke-width="3.5" marker-end="url(#vmArr)"/>
+          </svg>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>7 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 8: 制約の方向性：健全モデル vs 崩壊モデル（SVG対比図）
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="8" aria-label="スライド8：制約の方向性 健全モデルと崩壊モデル">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l1-text uppercase">07. CONSTRAINT DIRECTION — HEALTHY VS COLLAPSED</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">制約の方向性：健全モデル（Top-Down）vs 崩壊モデル（Bottom-Up逆転）</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded c-danger-border c-danger-bg c-danger-text">制約が逆転すると手法として崩壊する</span>
+        </header>
+
+        <div class="slide-body gap-4">
+          <svg viewBox="0 0 1040 435" class="w-full h-auto" role="img" aria-label="健全なTop-Down構造と崩壊するBottom-Up逆転構造の左右対比図">
+            <!-- 左：健全なTop-Down構造 -->
+            <rect x="6" y="6" width="496" height="422" rx="14" fill="#ECFDF5" stroke="#047857" stroke-width="2.8"/>
+            <rect x="6" y="6" width="496" height="48" rx="12" fill="#065F46"/>
+            <text x="254" y="36" text-anchor="middle" font-size="16" font-weight="900" fill="#FFFFFF">◎ 健全な Top-Down 構造</text>
+
+            <rect x="34" y="70" width="440" height="62" rx="10" fill="#F5F3FF" stroke="#7E22CE" stroke-width="2.5"/>
+            <text x="52" y="95" font-size="14.5" font-weight="900" fill="#581C87">Layer 1：要件（価値）</text>
+            <text x="52" y="118" font-size="12" font-weight="800" fill="#000000">VPC・Goal → UseCase・ロバストネス分析でFeature確定</text>
+
+            <line x1="254" y1="132" x2="254" y2="156" stroke="#047857" stroke-width="3.5"/>
+            <polygon points="245,150 263,150 254,164" fill="#047857"/>
+            <text x="270" y="152" font-size="12" font-weight="900" fill="#065F46">価値とFeature範囲を制約</text>
+
+            <rect x="34" y="166" width="440" height="62" rx="10" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2.5"/>
+            <text x="52" y="191" font-size="14.5" font-weight="900" fill="#713F12">Layer 2：仕様（制御）</text>
+            <text x="52" y="214" font-size="12" font-weight="800" fill="#000000">基本設計仕様（Spec）・IF契約・検証基準を正本として確定</text>
+
+            <line x1="254" y1="228" x2="254" y2="252" stroke="#047857" stroke-width="3.5"/>
+            <polygon points="245,246 263,246 254,260" fill="#047857"/>
+            <text x="270" y="248" font-size="12" font-weight="900" fill="#065F46">実装範囲と検証基準を制約</text>
+
+            <rect x="34" y="262" width="440" height="62" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+            <text x="52" y="287" font-size="14.5" font-weight="900" fill="#1E3A8A">Layer 3：Agent（実装）</text>
+            <text x="52" y="310" font-size="12" font-weight="800" fill="#000000">Feature単位で詳細設計・コーディング・単体テストを自律実行</text>
+
+            <line x1="254" y1="324" x2="254" y2="348" stroke="#047857" stroke-width="3.5"/>
+            <polygon points="245,342 263,342 254,356" fill="#047857"/>
+
+            <rect x="34" y="358" width="440" height="52" rx="10" fill="#065F46"/>
+            <text x="254" y="389" text-anchor="middle" font-size="15" font-weight="900" fill="#FFFFFF">結果：意図通りの価値が再現性高く届く</text>
+
+            <!-- 中央 VS -->
+            <circle cx="520" cy="218" r="22" fill="#0F172A" stroke="#FFFFFF" stroke-width="3"/>
+            <text x="520" y="224" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FFFFFF">VS</text>
+
+            <!-- 右：崩壊するBottom-Up逆転構造 -->
+            <rect x="538" y="6" width="496" height="422" rx="14" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2.8"/>
+            <rect x="538" y="6" width="496" height="48" rx="12" fill="#991B1B"/>
+            <text x="786" y="36" text-anchor="middle" font-size="16" font-weight="900" fill="#FFFFFF">× 崩壊する Bottom-Up 逆転構造</text>
+
+            <rect x="566" y="70" width="440" height="62" rx="10" fill="#EFF6FF" stroke="#B91C1C" stroke-width="2.5"/>
+            <text x="584" y="95" font-size="14.5" font-weight="900" fill="#991B1B">Layer 3：Agentの場当たり出力が先行</text>
+            <text x="584" y="118" font-size="12" font-weight="800" fill="#000000">仕様もFeature境界もないまま、対話任せでコードを大量生成</text>
+
+            <line x1="786" y1="132" x2="786" y2="156" stroke="#B91C1C" stroke-width="3.5" stroke-dasharray="5,3"/>
+            <polygon points="777,150 795,150 786,164" fill="#B91C1C"/>
+            <text x="802" y="152" font-size="12" font-weight="900" fill="#991B1B">Agent出力に後から合わせる</text>
+
+            <rect x="566" y="166" width="440" height="62" rx="10" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2.5" stroke-dasharray="6,3"/>
+            <text x="584" y="191" font-size="14.5" font-weight="900" fill="#991B1B">Layer 2：仕様を実装に合わせて後書き</text>
+            <text x="584" y="214" font-size="12" font-weight="800" fill="#000000">正本ではなく事後メモに堕落し、正しさの検証基準が消滅</text>
+
+            <line x1="786" y1="228" x2="786" y2="252" stroke="#B91C1C" stroke-width="3.5" stroke-dasharray="5,3"/>
+            <polygon points="777,246 795,246 786,260" fill="#B91C1C"/>
+            <text x="802" y="248" font-size="12" font-weight="900" fill="#991B1B">価値も後からこじつけ</text>
+
+            <rect x="566" y="262" width="440" height="62" rx="10" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2.5" stroke-dasharray="6,3"/>
+            <text x="584" y="287" font-size="14.5" font-weight="900" fill="#991B1B">Layer 1：価値が後からこじつけられる</text>
+            <text x="584" y="310" font-size="12" font-weight="800" fill="#000000">動いたもの中心になり、顧客課題や全体設計との整合が破綻</text>
+
+            <line x1="786" y1="324" x2="786" y2="348" stroke="#B91C1C" stroke-width="3.5"/>
+            <polygon points="777,342 795,342 786,356" fill="#B91C1C"/>
+
+            <rect x="566" y="358" width="440" height="52" rx="10" fill="#991B1B"/>
+            <text x="786" y="389" text-anchor="middle" font-size="15" font-weight="900" fill="#FFFFFF">結果：手戻り・迷走・保守不能に陥る</text>
+          </svg>
+
+          <div class="rounded-lg border-2 border-slate-900 bg-slate-100 px-5 py-2.5 flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded bg-slate-900 text-white text-xs font-black shrink-0">鉄則</span>
+            <p class="text-sm font-extrabold text-black">
+              Agentの実装速度が高いほど、要件と仕様による上位制約が欠落した際の「手戻り・技術的負債の蓄積速度」も急増する。
+            </p>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>8 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 9: 混同しやすい3つの落とし穴（Layer 1 → Layer 2 → Layer 3）
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="9" aria-label="スライド9：混同しやすい3つの落とし穴">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l1-text uppercase">08. THREE COMMON PITFALLS &amp; ESSENCE</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">混同しやすい3つの落とし穴（誤解 vs 本質）</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded border-2 border-slate-900 bg-slate-100 text-black">要件・仕様・Agentの本質を正しく捉える</span>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid grid-cols-3 gap-5 h-full py-1">
+            <!-- 1. 要件開発（FDD） -->
+            <div class="rounded-xl c-l1-border bg-white flex flex-col overflow-hidden">
+              <div class="c-l1-dark text-white px-4 py-3">
+                <div class="text-xs font-extrabold tracking-wider">PITFALL 01｜Layer 1 要件層</div>
+                <h3 class="text-lg font-black">要件開発（FDD）≠ タスク管理技法</h3>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div class="rounded-lg c-danger-border c-danger-bg p-3.5">
+                  <div class="flex items-center gap-1.5 text-xs font-black c-danger-text mb-1.5">
+                    <span class="px-1.5 py-0.5 rounded c-danger-dark text-white">× 誤解</span>
+                    <span>開発者都合の作業チケット分解</span>
+                  </div>
+                  <p class="text-sm font-bold text-black leading-snug">
+                    開発作業を細かいタスクに分割し、消化率を管理するプロジェクト管理技法と捉えてしまう。
+                  </p>
+                </div>
+
+                <div class="text-center font-black c-l1-text text-sm">▼ 本質はここにある ▼</div>
+
+                <div class="rounded-lg c-l1-border c-l1-bg p-3.5 flex-1">
+                  <div class="flex items-center gap-1.5 text-xs font-black c-l1-text mb-1.5">
+                    <span class="px-1.5 py-0.5 rounded c-l1-dark text-white">◎ 本質</span>
+                    <span>顧客側の価値単位（Feature）</span>
+                  </div>
+                  <p class="text-sm font-extrabold text-black leading-relaxed">
+                    タスクは開発者都合の作業単位。<strong>Featureは顧客が価値を判断できる単位</strong>であり、UseCase・ロバストネス分析で価値と構造を結ぶ。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. 仕様駆動開発 -->
+            <div class="rounded-xl c-l2-border bg-white flex flex-col overflow-hidden">
+              <div class="c-l2-dark text-black px-4 py-3 border-b-2 border-[#CA8A04]">
+                <div class="text-xs font-extrabold tracking-wider text-[#422006]">PITFALL 02｜Layer 2 設計層</div>
+                <h3 class="text-lg font-black text-black">仕様駆動開発 ≠ ツール操作</h3>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div class="rounded-lg c-danger-border c-danger-bg p-3.5">
+                  <div class="flex items-center gap-1.5 text-xs font-black c-danger-text mb-1.5">
+                    <span class="px-1.5 py-0.5 rounded c-danger-dark text-white">× 誤解</span>
+                    <span>特定ツールの導入・コマンド習得</span>
+                  </div>
+                  <p class="text-sm font-bold text-black leading-snug">
+                    GitHub Spec Kit や Kiro などのツールを使いこなすこと自体を仕様駆動開発と混同してしまう。
+                  </p>
+                </div>
+
+                <div class="text-center font-black c-l2-text text-sm">▼ 本質はここにある ▼</div>
+
+                <div class="rounded-lg c-l2-border c-l2-bg p-3.5 flex-1">
+                  <div class="flex items-center gap-1.5 text-xs font-black c-l2-text mb-1.5">
+                    <span class="px-1.5 py-0.5 rounded c-l2-dark text-black border border-[#CA8A04]">◎ 本質</span>
+                    <span>正本（Single Source of Truth）の規律</span>
+                  </div>
+                  <p class="text-sm font-extrabold text-black leading-relaxed">
+                    ツールは実装例に過ぎない。本質は<strong>「仕様（Spec）をコードより先の正本に置き、コードを仕様に従わせる」</strong>規律にある。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Agentic Coding -->
+            <div class="rounded-xl c-l3-border bg-white flex flex-col overflow-hidden">
+              <div class="c-l3-dark text-white px-4 py-3">
+                <div class="text-xs font-extrabold tracking-wider">PITFALL 03｜Layer 3 実装層</div>
+                <h3 class="text-lg font-black">Agentic Coding ≠ 開発手法そのもの</h3>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div class="rounded-lg c-danger-border c-danger-bg p-3.5">
+                  <div class="flex items-center gap-1.5 text-xs font-black c-danger-text mb-1.5">
+                    <span class="px-1.5 py-0.5 rounded c-danger-dark text-white">× 誤解</span>
+                    <span>Agent導入だけで開発が完結する</span>
+                  </div>
+                  <p class="text-sm font-bold text-black leading-snug">
+                    高性能なAI Agentを導入すれば、要件定義や仕様設計を省いても高品質なシステムが完成すると考えてしまう。
+                  </p>
+                </div>
+
+                <div class="text-center font-black c-l3-text text-sm">▼ 本質はここにある ▼</div>
+
+                <div class="rounded-lg c-l3-border c-l3-bg p-3.5 flex-1">
+                  <div class="flex items-center gap-1.5 text-xs font-black c-l3-text mb-1.5">
+                    <span class="px-1.5 py-0.5 rounded c-l3-dark text-white">◎ 本質</span>
+                    <span>要件と仕様の下で活きる実装力</span>
+                  </div>
+                  <p class="text-sm font-extrabold text-black leading-relaxed">
+                    要件と仕様が定まって初めてAgentは迷走せず実装できる。<strong>手法なきAgent活用は場当たり的なプロンプト調整に終わる。</strong>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>9 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 10: 開発4工程における協調モデル（ミニSVGフロー＋工程表）
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="10" aria-label="スライド10：開発4工程における協調モデル">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l1-text uppercase">09. FOUR-STAGE COLLABORATION MODEL</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">開発4工程における協調モデル（仕様・AI Agent・人間ゲート）</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded border-2 border-slate-900 bg-slate-100 text-black">仕様（正本）⇄ AI Agent ⇄ 人間（品質ゲート）</span>
+        </header>
+
+        <div class="slide-body gap-3">
+          <!-- 上部：協調サイクルSVG -->
+          <svg viewBox="0 0 1040 110" class="w-full h-auto max-h-[110px]" role="img" aria-label="仕様正本・AI Agent・人間品質ゲートの協調サイクル図">
+            <defs>
+              <marker id="coopR" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#0F172A"/>
+              </marker>
+              <marker id="coopL" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 10 0 L 0 5 L 10 10 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+
+            <rect x="6" y="8" width="290" height="94" rx="10" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2.5"/>
+            <text x="151" y="34" text-anchor="middle" font-size="14" font-weight="900" fill="#713F12">仕様（正本：Spec）</text>
+            <text x="151" y="57" text-anchor="middle" font-size="12" font-weight="800" fill="#000000">要件仕様・基本設計仕様・IF契約・検証基準</text>
+            <text x="151" y="79" text-anchor="middle" font-size="11.5" font-weight="900" fill="#713F12">Agentへの指示書 兼 検証の正答基準</text>
+
+            <line x1="302" y1="43" x2="368" y2="43" stroke="#0F172A" stroke-width="2.8" marker-end="url(#coopR)"/>
+            <text x="335" y="33" text-anchor="middle" font-size="10.5" font-weight="900" fill="#000000">制約・入力</text>
+            <line x1="302" y1="67" x2="368" y2="67" stroke="#0F172A" stroke-width="2.8" marker-start="url(#coopL)"/>
+            <text x="335" y="87" text-anchor="middle" font-size="10.5" font-weight="900" fill="#000000">差分・検証</text>
+
+            <rect x="374" y="8" width="292" height="94" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+            <text x="520" y="34" text-anchor="middle" font-size="14" font-weight="900" fill="#1E3A8A">AI Agent（Agentic Coding）</text>
+            <text x="520" y="57" text-anchor="middle" font-size="12" font-weight="800" fill="#000000">ドラフト生成・詳細設計・実装・単体テスト</text>
+            <text x="520" y="79" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1E3A8A">Feature単位の高速反復と自動修正</text>
+
+            <line x1="672" y1="43" x2="738" y2="43" stroke="#0F172A" stroke-width="2.8" marker-end="url(#coopR)"/>
+            <text x="705" y="33" text-anchor="middle" font-size="10.5" font-weight="900" fill="#000000">成果物提出</text>
+            <line x1="672" y1="67" x2="738" y2="67" stroke="#0F172A" stroke-width="2.8" marker-start="url(#coopL)"/>
+            <text x="705" y="87" text-anchor="middle" font-size="10.5" font-weight="900" fill="#000000">承認・是正</text>
+
+            <rect x="744" y="8" width="290" height="94" rx="10" fill="#ECFDF5" stroke="#047857" stroke-width="2.5"/>
+            <text x="889" y="34" text-anchor="middle" font-size="14" font-weight="900" fill="#065F46">人間（品質ゲート）</text>
+            <text x="889" y="57" text-anchor="middle" font-size="12" font-weight="800" fill="#000000">価値判断・仕様確定・品質採否・納品承認</text>
+            <text x="889" y="79" text-anchor="middle" font-size="11.5" font-weight="900" fill="#065F46">責任を伴う意思決定と顧客説明</text>
+          </svg>
+
+          <!-- 下部：4工程表 -->
+          <table class="hc-table text-xs">
+            <thead>
+              <tr>
+                <th style="width: 20%;">工程・対応層</th>
+                <th style="width: 26%; background-color: #FACC15; color: #000000;">仕様（Spec）の成果物</th>
+                <th style="width: 28%; background-color: #1E3A8A;">AI Agent の作業</th>
+                <th style="width: 26%; background-color: #065F46;">人間が判断する品質ゲート</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="c-l1-bg font-black c-l1-text">
+                  1. 要件定義<br>
+                  <span class="inline-block mt-1 px-1.5 py-0.5 rounded c-l1-dark text-white text-[11px]">Layer 1：要件層＝価値定義</span>
+                </td>
+                <td class="font-extrabold">
+                  VPC・Goal構造、UseCase、ロバストネス図、Feature一覧、要件仕様（What/Why）
+                </td>
+                <td class="font-bold c-l3-bg">
+                  要件ドラフト作成、抜け漏れ・曖昧点の逆質問、UseCase / Feature候補の列挙支援
+                </td>
+                <td class="font-extrabold c-human-bg">
+                  顧客価値の有無、優先順位、System境界とFeature分割の妥当性
+                </td>
+              </tr>
+              <tr>
+                <td class="c-l2-bg font-black c-l2-text">
+                  2. 基本設計<br>
+                  <span class="inline-block mt-1 px-1.5 py-0.5 rounded c-l2-dark text-black text-[11px] border border-[#CA8A04]">Layer 2：設計層＝仕様定義</span>
+                </td>
+                <td class="font-extrabold">
+                  基本設計仕様（GUI / Control / Repo契約、構成・IF・データモデル・非機能制約）、検証基準
+                </td>
+                <td class="font-bold c-l3-bg">
+                  設計案・方式比較の生成、影響範囲の洗い出し、仕様間の矛盾チェック
+                </td>
+                <td class="font-extrabold c-human-bg">
+                  アーキテクチャ選択、非機能水準、<strong>基本設計仕様と検証基準の最終確定（正本化）</strong>
+                </td>
+              </tr>
+              <tr>
+                <td class="c-l3-bg font-black c-l3-text">
+                  3. 実装（詳細設計〜単体テスト）<br>
+                  <span class="inline-block mt-1 px-1.5 py-0.5 rounded c-l3-dark text-white text-[11px]">Layer 3：実装層＝コード＋テスト</span>
+                </td>
+                <td class="font-extrabold">
+                  Feature単位の実装タスク（tasks.md）、詳細設計、ソースコード、単体テストコード
+                </td>
+                <td class="font-bold c-l3-bg">
+                  <strong>Feature単位での詳細設計・コード生成・単体テスト生成・テスト実行と自律修正</strong>
+                </td>
+                <td class="font-extrabold c-human-bg">
+                  生成コードの採否、品質・保守性・セキュリティ・仕様準拠の確認
+                </td>
+              </tr>
+              <tr>
+                <td class="bg-slate-100 font-black text-black">
+                  4. 検証・納品<br>
+                  <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-slate-900 text-white text-[11px]">Layer 2・1への回帰検証</span>
+                </td>
+                <td class="font-extrabold">
+                  結合・受入検証結果、正本仕様との差分記録、納品ドキュメント
+                </td>
+                <td class="font-bold c-l3-bg">
+                  テスト実行支援、仕様と実装の差分検出、リリースノート・ドキュメント生成
+                </td>
+                <td class="font-extrabold c-human-bg">
+                  最終的な納品可否、顧客への説明と価値実現の合意形成
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>10 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 11: このモデルで説明できること ／ まだ説明できないこと
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="11" aria-label="スライド11：説明できることとまだ説明できないこと">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l2-text uppercase">10. EXPLANATORY POWER &amp; OPEN ISSUES</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">このモデルで説明できること ／ まだ説明できないこと</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded border-2 border-slate-900 bg-slate-100 text-black">構造で説明できる因果 vs 実践で詰めるべき論点</span>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid grid-cols-12 gap-5 h-full py-1">
+            <!-- 左カラム：説明できること -->
+            <div class="col-span-6 rounded-xl c-l2-border bg-white flex flex-col overflow-hidden">
+              <div class="c-l2-dark text-black px-5 py-3 flex items-center justify-between border-b-2 border-[#CA8A04]">
+                <h3 class="text-lg font-black text-black">◎ 説明できること（3点）</h3>
+                <span class="text-xs font-black px-2 py-0.5 rounded bg-white c-l2-text border border-[#CA8A04]">因果の解明</span>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div class="rounded-lg c-l2-border c-l2-bg p-3.5">
+                  <div class="text-xs font-black c-l2-text mb-1">01. なぜAgentで速く作れるのに失敗するのか？</div>
+                  <p class="text-sm font-extrabold text-black leading-snug">
+                    → Layer 1（要件・Feature）と Layer 2（仕様・制御）が無いまま、Layer 3（Agent実装）だけを回しているから。
+                  </p>
+                </div>
+
+                <div class="rounded-lg c-l2-border c-l2-bg p-3.5">
+                  <div class="text-xs font-black c-l2-text mb-1">02. なぜ仕様を書く手間が無駄にならないのか？</div>
+                  <p class="text-sm font-extrabold text-black leading-snug">
+                    → 正本仕様（Spec）が「Agentへの正確な指示書」「テストの検証基準」「生きたドキュメント」の3役を兼ねるから。
+                  </p>
+                </div>
+
+                <div class="rounded-lg c-l2-border c-l2-bg p-3.5">
+                  <div class="text-xs font-black c-l2-text mb-1">03. なぜ小さく価値を届けられるのか？</div>
+                  <p class="text-sm font-extrabold text-black leading-snug">
+                    → 作業単位が開発者都合のタスクではなく、UseCase・ロバストネス分析で整理された「顧客が価値を判断できるFeature」だから。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右カラム：まだ説明できないこと -->
+            <div class="col-span-6 rounded-xl c-human-border bg-white flex flex-col overflow-hidden">
+              <div class="c-human-dark text-white px-5 py-3 flex items-center justify-between">
+                <h3 class="text-lg font-black">？ まだ説明できないこと（未解決の論点4点）</h3>
+                <span class="text-xs font-black px-2 py-0.5 rounded bg-white c-human-text">境界条件の基準化</span>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-2.5">
+                <div class="rounded-lg c-human-border c-human-bg p-3">
+                  <div class="text-xs font-black c-human-text mb-0.5">論点 01｜仕様（Spec）の費用対効果が合う適切な粒度</div>
+                  <p class="text-xs sm:text-sm font-bold text-black leading-snug">
+                    基本設計仕様をどこまで書けば費用対効果が合うのか（書きすぎによる重厚長大化・硬直化の失敗もあり得る）。
+                  </p>
+                </div>
+
+                <div class="rounded-lg c-human-border c-human-bg p-3">
+                  <div class="text-xs font-black c-human-text mb-0.5">論点 02｜Feature分割の適正サイズと判断主体</div>
+                  <p class="text-xs sm:text-sm font-bold text-black leading-snug">
+                    ロバストネス分析に基づくFeature分割をどこまで小さくすべきか、誰が最終判断を担うか。
+                  </p>
+                </div>
+
+                <div class="rounded-lg c-human-border c-human-bg p-3">
+                  <div class="text-xs font-black c-human-text mb-0.5">論点 03｜既存システム改修への適用限界</div>
+                  <p class="text-xs sm:text-sm font-bold text-black leading-snug">
+                    既存の自作ツールや納品済みWebアプリの改修（ブラウンフィールド）で、本モデルをどこまでそのまま使えるか。
+                  </p>
+                </div>
+
+                <div class="rounded-lg c-human-border c-human-bg p-3">
+                  <div class="text-xs font-black c-human-text mb-0.5">論点 04｜Agentに委譲してはいけない判断の境界基準</div>
+                  <p class="text-xs sm:text-sm font-bold text-black leading-snug">
+                    セキュリティ・データ整合性・業務例外など、人間が必ず握るべき判断の線引きをどう基準化するか。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>11 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 12: v0.2へ向けた実践検証の3つの問い
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="12" aria-label="スライド12：v0.2へ向けた実践検証の3つの問い">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l1-text uppercase">11. THREE VALIDATION QUESTIONS TOWARD v0.2</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">v0.2へ向けた実践検証の3つの問い</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded c-l1-border c-l1-bg c-l1-text">たたき台（v0.1）を実践知の言葉へアップデートする</span>
+        </header>
+
+        <div class="slide-body gap-5">
+          <!-- 3つの問いカード -->
+          <div class="grid grid-cols-3 gap-5">
+            <!-- 問い 1 -->
+            <div class="rounded-xl c-l2-border bg-white p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2.5 mb-3">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded-full c-l2-dark text-black border border-[#CA8A04] text-base font-black">1</span>
+                  <span class="text-xs font-black c-l2-text">Layer 2｜仕様（Spec）の実感</span>
+                </div>
+                <h3 class="text-lg font-black text-black leading-snug mb-3">
+                  仕様（Spec）は自分の実感として何に最も近いか？
+                </h3>
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-2.5 py-1 rounded c-l2-border c-l2-bg text-xs font-black text-black">指示書</span>
+                  <span class="px-2.5 py-1 rounded c-l2-border c-l2-bg text-xs font-black text-black">契約書</span>
+                  <span class="px-2.5 py-1 rounded c-l2-border c-l2-bg text-xs font-black text-black">設計図</span>
+                  <span class="px-2.5 py-1 rounded c-l2-border c-l2-bg text-xs font-black text-black">チェックリスト</span>
+                  <span class="px-2.5 py-1 rounded border-2 border-slate-900 bg-slate-100 text-xs font-black text-black">その他</span>
+                </div>
+              </div>
+              <p class="text-xs font-extrabold text-slate-900 mt-4 pt-3 border-t-2 border-slate-900">
+                正本仕様を運用する上で最も腹落ちする比喩と記述スタイルを定める。
+              </p>
+            </div>
+
+            <!-- 問い 2 -->
+            <div class="rounded-xl c-l1-border bg-white p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2.5 mb-3">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded-full c-l1-dark text-white text-base font-black">2</span>
+                  <span class="text-xs font-black c-l1-text">Layer 1｜要件開発（FDD）の本質</span>
+                </div>
+                <h3 class="text-lg font-black text-black leading-snug mb-3">
+                  要件開発（FDD）で最も腹落ちする捉え方はどれか？
+                </h3>
+                <ul class="space-y-2 text-xs font-black text-black">
+                  <li class="px-3 py-1.5 rounded c-l1-border c-l1-bg">• 価値の単位</li>
+                  <li class="px-3 py-1.5 rounded c-l1-border c-l1-bg">• 進捗の可視化</li>
+                  <li class="px-3 py-1.5 rounded c-l1-border c-l1-bg">• 顧客との合意形成</li>
+                </ul>
+              </div>
+              <p class="text-xs font-extrabold text-slate-900 mt-4 pt-3 border-t-2 border-slate-900">
+                現場で最も効力を発揮するFDDの軸を実践知の言葉で確定する。
+              </p>
+            </div>
+
+            <!-- 問い 3 -->
+            <div class="rounded-xl c-l3-border bg-white p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2.5 mb-3">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded-full c-l3-dark text-white text-base font-black">3</span>
+                  <span class="text-xs font-black c-l3-text">全層｜過去案件の最大ボトルネック</span>
+                </div>
+                <h3 class="text-lg font-black text-black leading-snug mb-3">
+                  過去案件で最もボトルネックになったのはどれか？
+                </h3>
+                <ul class="space-y-2 text-xs font-black text-black">
+                  <li class="px-3 py-1.5 rounded c-l1-border c-l1-bg">• 価値の定義（Layer 1）</li>
+                  <li class="px-3 py-1.5 rounded c-l2-border c-l2-bg">• 仕様の記述（Layer 2）</li>
+                  <li class="px-3 py-1.5 rounded c-l3-border c-l3-bg">• Agent出力の検証（Layer 3）</li>
+                </ul>
+              </div>
+              <p class="text-xs font-extrabold text-slate-900 mt-4 pt-3 border-t-2 border-slate-900">
+                最も痛みの大きい層から優先的にプロセスと型を洗練する。
+              </p>
+            </div>
+          </div>
+
+          <!-- 検証題材の方針ボックス -->
+          <div class="rounded-xl border-2 border-slate-900 bg-slate-100 p-4">
+            <div class="grid grid-cols-12 gap-4 items-center">
+              <div class="col-span-4 border-r-2 border-slate-900 pr-4">
+                <div class="text-xs font-black c-l1-text uppercase tracking-wider mb-0.5">VALIDATION POLICY</div>
+                <h3 class="text-base font-black text-black">実案件の題材による適用検証</h3>
+                <p class="text-xs font-bold text-black mt-1">
+                  上記3点の回答を反映しながら、性質の異なる実題材でモデルを検証する。
+                </p>
+              </div>
+              <div class="col-span-8 flex items-center gap-4">
+                <div class="flex-1 rounded-lg c-l1-border bg-white p-3.5">
+                  <div class="text-xs font-black c-l1-text mb-1">検証題材 A（自作ツール）</div>
+                  <div class="text-sm font-black text-black">既存の自作ツールから 1件選定して適用検証</div>
+                </div>
+                <div class="text-xl font-black text-slate-900">＋</div>
+                <div class="flex-1 rounded-lg c-l2-border bg-white p-3.5">
+                  <div class="text-xs font-black c-l2-text mb-1">検証題材 B（顧客向けWebアプリ）</div>
+                  <div class="text-sm font-black text-black">顧客向けWebアプリから 1件選定して適用検証</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>12 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 13: 実践編①：GitHub Spec Kit による仕様駆動開発フロー全体像（SVG図解）
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="13" aria-label="スライド13：GitHub Spec Kit 仕様駆動開発フロー全体像">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l2-text uppercase">12. PRACTICE 01 — GITHUB SPEC KIT WORKFLOW</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">実践編①：GitHub Spec Kit による仕様駆動開発フロー全体像</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded c-l2-border c-l2-bg c-l2-text">3層レーン上のコマンド・パイプライン</span>
+        </header>
+
+        <div class="slide-body">
+          <svg viewBox="0 0 1040 545" class="w-full h-auto max-h-[545px]" role="img" aria-label="GitHub Spec Kit による仕様駆動開発フロー全体像SVG図">
+            <defs>
+              <marker id="skArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#0F172A"/>
+              </marker>
+            </defs>
+
+            <!-- ========== レーン1: Layer 1 要件層 ＝ 価値定義（紫） ========== -->
+            <rect x="4" y="6" width="1032" height="156" rx="12" fill="#F5F3FF" stroke="#7E22CE" stroke-width="2.5"/>
+            <rect x="4" y="6" width="234" height="28" rx="8" fill="#581C87"/>
+            <text x="121" y="25" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FFFFFF">Layer 1：要件層＝価値定義（初期化・憲章）</text>
+
+            <!-- Step 0: specify init -->
+            <rect x="18" y="44" width="228" height="106" rx="9" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2.2"/>
+            <rect x="18" y="44" width="228" height="24" rx="7" fill="#581C87"/>
+            <text x="132" y="60" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">0. 初期化 ＆ 要件開発入力</text>
+            <rect x="28" y="75" width="94" height="20" rx="4" fill="#0F172A"/>
+            <text x="75" y="89" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">specify init</text>
+            <text x="128" y="89" font-size="10.5" font-weight="900" fill="#581C87">環境・Agent設定</text>
+            <text x="28" y="114" font-size="11" font-weight="800" fill="#000000">＋ Layer 1 要件開発の成果物</text>
+            <text x="28" y="131" font-size="10.5" font-weight="800" fill="#0F172A">VPC/Goal → UseCase/ロバストネス</text>
+            <text x="28" y="145" font-size="10.5" font-weight="900" fill="#581C87">→ 対象 Feature を選定</text>
+
+            <line x1="246" y1="97" x2="270" y2="97" stroke="#0F172A" stroke-width="3" marker-end="url(#skArr)"/>
+
+            <!-- Step 1: constitution -->
+            <rect x="276" y="44" width="228" height="106" rx="9" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2.2"/>
+            <rect x="276" y="44" width="228" height="24" rx="7" fill="#581C87"/>
+            <text x="390" y="60" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">1. 原則・規約（憲章）</text>
+            <rect x="286" y="75" width="154" height="20" rx="4" fill="#0F172A"/>
+            <text x="363" y="89" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">/speckit.constitution</text>
+            <text x="286" y="113" font-size="11" font-weight="900" fill="#581C87">→ constitution.md</text>
+            <text x="286" y="130" font-size="10.5" font-weight="800" fill="#000000">非機能原則・技術制約・品質規約</text>
+            <text x="286" y="144" font-size="10.5" font-weight="900" fill="#065F46">★人間ゲート：ガードレール承認</text>
+
+            <line x1="504" y1="97" x2="528" y2="97" stroke="#0F172A" stroke-width="3" marker-end="url(#skArr)"/>
+
+            <!-- Step 2: specify（Layer 2 仕様化へ：黄色） -->
+            <rect x="534" y="44" width="234" height="106" rx="9" fill="#FFFFFF" stroke="#CA8A04" stroke-width="2.5"/>
+            <rect x="534" y="44" width="234" height="24" rx="7" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+            <text x="651" y="60" text-anchor="middle" font-size="11" font-weight="900" fill="#000000">2. Feature要件・仕様（What/Why）</text>
+            <rect x="544" y="75" width="122" height="20" rx="4" fill="#0F172A"/>
+            <text x="605" y="89" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">/speckit.specify</text>
+            <text x="544" y="113" font-size="11" font-weight="900" fill="#713F12">→ specs/NNN-feature/spec.md</text>
+            <text x="544" y="130" font-size="10.5" font-weight="800" fill="#000000">Feature単位の要件・受入基準を記述</text>
+            <text x="544" y="144" font-size="10.5" font-weight="800" fill="#0F172A">（実装詳細Howはまだ書かない）</text>
+
+            <line x1="768" y1="97" x2="792" y2="97" stroke="#0F172A" stroke-width="3" marker-end="url(#skArr)"/>
+
+            <!-- Step 3: clarify（人間ゲート：深緑） -->
+            <rect x="798" y="44" width="224" height="106" rx="9" fill="#ECFDF5" stroke="#047857" stroke-width="2.5"/>
+            <rect x="798" y="44" width="224" height="24" rx="7" fill="#065F46"/>
+            <text x="910" y="60" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">3. 曖昧さ解消（人間ゲート）</text>
+            <rect x="808" y="75" width="118" height="20" rx="4" fill="#0F172A"/>
+            <text x="867" y="89" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">/speckit.clarify</text>
+            <text x="808" y="113" font-size="11" font-weight="900" fill="#065F46">→ AI Agentの逆質問に人間が回答</text>
+            <text x="808" y="130" font-size="10.5" font-weight="800" fill="#000000">エッジケース・未確定事項を潰し</text>
+            <text x="808" y="144" font-size="10.5" font-weight="800" fill="#000000">spec.md の仕様確定度を最大化</text>
+
+            <!-- 折り返し矢印 レーン1 -> レーン2 -->
+            <path d="M 910 150 L 910 172 L 150 172 L 150 202" fill="none" stroke="#0F172A" stroke-width="3" marker-end="url(#skArr)"/>
+
+            <!-- ========== レーン2: Layer 2 設計層 ＝ 仕様定義（黄色） ========== -->
+            <rect x="4" y="182" width="1032" height="168" rx="12" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2.5"/>
+            <rect x="4" y="182" width="320" height="28" rx="8" fill="#FACC15" stroke="#CA8A04" stroke-width="1.8"/>
+            <text x="164" y="201" text-anchor="middle" font-size="11.5" font-weight="900" fill="#000000">Layer 2：設計層＝仕様定義（基本設計・Spec確定 ★核）</text>
+
+            <!-- Step 4: plan -->
+            <rect x="18" y="220" width="320" height="118" rx="9" fill="#FFFFFF" stroke="#CA8A04" stroke-width="2.5"/>
+            <rect x="18" y="220" width="320" height="26" rx="7" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+            <text x="178" y="237" text-anchor="middle" font-size="11.5" font-weight="900" fill="#000000">4. 基本設計・技術計画（How）</text>
+            <rect x="30" y="253" width="108" height="20" rx="4" fill="#0F172A"/>
+            <text x="84" y="267" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">/speckit.plan</text>
+            <text x="146" y="267" font-size="11" font-weight="900" fill="#713F12">基本設計仕様一式を生成</text>
+            <text x="30" y="292" font-size="11" font-weight="900" fill="#000000">→ plan.md / data-model.md / contracts/ / research.md</text>
+            <text x="30" y="310" font-size="10.5" font-weight="800" fill="#000000">GUI–Control–RepositoryのIF契約・データ構造を固定</text>
+            <text x="30" y="328" font-size="10.5" font-weight="900" fill="#065F46">★人間ゲート：アーキテクチャ・非機能・契約を承認</text>
+
+            <line x1="338" y1="279" x2="366" y2="279" stroke="#0F172A" stroke-width="3" marker-end="url(#skArr)"/>
+
+            <!-- Step 5: tasks -->
+            <rect x="372" y="220" width="306" height="118" rx="9" fill="#FFFFFF" stroke="#CA8A04" stroke-width="2.5"/>
+            <rect x="372" y="220" width="306" height="26" rx="7" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+            <text x="525" y="237" text-anchor="middle" font-size="11.5" font-weight="900" fill="#000000">5. Feature実装タスク分解</text>
+            <rect x="384" y="253" width="112" height="20" rx="4" fill="#0F172A"/>
+            <text x="440" y="267" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">/speckit.tasks</text>
+            <text x="504" y="267" font-size="11" font-weight="900" fill="#713F12">実行計画の具体化</text>
+            <text x="384" y="292" font-size="11" font-weight="900" fill="#000000">→ tasks.md（依存順・並行実行 [P] 付き）</text>
+            <text x="384" y="310" font-size="10.5" font-weight="800" fill="#000000">Feature内の詳細実装・単体テスト手順を分解</text>
+            <text x="384" y="328" font-size="10.5" font-weight="800" fill="#0F172A">Agentが迷わず順序通りに実行できる粒度へ</text>
+
+            <line x1="678" y1="279" x2="706" y2="279" stroke="#0F172A" stroke-width="3" marker-end="url(#skArr)"/>
+
+            <!-- Step 6: analyze / checklist（人間ゲート：深緑） -->
+            <rect x="712" y="220" width="310" height="118" rx="9" fill="#ECFDF5" stroke="#047857" stroke-width="2.5"/>
+            <rect x="712" y="220" width="310" height="26" rx="7" fill="#065F46"/>
+            <text x="867" y="237" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FFFFFF">6. 整合性・品質検証（人間ゲート）</text>
+            <rect x="724" y="253" width="128" height="20" rx="4" fill="#0F172A"/>
+            <text x="788" y="267" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">/speckit.analyze</text>
+            <rect x="858" y="253" width="136" height="20" rx="4" fill="#0F172A"/>
+            <text x="926" y="267" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">/speckit.checklist</text>
+            <text x="724" y="292" font-size="11" font-weight="900" fill="#065F46">→ spec / plan / tasks の矛盾・漏れを自動検出</text>
+            <text x="724" y="310" font-size="10.5" font-weight="800" fill="#000000">要件カバレッジと憲章準拠を実装前に完全検証</text>
+            <text x="724" y="328" font-size="10.5" font-weight="900" fill="#065F46">★ここで「仕様確定」ゲートを通過し実装へ</text>
+
+            <!-- 折り返し矢印 レーン2 -> レーン3 -->
+            <path d="M 867 338 L 867 360 L 260 360 L 260 390" fill="none" stroke="#0F172A" stroke-width="3" marker-end="url(#skArr)"/>
+
+            <!-- ========== レーン3: Layer 3 実装層 ＝ コード＋テスト（青） ========== -->
+            <rect x="4" y="370" width="1032" height="168" rx="12" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+            <rect x="4" y="370" width="326" height="28" rx="8" fill="#1E3A8A"/>
+            <text x="167" y="389" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FFFFFF">Layer 3：実装層＝コード＋テスト（Agent実行・納品）</text>
+
+            <!-- Step 7: implement -->
+            <rect x="18" y="408" width="484" height="118" rx="9" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.8"/>
+            <rect x="18" y="408" width="484" height="26" rx="7" fill="#1E3A8A"/>
+            <text x="260" y="425" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">7. Agentによる詳細設計・実装・単体テスト</text>
+            <rect x="32" y="441" width="144" height="22" rx="4" fill="#0F172A"/>
+            <text x="104" y="456" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">/speckit.implement</text>
+            <text x="186" y="456" font-size="11.5" font-weight="900" fill="#1E3A8A">tasks.md に従いFeatureを一気通貫実装</text>
+            <text x="32" y="482" font-size="11.5" font-weight="900" fill="#000000">→ 詳細設計・ソースコード・単体テストを自動生成＆テスト実行</text>
+            <text x="32" y="501" font-size="11" font-weight="800" fill="#000000">失敗時はエラーを読み取り自律修正（Feature単位の高速ループ）</text>
+            <text x="32" y="518" font-size="10.5" font-weight="900" fill="#1E3A8A">対応Agent：GitHub Copilot / Claude Code / Gemini CLI 等</text>
+
+            <line x1="502" y1="467" x2="536" y2="467" stroke="#0F172A" stroke-width="3.2" marker-end="url(#skArr)"/>
+
+            <!-- Step 8: 受入検証・納品（人間ゲート：深緑） -->
+            <rect x="542" y="408" width="480" height="118" rx="9" fill="#ECFDF5" stroke="#047857" stroke-width="2.8"/>
+            <rect x="542" y="408" width="480" height="26" rx="7" fill="#065F46"/>
+            <text x="782" y="425" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">8. 人間による受入検証・納品（最終ゲート）</text>
+            <text x="556" y="456" font-size="12" font-weight="900" fill="#065F46">→ 正本仕様（spec.md / contracts）に対する結合・受入検証</text>
+            <text x="556" y="479" font-size="11" font-weight="800" fill="#000000">• 仕様との差分・品質・保守性・セキュリティを人間がレビュー</text>
+            <text x="556" y="498" font-size="11" font-weight="800" fill="#000000">• 受入基準の合格を確認し、Feature単位でマージ・顧客提供</text>
+            <text x="556" y="517" font-size="11" font-weight="900" fill="#581C87">→ 次の Feature へサイクルを回す（小さく確実に価値を届ける）</text>
+          </svg>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>13 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 14: 実践編②：GitHub Spec Kit ステップ別 役割分担表
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="14" aria-label="スライド14：GitHub Spec Kit ステップ別 役割分担表">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l2-text uppercase">13. PRACTICE 02 — SPEC KIT STEP-BY-STEP GOVERNANCE</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">実践編②：GitHub Spec Kit ステップ別 役割分担表</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded c-l2-border c-l2-bg c-l2-text">全8ステップの正本成果物・AI Agent・人間ゲート</span>
+        </header>
+
+        <div class="slide-body gap-2.5">
+          <table class="hc-table compact text-[11.5px]">
+            <thead>
+              <tr>
+                <th style="width: 24%;">ステップ・コマンド</th>
+                <th style="width: 23%; background-color: #FACC15; color: #000000;">正本となる成果物（Markdown等）</th>
+                <th style="width: 27%; background-color: #1E3A8A;">AI Agent の作業</th>
+                <th style="width: 26%; background-color: #065F46;">人間の品質ゲート</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="c-l1-bg font-black c-l1-text">
+                  1. 初期化（Layer 1準備）<br>
+                  <span class="cmd-chip mt-1">specify init</span>
+                </td>
+                <td class="font-bold"><span class="file-chip">.specify/</span> テンプレート群・設定</td>
+                <td class="font-bold">プロジェクト初期化、対象Agent向けコマンド定義とディレクトリ構成を整備</td>
+                <td class="font-extrabold c-human-bg">利用AI Agent選定、対象リポジトリとFeature範囲の決定</td>
+              </tr>
+              <tr>
+                <td class="c-l1-bg font-black c-l1-text">
+                  2. 原則・規約（Layer 1–2）<br>
+                  <span class="cmd-chip mt-1">/speckit.constitution</span>
+                </td>
+                <td class="font-bold"><span class="file-chip">constitution.md</span><br>（原則・非機能・禁止事項）</td>
+                <td class="font-bold">プロジェクト全体の設計原則・テスト方針・コーディング規約を起草</td>
+                <td class="font-extrabold c-human-bg">品質基準・セキュリティ・既存制約など守るべき原則の最終承認</td>
+              </tr>
+              <tr>
+                <td class="c-l1-bg font-black c-l1-text">
+                  3. Feature仕様化（Layer 1→2）<br>
+                  <span class="cmd-chip mt-1">/speckit.specify</span>
+                </td>
+                <td class="font-bold"><span class="file-chip">specs/NNN/spec.md</span><br>（What/Why・受入基準）</td>
+                <td class="font-bold">UseCase/ロバストネス結果からFeature単位の仕様書・受入基準を起草</td>
+                <td class="font-extrabold c-human-bg">顧客価値との整合、スコープ過不足、受入基準の妥当性確認</td>
+              </tr>
+              <tr>
+                <td class="c-human-bg font-black c-human-text">
+                  4. 曖昧さ解消（Layer 2ゲート）<br>
+                  <span class="cmd-chip mt-1">/speckit.clarify</span>
+                </td>
+                <td class="font-bold"><span class="file-chip">spec.md</span> 更新版<br>（曖昧さ・例外系解消）</td>
+                <td class="font-bold">仕様の穴・曖昧語・エッジケースを抽出し、選択肢付きで人間に逆質問</td>
+                <td class="font-extrabold c-human-bg">業務判断・例外仕様の意思決定を行い、解釈ブレをゼロにする</td>
+              </tr>
+              <tr>
+                <td class="c-l2-bg font-black c-l2-text">
+                  5. 基本設計・技術計画（Layer 2核）<br>
+                  <span class="cmd-chip mt-1">/speckit.plan</span>
+                </td>
+                <td class="font-bold"><span class="file-chip">plan.md</span> <span class="file-chip">data-model.md</span> <span class="file-chip">contracts/</span> <span class="file-chip">research.md</span></td>
+                <td class="font-bold">技術選定・データモデル・GUI/Control/Repo間のIF契約を基本設計化</td>
+                <td class="font-extrabold c-human-bg">アーキテクチャ・IF契約・非機能水準を確定（基本設計仕様の正本化）</td>
+              </tr>
+              <tr>
+                <td class="c-l2-bg font-black c-l2-text">
+                  6. 実装タスク分解（Layer 2→3）<br>
+                  <span class="cmd-chip mt-1">/speckit.tasks</span>
+                </td>
+                <td class="font-bold"><span class="file-chip">tasks.md</span><br>（依存順・並行 <span class="file-chip">[P]</span>）</td>
+                <td class="font-bold">基本設計仕様から実装・単体テスト単位へ順序・並行タグ付きで分解</td>
+                <td class="font-extrabold c-human-bg">作業順序・粒度・テスト計画の妥当性を確認し実装着手を許可</td>
+              </tr>
+              <tr>
+                <td class="c-human-bg font-black c-human-text">
+                  7. 整合性・品質検証（実装前ゲート）<br>
+                  <span class="cmd-chip mt-1">/speckit.analyze</span> <span class="cmd-chip mt-1">/speckit.checklist</span>
+                </td>
+                <td class="font-bold">整合性レポート・品質チェックリスト</td>
+                <td class="font-bold">constitution / spec / plan / tasks 間の矛盾・要件漏れを自動クロス検証</td>
+                <td class="font-extrabold c-human-bg">不整合を解消し、実装前ゲート（仕様確定）を最終承認</td>
+              </tr>
+              <tr>
+                <td class="c-l3-bg font-black c-l3-text">
+                  8. 実装 ＆ 受入検証（Layer 3→納品）<br>
+                  <span class="cmd-chip mt-1">/speckit.implement</span>
+                </td>
+                <td class="font-bold">詳細設計・ソースコード・単体テスト・差分記録</td>
+                <td class="font-bold">tasks.md に従いFeature単位で実装・単体テスト・エラー自己修正を自律実行</td>
+                <td class="font-extrabold c-human-bg">コードレビュー、仕様準拠・結合/受入テスト合格を確認し納品承認</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="rounded-lg border-2 border-slate-900 c-l2-bg px-4 py-2 flex items-center gap-3">
+            <span class="px-2.5 py-0.5 rounded c-l2-dark text-black border border-[#CA8A04] text-xs font-black shrink-0">重要ポイント</span>
+            <p class="text-xs sm:text-sm font-extrabold text-black leading-snug">
+              <span class="file-chip">.specify/</span> および <span class="file-chip">specs/</span> 配下のMarkdown群がそのままAI Agentへの構造化コンテキスト（<strong>Single Source of Truth</strong>）となり、長時間の実装やセッション跨ぎでも意図がブレない。
+            </p>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>14 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         SLIDE 15: 実践編③：導入ベストプラクティス4原則 ＆ まとめ
+         ============================================================ -->
+    <div class="slide-slot">
+      <section class="slide" data-slide="15" aria-label="スライド15：導入ベストプラクティス4原則とまとめ">
+        <header class="slide-header">
+          <div>
+            <span class="text-xs font-black tracking-widest c-l3-text uppercase">14. PRACTICE 03 — BEST PRACTICES &amp; SUMMARY</span>
+            <h2 class="text-2xl font-black text-black mt-0.5">実践編③：導入ベストプラクティス4原則 ＆ まとめ</h2>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded c-l3-border c-l3-bg c-l3-text">実務で定着させるための4つの勘所</span>
+        </header>
+
+        <div class="slide-body gap-4">
+          <!-- 2×2 ベストプラクティスカード -->
+          <div class="grid grid-cols-2 gap-4 flex-1">
+            <!-- 原則 1 -->
+            <div class="rounded-xl c-l1-border bg-white p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded c-l1-dark text-white text-xs font-black">原則 01</span>
+                  <span class="text-xs font-black c-l1-text">Layer 1 × Layer 2</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-black text-black mb-1.5">Feature単位の垂直スライス分割</h3>
+                <p class="text-sm font-bold text-black leading-snug">
+                  大きな塊を一括で仕様化せず、<strong>ロバストネス分析で切った価値単位（<span class="file-chip">specs/001-xxx/</span>）</strong>ごとにGUI–Control–Repositoryの垂直スライスで回す。
+                </p>
+              </div>
+              <div class="mt-2.5 pt-2 border-t-2 border-slate-900 c-l1-bg rounded px-3 py-1.5 text-xs font-extrabold text-black">
+                効果：コンテキスト肥大化を防ぎ、Agentの実装精度とレビュー速度を高水準に保つ。
+              </div>
+            </div>
+
+            <!-- 原則 2 -->
+            <div class="rounded-xl c-l2-border bg-white p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded c-l2-dark text-black border border-[#CA8A04] text-xs font-black">原則 02</span>
+                  <span class="text-xs font-black c-l2-text">Layer 2 品質ゲート</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-black text-black mb-1.5">思考のフロントローディング</h3>
+                <p class="text-sm font-bold text-black leading-snug">
+                  実装前の <span class="cmd-chip">/speckit.specify</span> 〜 <span class="cmd-chip">/speckit.clarify</span> 〜 <span class="cmd-chip">/speckit.plan</span> に人間の知力を集中し、曖昧さと矛盾を実装前に除去する。
+                </p>
+              </div>
+              <div class="mt-2.5 pt-2 border-t-2 border-slate-900 c-l2-bg rounded px-3 py-1.5 text-xs font-extrabold text-black">
+                効果：コード生成後の高コストな手戻り（「思っていたのと違う」）を構造的に撲滅。
+              </div>
+            </div>
+
+            <!-- 原則 3 -->
+            <div class="rounded-xl c-l3-border bg-white p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded c-l3-dark text-white text-xs font-black">原則 03</span>
+                  <span class="text-xs font-black c-l3-text">Layer 2 × Layer 3</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-black text-black mb-1.5">Agent非依存のGit資産化</h3>
+                <p class="text-sm font-bold text-black leading-snug">
+                  Markdown仕様を正本としてGitリポジトリでバージョン管理し、<strong>GitHub Copilot / Claude Code / Gemini CLI</strong> 等のモデル・ツール進化に耐える資産とする。
+                </p>
+              </div>
+              <div class="mt-2.5 pt-2 border-t-2 border-slate-900 c-l3-bg rounded px-3 py-1.5 text-xs font-extrabold text-black">
+                効果：特定AIツールへのロックインを回避し、モデルの進化をそのまま開発力へ還元。
+              </div>
+            </div>
+
+            <!-- 原則 4 -->
+            <div class="rounded-xl c-human-border bg-white p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded c-human-dark text-white text-xs font-black">原則 04</span>
+                  <span class="text-xs font-black c-human-text">ブラウンフィールド適用</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-black text-black mb-1.5">既存システム改修への段階導入</h3>
+                <p class="text-sm font-bold text-black leading-snug">
+                  <span class="cmd-chip">specify init --here</span> で既存リポジトリへ導入し、<span class="file-chip">constitution.md</span> に既存制約を明記。改修対象のFeatureから局所的に仕様駆動を適用する。
+                </p>
+              </div>
+              <div class="mt-2.5 pt-2 border-t-2 border-slate-900 c-human-bg rounded px-3 py-1.5 text-xs font-extrabold text-black">
+                効果：全面書き直しを避け、納品済みWebアプリや自作ツールの改修でも安全に導入可能。
+              </div>
+            </div>
+          </div>
+
+          <!-- 最下部：全体の結びバナー（コアメッセージ統一） -->
+          <div class="rounded-xl border-4 border-slate-900 bg-slate-900 text-white px-6 py-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <span class="px-3 py-1 rounded bg-white text-black text-xs font-black tracking-wider shrink-0">CORE MESSAGE</span>
+              <p class="text-2xl font-black text-white leading-snug tracking-tight">
+                「要件が価値を決め、仕様が制御し、Agentがコードを実装する」
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>要件開発✕仕様駆動✕Agentic Coding — 位置付けと設計プロセスのたたき台（v0.1）</span>
+          <span>15 / 15</span>
+        </footer>
+      </section>
+    </div>
+
+  </main>
+
+  <script>
+    /**
+     * スライド表示制御・A4横固定比率スケーリング・一覧表示切替・印刷制御
+     * alert() / confirm() 不使用・高信頼イベントハンドリング
+     */
+    (function () {
+      const SLIDE_W = 1122;
+      const SLIDE_H = 794;
+
+      const slots = Array.from(document.querySelectorAll('.slide-slot'));
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const slideCounter = document.getElementById('slideCounter');
+      const toggleOverviewBtn = document.getElementById('toggleOverviewBtn');
+      const printBtn = document.getElementById('printBtn');
+      const navControls = document.getElementById('navControls');
+      const toastBox = document.getElementById('toastBox');
+
+      let currentIndex = 0;
+      let isOverview = false;
+      let toastTimer = null;
+
+      /** トーストメッセージ表示（alert()の代替） */
+      function showToast(msg) {
+        try {
+          toastBox.textContent = msg;
+          toastBox.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toastBox.classList.remove('show');
+          }, 3200);
+        } catch (err) {
+          console.error('Toast display error:', err);
+        }
+      }
+
+      /** 指定インデックスのスライドを表示 */
+      function showSlide(index) {
+        if (index < 0) index = 0;
+        if (index >= totalSlides) index = totalSlides - 1;
+        currentIndex = index;
+
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === currentIndex);
+        });
+
+        slideCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === totalSlides - 1;
+        prevBtn.style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
+        nextBtn.style.visibility = currentIndex === totalSlides - 1 ? 'hidden' : 'visible';
+
+        updateScale();
+      }
+
+      /** 画面サイズに合わせてA4横（1122×794）スライドを正確にスケーリング */
+      function updateScale() {
+        try {
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+
+          if (isOverview) {
+            const maxW = Math.min(vw - 32, 1080);
+            const scale = Math.min(maxW / SLIDE_W, 1);
+            const scaledW = Math.round(SLIDE_W * scale);
+            const scaledH = Math.round(SLIDE_H * scale);
+
+            slots.forEach((slot, i) => {
+              slot.style.display = 'block';
+              slot.style.width = `${scaledW}px`;
+              slot.style.height = `${scaledH}px`;
+              slides[i].style.transform = `scale(${scale})`;
+            });
+          } else {
+            const availW = vw - 28;
+            const availH = vh - 88;
+            const scale = Math.min(availW / SLIDE_W, availH / SLIDE_H, 1.05);
+            const scaledW = Math.round(SLIDE_W * scale);
+            const scaledH = Math.round(SLIDE_H * scale);
+
+            slots.forEach((slot, i) => {
+              slot.style.display = i === currentIndex ? 'block' : 'none';
+              slot.style.width = `${scaledW}px`;
+              slot.style.height = `${scaledH}px`;
+              slides[i].style.transform = `scale(${scale})`;
+            });
+          }
+        } catch (err) {
+          console.error('Scale update error:', err);
+        }
+      }
+
+      /** プレゼン表示／全スライド一覧プレビューの切り替え */
+      function toggleOverview() {
+        isOverview = !isOverview;
+        document.body.classList.toggle('overview-mode', isOverview);
+        toggleOverviewBtn.textContent = isOverview ? 'プレゼン表示へ戻る' : '全スライド一覧';
+        navControls.style.display = isOverview ? 'none' : 'flex';
+        updateScale();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /** 印刷実行 */
+      function handlePrint() {
+        showToast('印刷設定：A4横・余白なし・背景のグラフィックを有効にして出力してください');
+        setTimeout(() => {
+          window.print();
+        }, 220);
+      }
+
+      // ボタン操作
+      prevBtn.addEventListener('click', () => showSlide(currentIndex - 1));
+      nextBtn.addEventListener('click', () => showSlide(currentIndex + 1));
+      toggleOverviewBtn.addEventListener('click', toggleOverview);
+      printBtn.addEventListener('click', handlePrint);
+
+      // 一覧モードから任意のスライドをクリックしてプレゼン表示へ遷移
+      slots.forEach((slot, i) => {
+        slot.addEventListener('click', () => {
+          if (isOverview) {
+            currentIndex = i;
+            toggleOverview();
+            showSlide(currentIndex);
+          }
+        });
+      });
+
+      // キーボード操作（← / → / Space / PageUp / PageDown / Home / End）
+      window.addEventListener('keydown', (e) => {
+        if (isOverview) return;
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          showSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          showSlide(totalSlides - 1);
+        }
+      });
+
+      // タッチスワイプ対応
+      let touchStartX = 0;
+      document.addEventListener('touchstart', (e) => {
+        if (isOverview) return;
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (isOverview) return;
+        const diff = touchStartX - e.changedTouches[0].screenX;
+        if (Math.abs(diff) > 50) {
+          if (diff > 0) showSlide(currentIndex + 1);
+          else showSlide(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', updateScale);
+      window.addEventListener('afterprint', updateScale);
+
+      // 初期表示
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>
