@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI, Work &amp; Wealth Distribution — Easy English Guide</title>
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg-canvas: #FFFFFF;
+    --ink-primary: #0F172A;
+    --ink-body: #334155;
+    --ink-muted: #475569;
+    --border-subtle: #E2E8F0;
+
+    --navy-bg: #EFF6FF;
+    --navy-accent: #1E3A8A;
+
+    --teal-bg: #F0FDFA;
+    --teal-accent: #0F766E;
+
+    --rose-bg: #FEF2F2;
+    --rose-accent: #B91C1C;
+
+    --amber-bg: #FFFBEB;
+    --amber-accent: #B45309;
+
+    --indigo-bg: #EEF2FF;
+    --indigo-accent: #4338CA;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #E2E8F0;
+    color: var(--ink-primary);
+    line-height: 1.5;
+  }
+
+  /* Toolbar (Hidden in Print) */
+  .toolbar {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+    border-radius: 9999px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1000;
+  }
+
+  .toolbar button {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    color: var(--ink-primary);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .toolbar button:hover {
+    background: var(--navy-bg);
+    border-color: var(--navy-accent);
+    color: var(--navy-accent);
+  }
+
+  .toolbar button.primary {
+    background: var(--navy-accent);
+    border-color: var(--navy-accent);
+    color: #FFFFFF;
+  }
+
+  .toolbar button.primary:hover {
+    background: #172554;
+  }
+
+  .toolbar .indicator {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    min-width: 64px;
+    text-align: center;
+  }
+
+  /* Deck Container */
+  .deck {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 96px;
+    gap: 32px;
+  }
+
+  body.presentation-mode .deck {
+    padding: 0;
+    height: 100vh;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Slide Canvas: Exact A4 Landscape */
+  .slide {
+    width: 297mm;
+    height: 210mm;
+    background: var(--bg-canvas);
+    border-left: 8px solid var(--navy-accent);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+    padding: 16mm 18mm 14mm 18mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  body.presentation-mode .slide {
+    display: none;
+  }
+
+  body.presentation-mode .slide.active {
+    display: flex;
+  }
+
+  /* Header & Typography */
+  .slide-header {
+    margin-bottom: 14px;
+  }
+
+  .pill {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+
+  .pill-navy { background: var(--navy-bg); color: var(--navy-accent); border: 1px solid var(--navy-accent); }
+  .pill-teal { background: var(--teal-bg); color: var(--teal-accent); border: 1px solid var(--teal-accent); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber-accent); border: 1px solid var(--amber-accent); }
+  .pill-indigo { background: var(--indigo-bg); color: var(--indigo-accent); border: 1px solid var(--indigo-accent); }
+  .pill-rose { background: var(--rose-bg); color: var(--rose-accent); border: 1px solid var(--rose-accent); }
+
+  h1.cover-title {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--ink-primary);
+    margin-bottom: 14px;
+  }
+
+  p.cover-subtitle {
+    font-size: 20px;
+    color: var(--ink-body);
+    max-width: 820px;
+    line-height: 1.5;
+  }
+
+  h2.slide-title {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--ink-primary);
+  }
+
+  p.lead {
+    font-size: 18px;
+    color: var(--ink-body);
+    margin-top: 6px;
+  }
+
+  /* Content Layouts */
+  .slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .card {
+    background: #F8FAFC;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+
+  .card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    margin-bottom: 10px;
+  }
+
+  .card p, .card li {
+    font-size: 16px;
+    color: var(--ink-body);
+  }
+
+  ul.clean-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  ul.clean-list li {
+    position: relative;
+    padding-left: 20px;
+    font-size: 16px;
+    color: var(--ink-primary);
+  }
+
+  ul.clean-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    font-weight: 800;
+    color: var(--navy-accent);
+  }
+
+  /* Callout & UK Context Boxes */
+  .callout {
+    border-radius: 10px;
+    padding: 18px 20px;
+    border-left: 5px solid;
+  }
+
+  .callout-navy { background: var(--navy-bg); border-color: var(--navy-accent); }
+  .callout-teal { background: var(--teal-bg); border-color: var(--teal-accent); }
+  .callout-amber { background: var(--amber-bg); border-color: var(--amber-accent); }
+  .callout-indigo { background: var(--indigo-bg); border-color: var(--indigo-accent); }
+  .callout-rose { background: var(--rose-bg); border-color: var(--rose-accent); }
+
+  .callout-label {
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+    color: var(--ink-primary);
+  }
+
+  .callout p {
+    font-size: 16px;
+    color: var(--ink-primary);
+    line-height: 1.5;
+  }
+
+  /* Quote Block */
+  .quote-box {
+    background: var(--indigo-bg);
+    border: 1.5px solid var(--indigo-accent);
+    border-left: 6px solid var(--indigo-accent);
+    border-radius: 10px;
+    padding: 18px 24px;
+  }
+
+  .quote-box p {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1.4;
+  }
+
+  /* Stat / Metric Badges */
+  .stat-card {
+    background: var(--teal-bg);
+    border: 1.5px solid var(--teal-accent);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--teal-accent);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  /* Cover Takeaway Pills */
+  .takeaway-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .takeaway-chip {
+    background: var(--navy-bg);
+    border: 1.5px solid var(--navy-accent);
+    color: var(--ink-primary);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 8px;
+  }
+
+  /* Numbered Summary List */
+  ol.num-list {
+    list-style: none;
+    counter-reset: item;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  ol.num-list li {
+    counter-increment: item;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 15.5px;
+    color: var(--ink-primary);
+    line-height: 1.4;
+  }
+
+  ol.num-list li::before {
+    content: counter(item);
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--navy-accent);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+
+  ol.num-list.amber li::before {
+    background: var(--amber-accent);
+  }
+
+  /* Footer */
+  .slide-footer {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  /* Print Rules */
+  @media print {
+    body {
+      background: #FFFFFF !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .toolbar {
+      display: none !important;
+    }
+
+    .deck {
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      height: auto !important;
+    }
+
+    .slide {
+      display: flex !important;
+      width: 297mm !important;
+      height: 210mm !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      break-after: page;
+      page-break-after: always;
+    }
+
+    .slide:last-child {
+      break-after: auto;
+      page-break-after: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar" aria-label="Slide Navigation">
+  <button id="btnPrev" title="Previous Slide (Left Arrow)">&larr; Prev</button>
+  <span class="indicator" id="slideIndicator">All Slides</span>
+  <button id="btnNext" title="Next Slide (Right Arrow)">Next &rarr;</button>
+  <button id="btnMode">Presentation View</button>
+  <button class="primary" onclick="window.print()">Print / Save PDF</button>
+</div>
+
+<main class="deck" id="deck">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide active">
+    <div>
+      <span class="pill pill-navy">Easy English Guide &bull; British Perspective</span>
+    </div>
+    <div class="slide-body">
+      <h1 class="cover-title">AI, Work &amp; Wealth Distribution</h1>
+      <p class="cover-subtitle">
+        Understanding what AI can already do today, how white-collar work may change, and why sharing AI's economic benefits is the defining political question of the future.
+      </p>
+      <div class="takeaway-row">
+        <div class="takeaway-chip">1. Key Facts Today</div>
+        <div class="takeaway-chip">2. Future Predictions</div>
+        <div class="takeaway-chip">3. A British Perspective</div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI, Work &amp; Wealth Distribution (Easy English)</span>
+      <span>01 / 13</span>
+    </footer>
+  </section>
+
+  <!-- SLIDE 2: KEY FACT 1 -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="pill pill-navy">Key Facts &bull; 1 of 5</span>
+      <h2 class="slide-title">1. AI is already doing some office work</h2>
+      <p class="lead">AI can already help with writing, translation, coding, accounting tasks, and customer support.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Current Office Capabilities</h3>
+          <ul class="clean-list">
+            <li>Drafting emails, reports, and articles</li>
+            <li>Translating business documents</li>
+            <li>Writing and checking software code</li>
+            <li>Handling routine accounting entries</li>
+            <li>Answering customer support queries</li>
+          </ul>
+        </div>
+        <div class="callout callout-navy">
+          <div class="callout-label">For British Readers</div>
+          <p>
+            This is similar to how online banking reduced the need for many bank clerks, or how self-checkout machines reduced some retail jobs. AI is beginning to automate parts of office work in the same way.
+          </p>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI, Work &amp; Wealth Distribution (Easy English)</span>
+      <span>02 / 13</span>
+    </footer>
+  </section>
+
+  <!-- SLIDE 3: KEY FACT 2 -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="pill pill-navy">Key Facts &bull; 2 of 5</span>
+      <h2 class="slide-title">2. Jobs with clear rules are easier for AI to replace</h2>
+      <p class="lead">AI performs best when tasks follow clear procedures and use large amounts of existing data.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Examples of Rule-Based Tasks</h3>
+          <ul class="clean-list">
+            <li>Accounting</li>
+            <li>Legal research</li>
+            <li>Data processing</li>
+            <li>Document writing</li>
+            <li>Software coding</li>
+          </ul>
+        </div>
+        <div class="callout callout-navy">
+          <div class="callout-label">For British Readers</div>
+          <p>
+            Many administrative roles in government offices, financial services, and large corporations may be affected first because their work often follows established rules and processes.
+          </p>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI, Work &amp; Wealth Distribution (Easy English)</span>
+      <span>03 / 13</span>
+    </footer>
+  </section>
+
+  <!-- SLIDE 4: KEY FACT 3 -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="pill pill-teal">Key Facts &bull; 3 of 5</span>
+      <h2 class="slide-title">3. Human-centred jobs are harder to replace</h2>
+      <p class="lead">Jobs involving trust, emotions, and physical interaction are much harder for AI to fully automate.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Examples of Human-Centred Roles</h3>
+          <ul class="clean-list">
+            <li>Nursing</li>
+            <li>Care work</li>
+            <li>Teaching young children</li>
+            <li>Management</li>
+            <li>Sales based on relationships</li>
+          </ul>
+        </div>
+        <div class="callout callout-teal">
+          <div class="callout-label">For British Readers</div>
+          <p>
+            The UK's growing care sector is a good example. An AI can provide information, but many people still want a real person looking after them.
+          </p>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI, Work &amp; Wealth Distribution (Easy English)</span>
+      <span>04 / 13</span>
+    </footer>
+  </section>
+
+  <!-- SLIDE 5: KEY FACT 4 -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="pill pill-indigo">Key Facts &bull; 4 of 5</span>
+      <h2 class="slide-title">4. AI will create wealth, but wealth distribution is a political issue</h2>
+      <p class="lead">AI may increase productivity and company profits. However, AI itself does not decide who receives that money.</p>
+    </div>
+    <div class="slide-body">
+      <div class="quote-box">
+        <p>The key question is: Who owns the benefits created by AI?</p>
+      </div>
+      <div class="callout callout-indigo">
+        <div class="callout-label">For British Readers</div>
+        <p>
+          This debate is similar to discussions about taxation, welfare, Universal Credit, and public services. The challenge is not creating wealth but deciding how it should be shared.
+        </p>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI, Work &amp; Wealth Distribution (Easy English)</span>
+      <span>05 / 13</span>
+    </footer>
+  </section>
+
+  <!-- SLIDE 6: KEY FACT 5 -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="pill pill-navy">Key Facts &bull; 5 of 5</span>
+      <h2 class="slide-title">5. Many old computer systems will remain for years</h2>
+      <p class="lead">Large organisations still rely on old systems that are difficult to replace.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Examples of Legacy Infrastructure</h3>
+          <ul class="clean-list">
+            <li>Government systems</li>
+            <li>Banking systems</li>
+            <li>Insurance systems</li>
+            <li>Manufacturing systems</li>
+          </ul>
+        </div>
+        <div class="callout callout-navy">
+          <div class="callout-label">For British Readers</div>
+          <p>
+            Just as the NHS, government departments, and some banks still use decades-old software, Japan faces similar challenges. These systems cannot be replaced overnight.
+          </p>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI, Work &amp; Wealth Distribution (Easy English)</span>
+      <span>06 / 13</span>
+    </footer>
+  </section>
+
+  <!-- SLIDE 7: PREDICTION 1 -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="pill pill-amber">Key Assumptions &amp; Predictions &bull; 1 of 5</span>
+      <h2 class="slide-title">1. AI may replace a large share of white-collar work</h2>
+      <p class="lead">The prediction is that AI will increasingly perform professional office work that currently requires skilled employees.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Potentially Affected Roles</h3>
+          <ul class="clean-list">
+            <li>Programmers</li>
+            <li>Accountants</li>
+            <li>Legal assistants</li>
+            <li>Administrative staff</li>
+          </ul>
+        </div>
+        <div class="callout callout-rose">
+          <div class="callout-label">Important Note</div>
+          <p>
+            This is a prediction, not a proven fact. Real-world adoption depends on cost, regulation, trust, and how organisations redesign jobs.
+          </p>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI, Work &amp; Wealth Distribution (Easy English)</span>
+      <span>07 / 13</span>
+    </footer>
+  </section>
+
+  <!-- SLIDE 8: PREDICTION 2 -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="pill pill-amber">Key Assumptions &amp; Predictions &bull; 2 of 5</span>
+      <h2 class="slide-title">2. Working hours may become much shorter</h2>
+      <p class="lead">As productivity rises, people may need to work fewer hours.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="stat-card">
+          <div class="stat-value">3 Days</div>
+          <div class="stat-label">Working days per week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">6 Hours</div>
+          <div class="stat-label">Working hours per day</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">~80 Hours</div>
+          <div class="stat-label">Working hours per month</div>
+        </div>
+      </div>
+      <div class="callout callout-amber">
+        <div class="callout-label">For British Readers</div>
+        <p>
+          This idea is similar to current discussions in the UK about four-day work weeks and better work-life balance.
+        </p>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI, Work &amp; Wealth Distribution (Easy English)</span>
+      <span>08 / 13</span>
+    </footer>
+  </section>
+
+  <!-- SLIDE 9: PREDICTION 3 -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="pill pill-amber">Key Assumptions &amp; Predictions &bull; 3 of 5</span>
+      <h2 class="slide-title">3. Job sharing may become more common</h2>
+      <p class="lead">Instead of one person working 40 hours per week, several people may share the available work.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="callout callout-teal">
+          <div class="callout-label">Goal 1</div>
+          <p><strong>More leisure time</strong><br>Greater freedom for personal life, family, study, and community.</p>
+        </div>
+        <div class="callout callout-navy">
+          <div class="callout-label">Goal 2</div>
+          <p><strong>Lower unemployment</strong><br>Keeping more people connected to paid work rather than leaving many jobless.</p>
+        </div>
+        <div class="callout callout-indigo">
+          <div class="callout-label">Goal 3</div>
+          <p><strong>Fairer distribution of work</strong><br>Spreading both responsibilities and opportunities across society.</p>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI, Work &amp; Wealth Distribution (Easy English)</span>
+      <span>09 / 13</span>
+    </footer>
+  </section>
+
+  <!-- SLIDE 10: PREDICTION 4 -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="pill pill-amber">Key Assumptions &amp; Predictions &bull; 4 of 5</span>
+      <h2 class="slide-title">4. A basic income could be introduced</h2>
+      <p class="lead">Governments may introduce a Basic Income system to provide everyone with a minimum level of financial support.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>What the Article Suggests</h3>
+          <ul class="clean-list">
+            <li><strong>&pound;150 to &pound;500 per month</strong> equivalent (roughly)</li>
+            <li>Not enough to live on alone</li>
+            <li>Enough to supplement earnings from shorter working hours</li>
+          </ul>
+        </div>
+        <div class="callout callout-amber">
+          <div class="callout-label">For British Readers</div>
+          <p>
+            Think of it as a simplified welfare payment available to everyone rather than targeted benefits.
+          </p>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI, Work &amp; Wealth Distribution (Easy English)</span>
+      <span>10 / 13</span>
+    </footer>
+  </section>
+
+  <!-- SLIDE 11: PREDICTION 5 -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="pill pill-indigo">Key Assumptions &amp; Predictions &bull; 5 of 5</span>
+      <h2 class="slide-title">5. The biggest future question is not AI, but distribution</h2>
+    </div>
+    <div class="slide-body">
+      <div class="quote-box">
+        <p>The main challenge of the AI age will not be whether AI can do the work. It will be how society shares the wealth created by AI.</p>
+      </div>
+      <div class="grid-2">
+        <div class="callout callout-rose">
+          <div class="callout-label">Scenario A: Concentrated Profits</div>
+          <p>If a small number of companies keep all AI profits, inequality may rise.</p>
+        </div>
+        <div class="callout callout-teal">
+          <div class="callout-label">Scenario B: Shared Prosperity</div>
+          <p>If governments redistribute some of those profits, living standards could improve while working hours fall.</p>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI, Work &amp; Wealth Distribution (Easy English)</span>
+      <span>11 / 13</span>
+    </footer>
+  </section>
+
+  <!-- SLIDE 12: FIVE MAIN POINTS TO REMEMBER -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="pill pill-navy">Summary &bull; Core Takeaways</span>
+      <h2 class="slide-title">Five Main Points to Remember</h2>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Facts (Today)</h3>
+          <ol class="num-list">
+            <li>AI already performs some knowledge-based work.</li>
+            <li>Rule-based jobs are easier to automate.</li>
+            <li>Human-centred jobs are harder to replace.</li>
+            <li>Legacy computer systems will remain important for years.</li>
+            <li>Wealth creation and wealth distribution are different issues.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Assumptions (Future)</h3>
+          <ol class="num-list amber">
+            <li>AI will replace much of white-collar work.</li>
+            <li>Working hours will become significantly shorter.</li>
+            <li>Job sharing will become more common.</li>
+            <li>Basic Income may be introduced.</li>
+            <li>The key political challenge will be how AI-generated wealth is shared.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI, Work &amp; Wealth Distribution (Easy English)</span>
+      <span>12 / 13</span>
+    </footer>
+  </section>
+
+  <!-- SLIDE 13: A BRITISH PERSPECTIVE (CLOSING) -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="pill pill-indigo">Closing Reflection</span>
+      <h2 class="slide-title">A British Perspective</h2>
+      <p class="lead">For someone in the UK, the discussion is less about technology and more about economics and politics.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="callout callout-navy">
+          <div class="callout-label">The Real Question Is Not:</div>
+          <p style="font-size: 20px; font-weight: 700;">&ldquo;Can AI do the work?&rdquo;</p>
+        </div>
+        <div class="callout callout-indigo">
+          <div class="callout-label">But Rather:</div>
+          <p style="font-size: 20px; font-weight: 700;">&ldquo;If AI can produce most goods and services, who receives the income that allows people to buy them?&rdquo;</p>
+        </div>
+      </div>
+      <div class="card" style="background: #F8FAFC;">
+        <p style="font-size: 17px; font-weight: 600; color: var(--ink-primary); text-align: center;">
+          That question lies at the heart of every future debate about AI, welfare, taxation, and Basic Income.
+        </p>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI, Work &amp; Wealth Distribution (Easy English)</span>
+      <span>13 / 13</span>
+    </footer>
+  </section>
+
+</main>
+
+<script>
+  (function () {
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnMode = document.getElementById('btnMode');
+    const indicator = document.getElementById('slideIndicator');
+
+    let isPresentation = false;
+    let currentIndex = 0;
+
+    function pad(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function updateUI() {
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentIndex);
+      });
+
+      if (isPresentation) {
+        document.body.classList.add('presentation-mode');
+        btnMode.textContent = 'All Slides View';
+        indicator.textContent = `${pad(currentIndex + 1)} / ${pad(slides.length)}`;
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.disabled = currentIndex === slides.length - 1;
+      } else {
+        document.body.classList.remove('presentation-mode');
+        btnMode.textContent = 'Presentation View';
+        indicator.textContent = `All (${slides.length})`;
+        btnPrev.disabled = false;
+        btnNext.disabled = false;
+      }
+    }
+
+    function goToSlide(index) {
+      const clamped = Math.max(0, Math.min(slides.length - 1, index));
+      currentIndex = clamped;
+      updateUI();
+      if (!isPresentation) {
+        slides[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    btnPrev.addEventListener('click', () => goToSlide(currentIndex - 1));
+    btnNext.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+    btnMode.addEventListener('click', () => {
+      isPresentation = !isPresentation;
+      updateUI();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || (e.key === ' ' && isPresentation)) {
+        e.preventDefault();
+        goToSlide(currentIndex + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToSlide(currentIndex - 1);
+      }
+    });
+
+    updateUI();
+  })();
+</script>
+</body>
+</html>

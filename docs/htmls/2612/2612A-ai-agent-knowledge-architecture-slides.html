@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>From Files to Knowledge — AI Agent Architecture Slides</title>
+  <style>
+    /* =========================================================
+       PRINT & PAGE SETUP (A4 Landscape, Exact Colors)
+    ========================================================= */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --canvas: #FFFFFF;
+      --screen-bg: #E2E8F0;
+      --ink: #0F172A;
+      --slate: #334155;
+      --muted: #475569;
+      --border-light: #CBD5E1;
+      --divider: #E2E8F0;
+
+      /* Semantic Pastel Accents */
+      --navy-bg: #EFF6FF;
+      --navy-accent: #1E3A8A;
+
+      --teal-bg: #F0FDFA;
+      --teal-accent: #0F766E;
+
+      --rose-bg: #FEF2F2;
+      --rose-accent: #B91C1C;
+
+      --amber-bg: #FFFBEB;
+      --amber-accent: #B45309;
+
+      --indigo-bg: #EEF2FF;
+      --indigo-accent: #4338CA;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--screen-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================
+       INTERACTIVE TOOLBAR (Screen Only)
+    ========================================================= */
+    .toolbar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #FFFFFF;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+      font-size: 13px;
+      backdrop-filter: blur(8px);
+    }
+
+    .toolbar button {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      font-family: var(--font-sans);
+    }
+
+    .toolbar button:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .toolbar button.primary {
+      background: #2563EB;
+      border-color: #3B82F6;
+    }
+
+    .toolbar button.primary:hover {
+      background: #1D4ED8;
+    }
+
+    .toolbar .counter {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      padding: 0 6px;
+      color: #E2E8F0;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .toolbar .sep {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* =========================================================
+       DECK CONTAINER & VIEW MODES
+    ========================================================= */
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 76px 24px 48px 24px;
+    }
+
+    body.mode-present {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    body.mode-present .deck {
+      height: 100vh;
+      width: 100vw;
+      padding: 64px 20px 20px 20px;
+      justify-content: center;
+      align-items: center;
+      gap: 0;
+    }
+
+    body.mode-present .slide {
+      display: none;
+    }
+
+    body.mode-present .slide.active {
+      display: flex;
+    }
+
+    /* =========================================================
+       SLIDE CANVAS (Exact A4 Landscape: 297mm x 210mm)
+    ========================================================= */
+    .slide {
+      position: relative;
+      width: 297mm;
+      height: 210mm;
+      background: var(--canvas);
+      border-left: 8px solid var(--navy-accent);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      padding: 13mm 16mm 11mm 17mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      flex-shrink: 0;
+      transform-origin: center center;
+    }
+
+    /* Header */
+    .slide-header {
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--divider);
+      padding-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--navy-accent);
+      background: var(--navy-bg);
+      border: 1px solid #BFDBFE;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .kicker.teal { color: var(--teal-accent); background: var(--teal-bg); border-color: #99F6E4; }
+    .kicker.indigo { color: var(--indigo-accent); background: var(--indigo-bg); border-color: #C7D2FE; }
+    .kicker.amber { color: var(--amber-accent); background: var(--amber-bg); border-color: #FDE68A; }
+    .kicker.rose { color: var(--rose-accent); background: var(--rose-bg); border-color: #FECACA; }
+
+    h1 {
+      margin: 0;
+      font-size: 40px;
+      line-height: 1.12;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.18;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    h3 {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 8px 0;
+      font-size: 14.5px;
+      line-height: 1.48;
+      color: var(--slate);
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .header-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 500;
+      text-align: right;
+      max-width: 340px;
+    }
+
+    /* Main Slide Body */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    /* Footer */
+    .slide-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .slide-footer .page-num {
+      font-variant-numeric: tabular-nums;
+      color: var(--navy-accent);
+      background: var(--navy-bg);
+      padding: 2px 9px;
+      border-radius: 4px;
+    }
+
+    /* =========================================================
+       LAYOUTS & COMPONENTS
+    ========================================================= */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .grid-2-wide {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card.navy { background: var(--navy-bg); border-color: var(--navy-accent); }
+    .card.teal { background: var(--teal-bg); border-color: var(--teal-accent); }
+    .card.rose { background: var(--rose-bg); border-color: var(--rose-accent); }
+    .card.amber { background: var(--amber-bg); border-color: var(--amber-accent); }
+    .card.indigo { background: var(--indigo-bg); border-color: var(--indigo-accent); }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge.navy { background: var(--navy-accent); color: #FFFFFF; }
+    .badge.teal { background: var(--teal-accent); color: #FFFFFF; }
+    .badge.indigo { background: var(--indigo-accent); color: #FFFFFF; }
+    .badge.amber { background: var(--amber-accent); color: #FFFFFF; }
+    .badge.rose { background: var(--rose-accent); color: #FFFFFF; }
+
+    ul.clean-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    ul.clean-list li {
+      font-size: 14px;
+      line-height: 1.42;
+      color: var(--slate);
+    }
+
+    ul.clean-list li strong {
+      color: var(--ink);
+    }
+
+    .code-box {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.48;
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1.5px solid var(--border-light);
+      border-left: 4px solid var(--navy-accent);
+      border-radius: 6px;
+      padding: 10px 13px;
+      white-space: pre;
+      overflow: hidden;
+    }
+
+    .code-box.teal { border-left-color: var(--teal-accent); }
+    .code-box.indigo { border-left-color: var(--indigo-accent); }
+    .code-box.amber { border-left-color: var(--amber-accent); }
+
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      color: var(--ink);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .callout {
+      border-radius: 8px;
+      padding: 12px 16px;
+      border-left: 5px solid var(--navy-accent);
+      background: var(--navy-bg);
+      color: var(--ink);
+      font-size: 14.5px;
+      line-height: 1.45;
+    }
+
+    .callout.teal { border-left-color: var(--teal-accent); background: var(--teal-bg); }
+    .callout.amber { border-left-color: var(--amber-accent); background: var(--amber-bg); }
+    .callout.indigo { border-left-color: var(--indigo-accent); background: var(--indigo-bg); }
+    .callout.rose { border-left-color: var(--rose-accent); background: var(--rose-bg); }
+
+    /* Cover Specific */
+    .cover-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      padding: 8px 0;
+    }
+
+    .cover-subtitle {
+      font-size: 20px;
+      line-height: 1.45;
+      color: var(--slate);
+      max-width: 820px;
+      font-weight: 500;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .takeaway-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      border: 1.5px solid var(--navy-accent);
+      background: var(--navy-bg);
+    }
+
+    .takeaway-pill.teal { border-color: var(--teal-accent); background: var(--teal-bg); }
+    .takeaway-pill.indigo { border-color: var(--indigo-accent); background: var(--indigo-bg); }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #F1F5F9;
+      border: 1px solid var(--border-light);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Architecture Diagram (Slide 2) */
+    .arch-diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+    }
+
+    .arch-node {
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 14.5px;
+      text-align: center;
+      border: 2px solid var(--navy-accent);
+      background: var(--navy-bg);
+      color: var(--ink);
+      min-width: 175px;
+    }
+
+    .arch-node small {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--slate);
+      margin-top: 2px;
+    }
+
+    .arch-node.indigo { border-color: var(--indigo-accent); background: var(--indigo-bg); }
+    .arch-node.teal { border-color: var(--teal-accent); background: var(--teal-bg); }
+    .arch-node.amber { border-color: var(--amber-accent); background: var(--amber-bg); }
+    .arch-node.rose { border-color: var(--rose-accent); background: var(--rose-bg); }
+
+    .arch-arrow {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1;
+    }
+
+    .arch-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: 100%;
+    }
+
+    .arch-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .arch-sub {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      border: 1.5px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+
+    .arch-sub small {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Process Pipeline (Slide 8 & 11) */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .pipe-step {
+      flex: 1;
+      text-align: center;
+      padding: 12px 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--navy-accent);
+      background: var(--navy-bg);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+
+    .pipe-step span {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate);
+      margin-top: 3px;
+    }
+
+    .pipe-step.teal { border-color: var(--teal-accent); background: var(--teal-bg); }
+    .pipe-step.indigo { border-color: var(--indigo-accent); background: var(--indigo-bg); }
+    .pipe-step.amber { border-color: var(--amber-accent); background: var(--amber-bg); }
+
+    .pipe-arrow {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy-accent);
+      flex-shrink: 0;
+    }
+
+    /* Data Table */
+    table.mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border-radius: 6px;
+      overflow: hidden;
+      font-size: 13.5px;
+    }
+
+    table.mini-table th {
+      background: var(--navy-accent);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 7px 10px;
+      font-weight: 700;
+    }
+
+    table.mini-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--divider);
+      color: var(--ink);
+    }
+
+    /* Summary Grid (Slide 12) */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .summary-card {
+      padding: 12px 13px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-light);
+      background: #F8FAFC;
+    }
+
+    .summary-card .role-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .summary-card .role-desc {
+      font-size: 12.5px;
+      color: var(--slate);
+      line-height: 1.35;
+    }
+
+    .summary-card.navy { background: var(--navy-bg); border-color: var(--navy-accent); }
+    .summary-card.indigo { background: var(--indigo-bg); border-color: var(--indigo-accent); }
+    .summary-card.teal { background: var(--teal-bg); border-color: var(--teal-accent); }
+    .summary-card.amber { background: var(--amber-bg); border-color: var(--amber-accent); }
+    .summary-card.rose { background: var(--rose-bg); border-color: var(--rose-accent); }
+
+    /* =========================================================
+       PRINT MEDIA RULES (Strict 1-Slide-Per-Page A4 Landscape)
+    ========================================================= */
+    @media print {
+      html, body {
+        width: 297mm;
+        height: auto;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .deck,
+      body.mode-present .deck {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+        height: auto !important;
+        width: 297mm !important;
+      }
+
+      .slide,
+      body.mode-present .slide,
+      body.mode-present .slide.active {
+        display: flex !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        transform: none !important;
+        break-after: page;
+        page-break-after: always;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .slide:last-child,
+      body.mode-present .slide:last-child {
+        break-after: auto !important;
+        page-break-after: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="mode-all">
+
+  <!-- Interactive Screen Toolbar (Hidden when Printing) -->
+  <nav class="toolbar" aria-label="Slide controls">
+    <button id="btn-prev" type="button" title="Previous Slide (Left Arrow)">← Prev</button>
+    <span class="counter" id="slide-counter">01 / 12</span>
+    <button id="btn-next" type="button" title="Next Slide (Right Arrow / Space)">Next →</button>
+    <span class="sep"></span>
+    <button id="btn-mode" type="button" title="Toggle Presentation / All Slides View">Presentation View</button>
+    <button id="btn-print" type="button" class="primary" title="Print or Save as PDF">Print / Save as PDF</button>
+  </nav>
+
+  <main class="deck" id="deck">
+
+    <!-- =====================================================
+         SLIDE 01: COVER
+    ===================================================== -->
+    <section class="slide active">
+      <div class="cover-body">
+        <div>
+          <span class="kicker">System Architecture &bull; UML Class Model</span>
+        </div>
+        <h1>From Files to Knowledge</h1>
+        <p class="cover-subtitle">
+          Designing a Knowledge-Centric AI Agent with <strong>Claude Code</strong>, <strong>Obsidian</strong>, and a <strong>Searchable Knowledge Base</strong>
+        </p>
+
+        <div class="pill-row">
+          <div class="takeaway-pill">1. AI Agent &amp; Safe Execution</div>
+          <div class="takeaway-pill indigo">2. Structured Skills &amp; Metadata</div>
+          <div class="takeaway-pill teal">3. Queryable Long-Term Memory</div>
+        </div>
+
+        <div class="callout" style="margin-top: 8px; max-width: 880px;">
+          <strong>Core Challenge:</strong> As AI agents grow more capable, the challenge is no longer just generating answers—it is helping AI <strong>understand, organise, maintain, and evolve</strong> a growing body of knowledge.
+        </div>
+
+        <div class="tag-cloud">
+          <span class="tag">#AIAgent</span>
+          <span class="tag">#ClaudeCode</span>
+          <span class="tag">#Obsidian</span>
+          <span class="tag">#KnowledgeBase</span>
+          <span class="tag">#KnowledgeEngineering</span>
+          <span class="tag">#UML</span>
+          <span class="tag">#SystemArchitecture</span>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>From Files to Knowledge: AI Agent Architecture</span>
+        <span class="page-num">01 / 12</span>
+      </footer>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 02: THE BIG PICTURE
+    ===================================================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <span class="kicker">Architecture Overview</span>
+          <h2>The Big Picture: A Knowledge-Centric AI Ecosystem</h2>
+        </div>
+        <div class="header-sub">Moving beyond isolated documents to a connected knowledge system</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="arch-diagram">
+          <div class="arch-node">
+            AIAgent
+            <small>readFiles() &bull; organizeKnowledge() &bull; generateOutput()</small>
+          </div>
+          <div class="arch-arrow">▲ &nbsp; Inheritance (ClaudeCode IS-A AIAgent)</div>
+          <div class="arch-node indigo">
+            ClaudeCode
+            <small>operateRepository() &bull; modifyFiles()</small>
+          </div>
+          <div class="arch-arrow">▼ &nbsp; Interacts with 4 Core Pillars</div>
+
+          <div class="arch-row">
+            <div class="arch-col">
+              <div class="arch-node rose" style="width:100%; min-width:0;">
+                Repository
+                <small>backup() &bull; sync() &bull; recover()</small>
+              </div>
+              <div class="arch-arrow">◆ Composition</div>
+              <div class="arch-sub">
+                VersionControl
+                <small>trackChanges() &bull; restoreVersion()</small>
+              </div>
+            </div>
+
+            <div class="arch-col">
+              <div class="arch-node amber" style="width:100%; min-width:0;">
+                CommandLineInterface
+                <small>executeCommands()</small>
+              </div>
+              <div class="arch-arrow">↓ Execution Layer</div>
+              <div class="arch-sub">
+                OS &amp; Scripts
+                <small>git, python, grep</small>
+              </div>
+            </div>
+
+            <div class="arch-col">
+              <div class="arch-node indigo" style="width:100%; min-width:0;">
+                Skills
+                <small>instructions &amp; workflows</small>
+              </div>
+              <div class="arch-arrow">⇢ Understands</div>
+              <div class="arch-sub">
+                Structure &amp; Metadata
+                <small>Vault &amp; ObsidianBases</small>
+              </div>
+            </div>
+
+            <div class="arch-col">
+              <div class="arch-node teal" style="width:100%; min-width:0;">
+                Vault (Obsidian)
+                <small>notes &amp; documentation</small>
+              </div>
+              <div class="arch-arrow">◆ &nbsp; &amp; &nbsp; ▼</div>
+              <div class="arch-sub">
+                ObsidianBases &rarr; KnowledgeBase
+                <small>metadata/tables &bull; query()</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout teal">
+          <strong>Central Idea:</strong> Rather than treating files as isolated documents, the AI agent reads information, understands its structure, organises knowledge, and continuously transforms notes into actionable outputs.
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>From Files to Knowledge: AI Agent Architecture</span>
+        <span class="page-num">02 / 12</span>
+      </footer>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 03: AIAGENT & CLAUDECODE
+    ===================================================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <span class="kicker indigo">Intelligence &amp; Specialization</span>
+          <h2>AIAgent &amp; ClaudeCode: Inheritance Model</h2>
+        </div>
+        <div class="header-sub">UML Inheritance: <span class="inline-code">ClaudeCode IS-A AIAgent</span></div>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card navy">
+            <div class="card-title">
+              <span>AIAgent — Abstract Intelligence Layer</span>
+              <span class="badge navy">Base Class</span>
+            </div>
+            <div class="code-box">AIAgent
+ ├─ readFiles()
+ ├─ organizeKnowledge()
+ └─ generateOutput()</div>
+            <ul class="clean-list">
+              <li><strong>Read Files:</strong> Consumes Markdown notes, source code, config files, documents, and research materials.</li>
+              <li><strong>Organise Knowledge:</strong> Extracts concepts, discovers relationships, groups related info, and builds context.</li>
+              <li><strong>Generate Output:</strong> Produces reports, documentation, summaries, code, and answers.</li>
+            </ul>
+          </div>
+
+          <div class="card indigo">
+            <div class="card-title">
+              <span>ClaudeCode — Specialised Coding Agent</span>
+              <span class="badge indigo">Subclass</span>
+            </div>
+            <div class="code-box indigo">ClaudeCode ──▲── AIAgent
+ ├─ operateRepository()
+ └─ modifyFiles()</div>
+            <ul class="clean-list">
+              <li><strong>Full Inheritance:</strong> Gains all general reading, reasoning, and output generation abilities from <span class="inline-code">AIAgent</span>.</li>
+              <li><strong>Operational Action:</strong> Adds software-engineering capabilities to operate repositories and directly modify project files.</li>
+              <li><strong>Real-World Impact:</strong> Bridges the gap between passive analysis and active project evolution.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Why This Distinction Matters:</strong> A generic AI assistant answers questions in isolation. A specialised coding agent interacts directly with real files, repositories, and engineering workflows.
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>From Files to Knowledge: AI Agent Architecture</span>
+        <span class="page-num">03 / 12</span>
+      </footer>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 04: REPOSITORY, VERSION CONTROL & CLI
+    ===================================================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <span class="kicker rose">Safety &amp; Execution Layer</span>
+          <h2>Repository, Version Control &amp; Command Line</h2>
+        </div>
+        <div class="header-sub">Safe autonomous modification requires auditability and execution</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card navy">
+            <div class="card-title">
+              <span>Repository</span>
+              <span class="badge navy">Safety</span>
+            </div>
+            <div class="code-box">Repository
+ ├─ backup()
+ ├─ sync()
+ └─ recover()</div>
+            <ul class="clean-list">
+              <li><strong>Backup:</strong> Creates recovery points before making edits.</li>
+              <li><strong>Sync:</strong> Stays synchronised with GitHub, GitLab, or shared storage.</li>
+              <li><strong>Recover:</strong> Restores a clean state whenever mistakes occur.</li>
+            </ul>
+          </div>
+
+          <div class="card rose">
+            <div class="card-title">
+              <span>VersionControl</span>
+              <span class="badge rose">Composition</span>
+            </div>
+            <div class="code-box" style="border-left-color: var(--rose-accent);">Repository ◆── VersionControl
+ ├─ trackChanges()
+ └─ restoreVersion()</div>
+            <ul class="clean-list">
+              <li><strong>Owned by Repository:</strong> UML composition ensures built-in history.</li>
+              <li><strong>Governance:</strong> Enables auditability, rollbacks, and safe experimentation.</li>
+              <li><strong>Guardrail:</strong> Prevents dangerous unverified autonomous edits.</li>
+            </ul>
+          </div>
+
+          <div class="card amber">
+            <div class="card-title">
+              <span>CommandLineInterface</span>
+              <span class="badge amber">Execution</span>
+            </div>
+            <div class="code-box amber">CommandLineInterface
+ └─ executeCommands()
+   git status | git commit
+   python run.py | grep key</div>
+            <ul class="clean-list">
+              <li><strong>The Agent's Hands:</strong> Turns AI reasoning into OS-level actions.</li>
+              <li><strong>Workflows:</strong> Runs scripts, searches files, and executes repo operations.</li>
+              <li><strong>Separation:</strong> Mirrors real software engineering practice.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout amber">
+          <strong>Core Principle:</strong> <em>"ClaudeCode thinks, but the CLI acts."</em> Combined with Repository and VersionControl, the agent gains both execution power and a reliable safety net.
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>From Files to Knowledge: AI Agent Architecture</span>
+        <span class="page-num">04 / 12</span>
+      </footer>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 05: SKILLS — THE AGENT'S EXPERTISE
+    ===================================================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <span class="kicker indigo">Procedural Expertise</span>
+          <h2>Skills: Teaching the Agent <em>How</em> to Work</h2>
+        </div>
+        <div class="header-sub">Structured workflows, standards, and structural comprehension</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card indigo">
+            <div class="card-title">
+              <span>What Are Skills?</span>
+              <span class="badge indigo">Methods</span>
+            </div>
+            <div class="code-box indigo">Skills
+ └─ instructions</div>
+            <p>Skills do not primarily store facts—they encode <strong>methods, workflows, and expertise</strong>:</p>
+            <ul class="clean-list">
+              <li>Coding standards &amp; architecture rules</li>
+              <li>Writing guidelines &amp; formatting conventions</li>
+              <li>Analysis procedures &amp; review checklists</li>
+            </ul>
+            <div class="callout indigo" style="margin-top: 4px; padding: 9px 12px; font-size: 13.5px;">
+              Answers <strong>"How should the AI solve this problem?"</strong> instead of <em>"What information is stored?"</em>
+            </div>
+          </div>
+
+          <div class="card teal">
+            <div class="card-title">
+              <span>Key UML Dependencies</span>
+              <span class="badge teal">Context-Aware</span>
+            </div>
+            <div class="code-box teal">Skills ──▶ Vault          [understands structure]
+Skills ──▶ ObsidianBases  [understands metadata]</div>
+            <ul class="clean-list">
+              <li><strong>Understands Vault Structure:</strong> Knows how to interpret Obsidian conventions such as <span class="inline-code">[[Knowledge Engineering]]</span>, <span class="inline-code">[[AI Agents]]</span>, folders, and tags.</li>
+              <li><strong>Understands Metadata:</strong> Interprets status, ownership, priority, relationships, and categories inside <span class="inline-code">ObsidianBases</span>.</li>
+              <li><strong>Result:</strong> Moves beyond reading raw text to reasoning over the entire knowledge graph.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>From Files to Knowledge: AI Agent Architecture</span>
+        <span class="page-num">05 / 12</span>
+      </footer>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 06: OBSIDIAN VAULT & OBSIDIANBASES
+    ===================================================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <span class="kicker teal">Structured Storage</span>
+          <h2>Obsidian Vault &amp; ObsidianBases</h2>
+        </div>
+        <div class="header-sub">Composition: <span class="inline-code">Vault ◆── ObsidianBases</span></div>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card teal">
+            <div class="card-title">
+              <span>Vault — Shared Knowledge Workspace</span>
+              <span class="badge teal">Central Store</span>
+            </div>
+            <div class="code-box teal">Vault
+ └─ notes</div>
+            <p>The Obsidian Vault serves as the shared workspace used by both humans and AI, containing:</p>
+            <ul class="clean-list">
+              <li><strong>Markdown notes</strong> &amp; long-form documentation</li>
+              <li><strong>Folder structures</strong> for domain organisation</li>
+              <li><strong>Wiki-links</strong> connecting related concepts</li>
+              <li><strong>Tags &amp; Metadata</strong> for cross-cutting classification</li>
+            </ul>
+          </div>
+
+          <div class="card navy">
+            <div class="card-title">
+              <span>ObsidianBases — Machine-Readable Layer</span>
+              <span class="badge navy">Structured Data</span>
+            </div>
+            <div class="code-box">---
+status: active
+project: AIAgent
+tags:
+  - engineering
+---</div>
+            <p style="font-size: 13.5px; margin-bottom: 4px;"><strong>Dataview-style structured tables:</strong></p>
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Status</th>
+                  <th>Category</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>AI Agent</strong></td>
+                  <td>Active</td>
+                  <td>Engineering</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="callout teal">
+          <strong>Why Structure Matters:</strong> While plain Markdown notes are human-friendly, <span class="inline-code">ObsidianBases</span> adds machine-readable metadata and tables that make organisation, filtering, and retrieval dramatically more reliable.
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>From Files to Knowledge: AI Agent Architecture</span>
+        <span class="page-num">06 / 12</span>
+      </footer>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 07: FROM VAULT TO KNOWLEDGE BASE
+    ===================================================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <span class="kicker teal">Retrieval &amp; Reasoning</span>
+          <h2>From Vault to Searchable Knowledge Base</h2>
+        </div>
+        <div class="header-sub">Transforming raw documents into a queryable retrieval layer</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2-wide">
+          <div class="card navy">
+            <div class="card-title">
+              <span>The Retrieval Layer: KnowledgeBase</span>
+              <span class="badge navy">query()</span>
+            </div>
+            <p>While the <strong>Vault</strong> stores raw notes and documents, the <strong>KnowledgeBase</strong> exposes a <span class="inline-code">query()</span> interface that enables fast search, retrieval, and reasoning.</p>
+            <div class="code-box">Vault (Raw Notes &amp; Docs)
+   │
+   ▼
+KnowledgeBase
+ └─ query()</div>
+            <p style="margin-top: 4px;"><strong>Impact:</strong> Turns a passive collection of files into an active, structured source of knowledge used directly during AI reasoning.</p>
+          </div>
+
+          <div class="card teal">
+            <div class="card-title">
+              <span>Example Queries Enabled</span>
+              <span class="badge teal">Use Cases</span>
+            </div>
+            <ul class="clean-list" style="gap: 10px; margin-top: 4px;">
+              <li><strong>Project Tracking:</strong><br/><em>"What projects are currently active?"</em></li>
+              <li><strong>Reference Discovery:</strong><br/><em>"Which notes reference UML diagrams?"</em></li>
+              <li><strong>Task Management:</strong><br/><em>"What unresolved tasks exist?"</em></li>
+              <li><strong>Concept Mapping:</strong><br/><em>"Which concepts relate to AI agents?"</em></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>From Files to Knowledge: AI Agent Architecture</span>
+        <span class="page-num">07 / 12</span>
+      </footer>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 08: EVOLUTION FROM DOCUMENTS TO INTELLIGENCE
+    ===================================================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <span class="kicker">Architectural Value</span>
+          <h2>The Evolution: From Documents to Intelligence</h2>
+        </div>
+        <div class="header-sub">As structure increases, the quality of AI reasoning improves</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="pipeline">
+          <div class="pipe-step">Files<span>Raw Data</span></div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="pipe-step">Repositories<span>Safe Storage</span></div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="pipe-step teal">Vault Notes<span>Linked Text</span></div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="pipe-step teal">Metadata<span>Structure</span></div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="pipe-step indigo">Knowledge Base<span>Queryable</span></div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="pipe-step indigo">AI Reasoning<span>Context</span></div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="pipe-step amber">Output<span>Actionable</span></div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 6px;">
+          <div class="card rose">
+            <div class="card-title">
+              <span>Traditional View: AI as a Chatbot</span>
+              <span class="badge rose">Limited</span>
+            </div>
+            <ul class="clean-list">
+              <li>Disconnected from local files and project repositories</li>
+              <li>No awareness of folder hierarchy, links, or metadata</li>
+              <li>No version history, rollback safety, or repeatable skills</li>
+              <li>Treats every prompt as an isolated text-generation task</li>
+            </ul>
+          </div>
+
+          <div class="card teal">
+            <div class="card-title">
+              <span>This Architecture: AI as a Knowledge Engineer</span>
+              <span class="badge teal">Integrated</span>
+            </div>
+            <ul class="clean-list">
+              <li>Connected directly to <strong>files, repositories, and version history</strong></li>
+              <li>Guided by repeatable <strong>workflows and structured skills</strong></li>
+              <li>Navigates <strong>knowledge structures and metadata</strong> natively</li>
+              <li>Continuously collects, organises, maintains, and queries knowledge</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>From Files to Knowledge: AI Agent Architecture</span>
+        <span class="page-num">08 / 12</span>
+      </footer>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 09: APPENDIX — WHAT IS A KNOWLEDGE BASE?
+    ===================================================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <span class="kicker amber">Appendix &bull; Foundations</span>
+          <h2>What Is a Knowledge Base?</h2>
+        </div>
+        <div class="header-sub">More than a folder of documents—meaning and relationships</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span>Document Collection</span>
+              <span class="badge rose">Implicit</span>
+            </div>
+            <div class="code-box" style="border-left-color: var(--rose-accent);">Note1.md
+Note2.md
+Note3.md</div>
+            <p>Information exists in separate files, but connections between topics remain mostly implicit and hard to query.</p>
+          </div>
+
+          <div class="card teal">
+            <div class="card-title">
+              <span>Knowledge Base (KB)</span>
+              <span class="badge teal">Connected &amp; Searchable</span>
+            </div>
+            <div class="code-box teal">UML                     AI Agent
+ ├─ Class Diagram        ├─ Skills
+ ├─ Sequence Diagram     ├─ Knowledge Base
+ └─ System Architecture  └─ Repository</div>
+            <p>Information is explicitly connected, structured, and ready for efficient search and reasoning.</p>
+          </div>
+        </div>
+
+        <div class="card navy" style="padding: 12px 16px;">
+          <div style="font-size: 14px; font-weight: 800; color: var(--navy-accent); margin-bottom: 4px;">IN DATABASE TERMS</div>
+          <p style="font-size: 14.5px; color: var(--ink); font-weight: 600;">
+            Knowledge Base &nbsp;=&nbsp; Documents &nbsp;+&nbsp; Metadata &nbsp;+&nbsp; Relationships &nbsp;+&nbsp; Search Engine &nbsp;+&nbsp; Query Capability
+          </p>
+          <p style="font-size: 13.5px; color: var(--slate);">
+            A <strong>folder</strong> stores files. &nbsp;|&nbsp; A <strong>database</strong> stores records. &nbsp;|&nbsp; A <strong>knowledge base</strong> stores <em>meaning and relationships</em>.
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>From Files to Knowledge: AI Agent Architecture</span>
+        <span class="page-num">09 / 12</span>
+      </footer>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 10: APPENDIX — CORE COMPONENTS & OBSIDIAN
+    ===================================================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <span class="kicker amber">Appendix &bull; Building Blocks</span>
+          <h2>Core Components of a Knowledge Base</h2>
+        </div>
+        <div class="header-sub">How notes, metadata, links, and queries work together</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-4">
+          <div class="card navy">
+            <div class="card-title"><span>1. Content</span><span class="badge navy">Raw Info</span></div>
+            <p>The underlying body of work: Markdown notes, documents, technical articles, and source code.</p>
+          </div>
+
+          <div class="card indigo">
+            <div class="card-title"><span>2. Metadata</span><span class="badge indigo">Descriptors</span></div>
+            <p>Structured attributes describing content: <span class="inline-code">title: AI Agent Design</span>, <span class="inline-code">tags: [AI, UML]</span>, <span class="inline-code">status: active</span>.</p>
+          </div>
+
+          <div class="card teal">
+            <div class="card-title"><span>3. Relationships</span><span class="badge teal">Graph</span></div>
+            <p>Explicit connections between concepts: <span class="inline-code">AI Agent &harr; Skills &harr; Knowledge Base &harr; Repository</span>.</p>
+          </div>
+
+          <div class="card amber">
+            <div class="card-title"><span>4. Query Mechanism</span><span class="badge amber">Retrieval</span></div>
+            <p>Answers targeted questions: <em>"Show all UML notes"</em>, <em>"Find active projects"</em>, <em>"List notes mentioning AI Agents"</em>.</p>
+          </div>
+        </div>
+
+        <div class="callout teal">
+          <strong>In Obsidian:</strong> A Vault holding <span class="inline-code">AI Agents.md</span>, <span class="inline-code">UML.md</span>, and <span class="inline-code">Knowledge Engineering.md</span> connected via <span class="inline-code">[[Wiki-links]]</span> becomes an effective Knowledge Base once software indexes its notes, metadata, tags, and links.
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>From Files to Knowledge: AI Agent Architecture</span>
+        <span class="page-num">10 / 12</span>
+      </footer>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 11: APPENDIX — AI MEMORY & REAL-WORLD EXAMPLES
+    ===================================================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <span class="kicker amber">Appendix &bull; AI &amp; Practice</span>
+          <h2>Knowledge Bases in AI Systems &amp; Examples</h2>
+        </div>
+        <div class="header-sub">Serving as long-term memory across personal, enterprise, and AI stacks</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="pipeline">
+          <div class="pipe-step">Files</div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="pipe-step">Parse</div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="pipe-step teal">Extract Metadata</div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="pipe-step teal">Build Index</div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="pipe-step indigo">Knowledge Base</div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="pipe-step indigo">Query</div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="pipe-step amber">AI Response</div>
+        </div>
+
+        <div class="callout" style="padding: 10px 14px; font-size: 13.5px;">
+          <strong>Long-Term Memory in Action:</strong> When asked <em>"What UML diagrams have I written about AI agents?"</em>, the AI does not re-read every file from scratch—it queries the Knowledge Base and retrieves only relevant context.
+        </div>
+
+        <div class="grid-3">
+          <div class="card teal">
+            <div class="card-title"><span>Personal KBs</span><span class="badge teal">PKM</span></div>
+            <ul class="clean-list">
+              <li>Obsidian Vault</li>
+              <li>Logseq Graph</li>
+              <li>Notion Workspace</li>
+            </ul>
+          </div>
+
+          <div class="card navy">
+            <div class="card-title"><span>Enterprise KBs</span><span class="badge navy">Org</span></div>
+            <ul class="clean-list">
+              <li>Confluence</li>
+              <li>SharePoint Knowledge Hub</li>
+              <li>ServiceNow Knowledge Base</li>
+            </ul>
+          </div>
+
+          <div class="card indigo">
+            <div class="card-title"><span>AI KBs</span><span class="badge indigo">LLM</span></div>
+            <ul class="clean-list">
+              <li>Vector Databases</li>
+              <li>Knowledge Graphs</li>
+              <li>RAG Systems</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>From Files to Knowledge: AI Agent Architecture</span>
+        <span class="page-num">11 / 12</span>
+      </footer>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 12: FINAL TAKEAWAY
+    ===================================================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <span class="kicker">Conclusion &amp; Synthesis</span>
+          <h2>Key Takeaway: A Living Knowledge Ecosystem</h2>
+        </div>
+        <div class="header-sub">Eight components working together to turn files into intelligence</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="summary-grid">
+          <div class="summary-card navy">
+            <div class="role-title">AIAgent</div>
+            <div class="role-desc">Provides core intelligence: reading, organising, and generating output.</div>
+          </div>
+          <div class="summary-card indigo">
+            <div class="role-title">ClaudeCode</div>
+            <div class="role-desc">Provides operational capabilities to modify files and run repositories.</div>
+          </div>
+          <div class="summary-card rose">
+            <div class="role-title">Repository &amp; VC</div>
+            <div class="role-desc">Provides safety via backups, sync, change tracking, and rollbacks.</div>
+          </div>
+          <div class="summary-card amber">
+            <div class="role-title">CLI</div>
+            <div class="role-desc">Provides the execution layer that turns AI decisions into system actions.</div>
+          </div>
+          <div class="summary-card indigo">
+            <div class="role-title">Skills</div>
+            <div class="role-desc">Provides structured expertise, workflows, and metadata/structure awareness.</div>
+          </div>
+          <div class="summary-card teal">
+            <div class="role-title">Vault</div>
+            <div class="role-desc">Provides the central Obsidian store for human and AI notes.</div>
+          </div>
+          <div class="summary-card teal">
+            <div class="role-title">ObsidianBases</div>
+            <div class="role-desc">Provides machine-readable structure through metadata and tables.</div>
+          </div>
+          <div class="summary-card navy">
+            <div class="role-title">KnowledgeBase</div>
+            <div class="role-desc">Provides fast retrieval, querying, and long-term reasoning memory.</div>
+          </div>
+        </div>
+
+        <div class="callout indigo">
+          <strong>One-Sentence Definition:</strong> A knowledge base is a structured, searchable collection of information, metadata, and relationships that enables humans or AI systems to retrieve, connect, and reason about knowledge efficiently.
+        </div>
+
+        <div class="callout teal">
+          <strong>Vision:</strong> Together, these components form the foundation of truly knowledge-centric AI systems—turning static collections of files into <strong>living, searchable, and continuously improving knowledge networks</strong>.
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>From Files to Knowledge: AI Agent Architecture</span>
+        <span class="page-num">12 / 12</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+      let isPresentation = false;
+
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnMode = document.getElementById('btn-mode');
+      const btnPrint = document.getElementById('btn-print');
+      const counter = document.getElementById('slide-counter');
+
+      function pad(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function updateCounter() {
+        counter.textContent = pad(current + 1) + ' / ' + pad(total);
+      }
+
+      function scaleActiveSlide() {
+        slides.forEach((s) => { s.style.transform = ''; });
+        if (!isPresentation) return;
+        const active = slides[current];
+        if (!active) return;
+
+        // 297mm x 210mm in CSS pixels at 96dpi (~1122.5 x 793.7)
+        const slideW = active.offsetWidth;
+        const slideH = active.offsetHeight;
+        const availW = window.innerWidth - 40;
+        const availH = window.innerHeight - 88;
+        const scale = Math.min(availW / slideW, availH / slideH, 1);
+        active.style.transform = 'scale(' + scale.toFixed(4) + ')';
+      }
+
+      function showSlide(index) {
+        current = Math.max(0, Math.min(total - 1, index));
+        slides.forEach((s, i) => {
+          s.classList.toggle('active', i === current);
+        });
+        updateCounter();
+        if (isPresentation) {
+          scaleActiveSlide();
+        } else {
+          slides[current].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function toggleMode() {
+        isPresentation = !isPresentation;
+        document.body.classList.toggle('mode-present', isPresentation);
+        document.body.classList.toggle('mode-all', !isPresentation);
+        btnMode.textContent = isPresentation ? 'All Slides View' : 'Presentation View';
+        if (isPresentation) {
+          showSlide(current);
+        } else {
+          slides.forEach((s) => { s.style.transform = ''; });
+          slides[current].scrollIntoView({ behavior: 'auto', block: 'center' });
+        }
+      }
+
+      btnPrev.addEventListener('click', () => showSlide(current - 1));
+      btnNext.addEventListener('click', () => showSlide(current + 1));
+      btnMode.addEventListener('click', toggleMode);
+      btnPrint.addEventListener('click', () => {
+        slides.forEach((s) => { s.style.transform = ''; });
+        window.print();
+        if (isPresentation) setTimeout(scaleActiveSlide, 100);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          if (isPresentation || e.key === 'ArrowRight') {
+            e.preventDefault();
+            showSlide(current + 1);
+          }
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          showSlide(current - 1);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (isPresentation) scaleActiveSlide();
+      });
+
+      window.addEventListener('afterprint', () => {
+        if (isPresentation) scaleActiveSlide();
+      });
+
+      updateCounter();
+    })();
+  </script>
+</body>
+</html>

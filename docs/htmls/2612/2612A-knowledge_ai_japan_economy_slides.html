@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knowledge, AI, and Japan’s Role in the Next Economy</title>
+  <style>
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-page: #E2E8F0;
+      --bg-slide: #FFFFFF;
+      --navy: #1E3A8A;
+      --navy-bg: #EFF6FF;
+      --teal: #0F766E;
+      --teal-bg: #F0FDFA;
+      --rose: #B91C1C;
+      --rose-bg: #FEF2F2;
+      --amber: #B45309;
+      --amber-bg: #FFFBEB;
+      --indigo: #4338CA;
+      --indigo-bg: #EEF2FF;
+      --ink: #0F172A;
+      --slate: #334155;
+      --muted: #475569;
+      --border: #CBD5E1;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--ink);
+      line-height: 1.45;
+      padding-bottom: 72px;
+    }
+
+    /* Interactive Toolbar */
+    .toolbar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 20px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+      z-index: 1000;
+      font-size: 14px;
+    }
+
+    .toolbar button {
+      background: #1E293B;
+      color: #FFFFFF;
+      border: 1px solid #334155;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .toolbar button:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    .toolbar button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .toolbar button.primary {
+      background: #1E3A8A;
+      border-color: #3B82F6;
+    }
+
+    .toolbar button.primary:hover {
+      background: #1D4ED8;
+    }
+
+    .toolbar .counter {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: #E2E8F0;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    /* Deck Container */
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 28px 16px;
+    }
+
+    /* Presentation View Mode */
+    body.presentation-mode {
+      padding-bottom: 0;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.presentation-mode .deck {
+      padding: 0;
+      gap: 0;
+    }
+
+    body.presentation-mode .slide {
+      display: none;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    }
+
+    body.presentation-mode .slide.active {
+      display: flex;
+    }
+
+    /* Slide Canvas: Exact A4 Landscape (297mm x 210mm) */
+    .slide {
+      width: 297mm;
+      height: 210mm;
+      background: var(--bg-slide);
+      border-left: 8px solid var(--navy);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      padding: 16mm 20mm 14mm 20mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Header Area */
+    .slide-header {
+      margin-bottom: 14px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--navy);
+      background: var(--navy-bg);
+      border: 1px solid #BFDBFE;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .slide-title {
+      font-size: 27px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    .slide-subtitle {
+      font-size: 16px;
+      color: var(--slate);
+      margin-top: 6px;
+    }
+
+    /* Main Content Area */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    p {
+      font-size: 16px;
+      color: var(--slate);
+    }
+
+    strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Cover Slide Specifics */
+    .cover-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+    }
+
+    .cover-title {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      max-width: 92%;
+    }
+
+    .cover-subtitle {
+      font-size: 19px;
+      color: var(--slate);
+      max-width: 85%;
+      line-height: 1.5;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .takeaway-pill {
+      background: var(--navy-bg);
+      border: 1.5px solid var(--navy);
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .takeaway-pill.teal {
+      background: var(--teal-bg);
+      border-color: var(--teal);
+    }
+
+    .takeaway-pill.indigo {
+      background: var(--indigo-bg);
+      border-color: var(--indigo);
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    /* Cards */
+    .card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+
+    .card.navy {
+      background: var(--navy-bg);
+      border-color: var(--navy);
+      border-left-width: 4px;
+    }
+
+    .card.teal {
+      background: var(--teal-bg);
+      border-color: var(--teal);
+      border-left-width: 4px;
+    }
+
+    .card.amber {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      border-left-width: 4px;
+    }
+
+    .card.indigo {
+      background: var(--indigo-bg);
+      border-color: var(--indigo);
+      border-left-width: 4px;
+    }
+
+    .card.rose {
+      background: var(--rose-bg);
+      border-color: var(--rose);
+      border-left-width: 4px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .card p, .card li {
+      font-size: 15px;
+      color: var(--slate);
+    }
+
+    /* Lists */
+    ul.clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    ul.clean-list li {
+      padding-left: 18px;
+      position: relative;
+      font-size: 15.5px;
+      color: var(--slate);
+    }
+
+    ul.clean-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--navy);
+      font-weight: 900;
+    }
+
+    /* Flow / Equation Banner */
+    .flow-box {
+      background: var(--navy-bg);
+      border: 1.5px solid var(--navy);
+      border-radius: 8px;
+      padding: 14px 18px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .flow-box.teal {
+      background: var(--teal-bg);
+      border-color: var(--teal);
+    }
+
+    .flow-box.indigo {
+      background: var(--indigo-bg);
+      border-color: var(--indigo);
+    }
+
+    .flow-box.amber {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+    }
+
+    .arrow {
+      color: var(--navy);
+      font-weight: 800;
+      margin: 0 6px;
+    }
+
+    /* Quote / Callout Block */
+    .quote-box {
+      background: var(--amber-bg);
+      border-left: 5px solid var(--amber);
+      border-top: 1px solid #FDE68A;
+      border-right: 1px solid #FDE68A;
+      border-bottom: 1px solid #FDE68A;
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .quote-box.navy {
+      background: var(--navy-bg);
+      border-left-color: var(--navy);
+      border-color: #BFDBFE;
+      border-left-width: 5px;
+    }
+
+    /* Vertical Chain for Slide 14 */
+    .vertical-chain {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chain-step {
+      width: 100%;
+      background: var(--navy-bg);
+      border: 1px solid var(--navy);
+      border-radius: 6px;
+      padding: 7px 14px;
+      text-align: center;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .chain-step.physical {
+      background: var(--teal-bg);
+      border-color: var(--teal);
+    }
+
+    .chain-arrow {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1;
+    }
+
+    /* Tag Grid */
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-item {
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Footer */
+    .slide-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Print Media Queries */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .deck {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+      }
+
+      .slide {
+        display: flex !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Interactive Toolbar (Hidden in Print) -->
+  <div class="toolbar" role="navigation" aria-label="Slide controls">
+    <button id="btn-mode" onclick="toggleMode()">Presentation View</button>
+    <button id="btn-prev" onclick="changeSlide(-1)">← Prev</button>
+    <span class="counter" id="slide-counter">01 / 17</span>
+    <button id="btn-next" onclick="changeSlide(1)">Next →</button>
+    <button class="primary" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <main class="deck" id="deck">
+
+    <!-- SLIDE 01: COVER -->
+    <section class="slide active">
+      <div class="cover-body">
+        <div>
+          <span class="section-tag">Essay &amp; Strategic Perspective</span>
+        </div>
+        <h1 class="cover-title">Knowledge, AI, and Japan’s Role in the Next Economy</h1>
+        <p class="cover-subtitle">
+          How generative AI turns humanity’s accumulated knowledge into a foundation for new insight—and why physical-world implementation defines Japan’s next source of value.
+        </p>
+        <div class="pill-row">
+          <div class="takeaway-pill">1. AI-Assisted Knowledge Recombination</div>
+          <div class="takeaway-pill teal">2. Cyber Meets Physical (PCP Cycle)</div>
+          <div class="takeaway-pill indigo">3. Mature-Economy Value Beyond GDP Size</div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>01 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 02: SECTION 1 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">01 • Shared Digital Resource</span>
+        <h2 class="slide-title">Human knowledge has become a shared digital resource</h2>
+        <p class="slide-subtitle">Centuries of discovery, testing, and recording are now accessible in digital form.</p>
+      </header>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card navy">
+            <div class="card-title">Semantic Knowledge</div>
+            <p>Facts, concepts, definitions, and shared meanings accumulated across disciplines.</p>
+          </div>
+          <div class="card teal">
+            <div class="card-title">Principles &amp; Rules</div>
+            <p>Knowledge about how things work and how different elements interact in systems.</p>
+          </div>
+          <div class="card indigo">
+            <div class="card-title">Historical &amp; Episodic</div>
+            <p>Records of what happened, what people experienced, and how events unfolded.</p>
+          </div>
+        </div>
+        <div class="quote-box navy">
+          The real value of generative AI is not simply that it “knows many things”—it is helping humans find, organise, compare, connect, and reinterpret useful relationships between things we already know.
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>02 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 03: SECTION 2 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">02 • Cognitive Parallel</span>
+        <h2 class="slide-title">Human intelligence also works by combining knowledge</h2>
+        <p class="slide-subtitle">We do not process events in isolation—we merge present perception with long-term memory.</p>
+      </header>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title">1. Semantic Memory</div>
+            <p>Stored knowledge about concepts, categories, and general facts.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">2. Procedural Memory</div>
+            <p>Practical know-how about how to perform tasks and solve problems.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">3. Episodic Memory</div>
+            <p>Contextual memory rooted in lived experiences and specific past events.</p>
+          </div>
+        </div>
+        <div class="flow-box">
+          Sensing <span class="arrow">→</span> Remembering <span class="arrow">→</span> Understanding <span class="arrow">→</span> Predicting <span class="arrow">→</span> Deciding <span class="arrow">→</span> Acting <span class="arrow">→</span> Learning
+        </div>
+        <p>
+          Human intelligence depends not merely on storage volume, but on <strong>retrieving the right knowledge and connecting it with the current situation</strong>.
+        </p>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>03 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 04: SECTION 3 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">03 • Mechanism of Discovery</span>
+        <h2 class="slide-title">Insight often comes from new combinations</h2>
+        <p class="slide-subtitle">Breakthroughs rarely emerge from nothing; they connect existing ideas in unseen ways.</p>
+      </header>
+      <div class="slide-body">
+        <div class="flow-box indigo" style="font-size: 20px; padding: 18px;">
+          Insight = Existing Knowledge × Experience × New Connections
+        </div>
+        <div class="grid-2">
+          <div class="card rose">
+            <div class="card-title">Old View: Static Legacy</div>
+            <p>Inherited knowledge is treated merely as an old monument that younger generations must passively preserve.</p>
+          </div>
+          <div class="card teal">
+            <div class="card-title">New View: Active Foundation</div>
+            <p>Inherited knowledge is the raw building material for creating the next generation of knowledge—amplified by generative AI.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>04 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 05: SECTION 4 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">04 • Evolution of Access</span>
+        <h2 class="slide-title">From Google-style search to AI-assisted exploration</h2>
+        <p class="slide-subtitle">Lowering the cost and increasing the speed of cross-disciplinary synthesis.</p>
+      </header>
+      <div class="slide-body">
+        <div class="flow-box">
+          Library <span class="arrow">→</span> Internet <span class="arrow">→</span> Search <span class="arrow">→</span> Generative AI <span class="arrow">→</span> Knowledge Recombination
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Search Engines (First Barrier Lowered)</div>
+            <p>Opened access beyond universities and specialist libraries, but still required humans to retrieve documents one by one and manually connect every thread.</p>
+          </div>
+          <div class="card navy">
+            <div class="card-title">Generative AI (Second Barrier Lowered)</div>
+            <p>Enables natural-language inquiry to identify patterns across disparate fields—<strong>augmenting rather than replacing human judgement</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>05 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 06: SECTION 5 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">05 • Physical Reality</span>
+        <h2 class="slide-title">But humans still live in the physical world</h2>
+        <p class="slide-subtitle">Digital sophistication does not erase our biological, material, and environmental reality.</p>
+      </header>
+      <div class="slide-body">
+        <p>
+          Humans have bodies, senses, emotions, physical needs, and finite attention. Twentieth-century prosperity came from translating scientific principles into tangible infrastructure and goods:
+        </p>
+        <div class="flow-box teal">
+          Science <span class="arrow">→</span> Engineering <span class="arrow">→</span> Machines <span class="arrow">→</span> Infrastructure <span class="arrow">→</span> Products <span class="arrow">→</span> Better Living Conditions
+        </div>
+        <div class="card">
+          <div class="card-title">Knowledge Converted into Physical Systems</div>
+          <p>Cars, railways, manufacturing equipment, electrical grids, medical devices, and everyday tools prove that knowledge achieves human impact when embedded in physical objects and systems.</p>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>06 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 07: SECTION 6 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">06 • Redefining Prosperity</span>
+        <h2 class="slide-title">The meaning of economic growth is becoming more complicated</h2>
+        <p class="slide-subtitle">Economic scale and human wellbeing are related, but they are not identical.</p>
+      </header>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">The Core Dilemma</div>
+            <p>If younger Japanese people are better educated and empowered by AI, will Japan become dramatically richer—or simply consume its parents’ and grandparents’ inheritance?</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Limits of Pure Scale Metrics</div>
+            <p>More economic output does not automatically raise quality of life, while technology can make life safer and easier without being fully captured by GDP size.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="quote-box">
+            Instead of only asking:<br>“How much larger can Japan’s economy become?”
+          </div>
+          <div class="quote-box navy">
+            We should ask:<br>“What kind of value can Japan create, and what society makes lives better?”
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>07 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 08: SECTION 7 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">07 • Mature-Economy Lens</span>
+        <h2 class="slide-title">A British comparison: Japan’s challenge is a mature-economy problem</h2>
+        <p class="slide-subtitle">Both Japan and Britain face the question of how developed nations create their next source of value.</p>
+      </header>
+      <div class="slide-body">
+        <p>
+          Japan should not be viewed simply as a country that “stopped developing.” Once housing, transport, healthcare, communications, and industrial capacity are already built, growth shifts from <strong>quantity</strong> to <strong>quality</strong>:
+        </p>
+        <div class="grid-3">
+          <div class="card navy"><div class="card-title">More Efficient</div><p>Optimising energy, logistics, and resource use.</p></div>
+          <div class="card navy"><div class="card-title">More Intelligent</div><p>Embedding sensing and adaptive software into systems.</p></div>
+          <div class="card navy"><div class="card-title">More Sustainable</div><p>Designing for longevity, circularity, and low emissions.</p></div>
+          <div class="card teal"><div class="card-title">Safer</div><p>Raising reliability and resilience across critical infrastructure.</p></div>
+          <div class="card teal"><div class="card-title">Better Integrated</div><p>Connecting fragmented services into seamless networks.</p></div>
+          <div class="card teal"><div class="card-title">More Useful</div><p>Tailoring products and care to real individual needs.</p></div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>08 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 09: SECTION 8 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">08 • Cyber-Physical Convergence</span>
+        <h2 class="slide-title">The next opportunity: connecting Cyber and Physical</h2>
+        <p class="slide-subtitle">IoT, digital twins, and robotics unite physical observation with digital intelligence.</p>
+      </header>
+      <div class="slide-body">
+        <div class="flow-box teal">
+          Physical World <span class="arrow">→</span> Sensors <span class="arrow">→</span> Digital World <span class="arrow">→</span> Analysis <span class="arrow">→</span> Prediction <span class="arrow">→</span> Action <span class="arrow">→</span> Physical World
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">How the Loop Works</div>
+            <ul class="clean-list">
+              <li>Sensors convert physical events into digital data.</li>
+              <li>Software builds a digital representation of reality.</li>
+              <li>Models analyse current states and forecast outcomes.</li>
+              <li>Actuators and operators feed decisions back into the real world.</li>
+            </ul>
+          </div>
+          <div class="card navy">
+            <div class="card-title">Generative AI’s Multiplier Effect</div>
+            <p>Generative AI dramatically enriches the middle of this loop—enabling deeper contextual reasoning, cross-domain pattern recognition, and adaptive planning before physical action is taken.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>09 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 10: SECTION 9 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">09 • Physical AI Architecture</span>
+        <h2 class="slide-title">AI could develop something resembling a PCP cycle</h2>
+        <p class="slide-subtitle">Mirroring human situational awareness in robotics, autonomous systems, and manufacturing.</p>
+      </header>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card navy">
+            <div class="card-title">1. Perception</div>
+            <p><strong>What is happening?</strong><br>Identifying and interpreting raw signals coming from the physical environment.</p>
+          </div>
+          <div class="card indigo">
+            <div class="card-title">2. Comprehension</div>
+            <p><strong>What does it mean?</strong><br>Connecting disparate signals into a coherent, contextual understanding of the situation.</p>
+          </div>
+          <div class="card teal">
+            <div class="card-title">3. Prediction</div>
+            <p><strong>What is likely next?</strong><br>Using situational understanding to estimate future states and risks.</p>
+          </div>
+        </div>
+        <div class="flow-box">
+          Sense <span class="arrow">→</span> Perceive <span class="arrow">→</span> Understand <span class="arrow">→</span> Predict <span class="arrow">→</span> Decide <span class="arrow">→</span> Act <span class="arrow">→</span> Observe Again
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>10 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 11: SECTION 10 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">10 • Scientific &amp; Engineering Velocity</span>
+        <h2 class="slide-title">AI can also accelerate deduction and induction</h2>
+        <p class="slide-subtitle">Speeding up the continuous loop between abstract models and real-world testing.</p>
+      </header>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card navy">
+            <div class="card-title">Deduction (Top-Down)</div>
+            <p style="margin-bottom: 10px;">Moving from a general model or rule toward specific testable predictions:</p>
+            <div class="flow-box" style="font-size: 14px; padding: 10px;">
+              Model <span class="arrow">→</span> Prediction <span class="arrow">→</span> Real-World Test
+            </div>
+          </div>
+          <div class="card teal">
+            <div class="card-title">Induction (Bottom-Up)</div>
+            <p style="margin-bottom: 10px;">Moving from empirical measurements toward refined theories:</p>
+            <div class="flow-box teal" style="font-size: 14px; padding: 10px;">
+              Observation <span class="arrow">→</span> Patterns <span class="arrow">→</span> Improved Model
+            </div>
+          </div>
+        </div>
+        <div class="quote-box navy">
+          The key proposition is not “AI knows the answer.” Rather: <strong>AI could help scientists and engineers move much faster between theory and reality.</strong>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>11 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 12: SECTION 11 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">11 • Industrial Heritage</span>
+        <h2 class="slide-title">Where Japan’s industrial history becomes important</h2>
+        <p class="slide-subtitle">Japan’s core asset is not merely factories—it is accumulated practical know-how.</p>
+      </header>
+      <div class="slide-body">
+        <div class="flow-box amber">
+          Design <span class="arrow">→</span> Materials <span class="arrow">→</span> Components <span class="arrow">→</span> Manufacturing <span class="arrow">→</span> Quality <span class="arrow">→</span> Reliability <span class="arrow">→</span> Continuous Improvement
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Explicit vs. Tacit Knowledge</div>
+            <p>While equations belong in textbooks, much industrial mastery is <strong>tacit knowledge</strong>—forged through decades of shop-floor engineering, precision tooling, and iterative problem-solving.</p>
+          </div>
+          <div class="card navy">
+            <div class="card-title">Inventing vs. Making It Work</div>
+            <p>There is a vast gulf between modelling a concept and making it operate reliably at scale in the physical world. Mastering that second step is extraordinarily hard.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>12 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 13: SECTION 12 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">12 • Scarcity &amp; Value Shift</span>
+        <h2 class="slide-title">AI makes real-world implementation more important, not less</h2>
+        <p class="slide-subtitle">As digital designs become abundant, physical execution becomes the true bottleneck.</p>
+      </header>
+      <div class="slide-body">
+        <div class="quote-box">
+          “A model that works on a computer is not necessarily a machine that works in a factory.”
+        </div>
+        <div class="grid-2">
+          <div class="card rose">
+            <div class="card-title">Physical Friction Reality</div>
+            <p>Real-world products must survive heat, friction, vibration, material fatigue, manufacturing tolerances, ageing, maintenance, safety standards, and cost constraints.</p>
+          </div>
+          <div class="card teal">
+            <div class="card-title">Rising Value of Execution</div>
+            <p>When AI lowers the cost of generating designs, code, and simulations, the scarce capability to turn blueprints into hardware that <strong>actually works</strong> grows in strategic value.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>13 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 14: SECTION 13 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">13 • Strategic Positioning</span>
+        <h2 class="slide-title">Japan does not have to “win” by becoming the largest economy</h2>
+        <p class="slide-subtitle">Japan’s distinctive global role lies where Cyber meets Physical.</p>
+      </header>
+      <div class="slide-body">
+        <div class="grid-2" style="align-items: center;">
+          <div>
+            <p style="margin-bottom: 12px;">
+              Japan does not need to copy giant consumer digital-platform monopolies or chase sheer national GDP scale alone.
+            </p>
+            <div class="card navy">
+              <div class="card-title">The Bridge Builder</div>
+              <p>Japan can excel as a premier hub that translates abstract digital intelligence into reliable machines, infrastructure, and industrial systems—feeding real-world data back to improve AI models.</p>
+            </div>
+          </div>
+          <div class="vertical-chain">
+            <div class="chain-step">Scientific Knowledge</div>
+            <div class="chain-arrow">↓</div>
+            <div class="chain-step">AI &amp; Digital Models</div>
+            <div class="chain-arrow">↓</div>
+            <div class="chain-step physical">Engineering</div>
+            <div class="chain-arrow">↓</div>
+            <div class="chain-step physical">Physical Implementation</div>
+            <div class="chain-arrow">↓</div>
+            <div class="chain-step physical">Observation &amp; Feedback</div>
+            <div class="chain-arrow">↓</div>
+            <div class="chain-step">Better Models</div>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>14 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 15: SECTION 14 -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">14 • Intergenerational Continuity</span>
+        <h2 class="slide-title">Younger generations are not simply consuming their inheritance</h2>
+        <p class="slide-subtitle">Using the past is not “using it up”—it is building the next layer on top of it.</p>
+      </header>
+      <div class="slide-body">
+        <p>Previous generations left far more than financial savings—they left a multi-dimensional foundation:</p>
+        <div class="tag-cloud">
+          <span class="tag-item">Scientific Knowledge</span>
+          <span class="tag-item">Engineering Know-How</span>
+          <span class="tag-item">Infrastructure</span>
+          <span class="tag-item">Institutions</span>
+          <span class="tag-item">Manufacturing Capability</span>
+          <span class="tag-item">Accumulated Experience</span>
+          <span class="tag-item">Craft &amp; Skills</span>
+          <span class="tag-item">Culture</span>
+          <span class="tag-item">Records of Successes &amp; Failures</span>
+        </div>
+        <div class="flow-box indigo">
+          Legacy <span class="arrow">→</span> Knowledge <span class="arrow">→</span> Recombination <span class="arrow">→</span> Insight <span class="arrow">→</span> Engineering <span class="arrow">→</span> Implementation
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>15 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 16: NOTES FOR BRITISH READERS -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">Context &amp; Glossary</span>
+        <h2 class="slide-title">Key Concepts &amp; Notes for British Readers</h2>
+        <p class="slide-subtitle">Framing Japan’s industrial culture and mature-economy debate in international terms.</p>
+      </header>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Beyond “Lost Decades”</div>
+            <p>Looks past weak headline GDP growth to examine technological capability, reliability, and lived social value.</p>
+          </div>
+          <div class="card navy">
+            <div class="card-title">Monozukuri</div>
+            <p>More than manufacturing: accumulated practical mastery in turning designs into dependable real-world products.</p>
+          </div>
+          <div class="card teal">
+            <div class="card-title">Kaizen (Continuous Improvement)</div>
+            <p>Shows how engineering knowledge grows through iterative shop-floor observation, adjustment, and feedback—not theory alone.</p>
+          </div>
+          <div class="card indigo">
+            <div class="card-title">Japan vs. Britain &amp; Physical AI</div>
+            <p>Both nations are mature economies seeking post-industrial value; <strong>Physical AI</strong> means the full loop of physical sensing, digital prediction, and real-world action.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>16 / 17</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 17: CONCLUSION -->
+    <section class="slide">
+      <header class="slide-header">
+        <span class="section-tag">Conclusion • Core Takeaway</span>
+        <h2 class="slide-title">The real question is what we mean by prosperity</h2>
+        <p class="slide-subtitle">Moving from merely possessing knowledge or maximising size to making life genuinely better.</p>
+      </header>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card navy">
+            <div class="card-title">1. Recombine with AI</div>
+            <p>As AI democratises global information, advantage shifts from hoarding knowledge to connecting it across domains.</p>
+          </div>
+          <div class="card teal">
+            <div class="card-title">2. Execute in Reality</div>
+            <p>Japan’s engineering heritage turns digital predictions into safe, reliable physical systems that improve daily life.</p>
+          </div>
+          <div class="card amber">
+            <div class="card-title">3. Redefine Progress</div>
+            <p>True progress is not just making the economy <strong>bigger</strong>—it is converting human knowledge into a <strong>genuinely better</strong> society.</p>
+          </div>
+        </div>
+        <div class="flow-box">
+          Find Knowledge <span class="arrow">→</span> Connect Knowledge <span class="arrow">→</span> Understand Reality <span class="arrow">→</span> Predict <span class="arrow">→</span> Engineer <span class="arrow">→</span> Implement <span class="arrow">→</span> Learn
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Knowledge, AI, and Japan’s Role in the Next Economy</span>
+        <span>17 / 17</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counterEl = document.getElementById('slide-counter');
+    const prevBtn = document.getElementById('btn-prev');
+    const nextBtn = document.getElementById('btn-next');
+    const modeBtn = document.getElementById('btn-mode');
+    let currentIndex = 0;
+    let isPresentationMode = false;
+
+    function pad(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function updateUI() {
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentIndex);
+      });
+      counterEl.textContent = `${pad(currentIndex + 1)} / ${pad(slides.length)}`;
+      prevBtn.disabled = isPresentationMode && currentIndex === 0;
+      nextBtn.disabled = isPresentationMode && currentIndex === slides.length - 1;
+    }
+
+    function changeSlide(delta) {
+      const nextIndex = Math.max(0, Math.min(slides.length - 1, currentIndex + delta));
+      currentIndex = nextIndex;
+      updateUI();
+      if (!isPresentationMode) {
+        slides[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function toggleMode() {
+      isPresentationMode = !isPresentationMode;
+      document.body.classList.toggle('presentation-mode', isPresentationMode);
+      modeBtn.textContent = isPresentationMode ? 'All Slides View' : 'Presentation View';
+      updateUI();
+      if (!isPresentationMode) {
+        slides[currentIndex].scrollIntoView({ behavior: 'auto', block: 'center' });
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || (e.key === ' ' && isPresentationMode)) {
+        if (isPresentationMode) e.preventDefault();
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft') {
+        changeSlide(-1);
+      }
+    });
+
+    // Track visible slide in All Slides View
+    const observer = new IntersectionObserver((entries) => {
+      if (isPresentationMode) return;
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const idx = slides.indexOf(entry.target);
+          if (idx !== -1) {
+            currentIndex = idx;
+            counterEl.textContent = `${pad(currentIndex + 1)} / ${pad(slides.length)}`;
+          }
+        }
+      });
+    }, { threshold: 0.55 });
+
+    slides.forEach((slide) => observer.observe(slide));
+    updateUI();
+  </script>
+</body>
+</html>

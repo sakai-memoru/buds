@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI and the Future of Intellectual Work</title>
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #E2E8F0;
+    color: #0F172A;
+    line-height: 1.5;
+  }
+
+  /* Toolbar (Hidden in Print) */
+  .toolbar {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 10px 20px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    z-index: 1000;
+    font-size: 14px;
+  }
+
+  .toolbar button {
+    background: #1E293B;
+    color: #F8FAFC;
+    border: 1px solid #334155;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.15s ease;
+  }
+
+  .toolbar button:hover {
+    background: #334155;
+  }
+
+  .toolbar button.primary {
+    background: #1E3A8A;
+    border-color: #3B82F6;
+  }
+
+  .toolbar button.primary:hover {
+    background: #1D4ED8;
+  }
+
+  .toolbar .counter {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    min-width: 60px;
+    text-align: center;
+    color: #CBD5E1;
+  }
+
+  /* Deck Container */
+  .deck {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 96px;
+    gap: 32px;
+  }
+
+  body.presentation-mode .deck {
+    padding: 0;
+    height: 100vh;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Slide Canvas (A4 Landscape: 297mm x 210mm) */
+  .slide {
+    width: 297mm;
+    height: 210mm;
+    background-color: #FFFFFF;
+    border-left: 8px solid #1E3A8A;
+    padding: 16mm 18mm 14mm 18mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+  }
+
+  body.presentation-mode .slide {
+    display: none;
+  }
+
+  body.presentation-mode .slide.active {
+    display: flex;
+  }
+
+  /* Header & Typography */
+  .slide-header {
+    margin-bottom: 14px;
+  }
+
+  .category-pill {
+    display: inline-block;
+    background-color: #EFF6FF;
+    color: #1E3A8A;
+    border: 1px solid #BFDBFE;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 38px;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 18px;
+    color: #334155;
+    margin-top: 10px;
+    max-width: 85%;
+  }
+
+  p {
+    font-size: 15px;
+    color: #334155;
+  }
+
+  /* Slide Body */
+  .slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  /* Cover Specific */
+  .cover-body {
+    justify-content: center;
+    gap: 24px;
+  }
+
+  .takeaway-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .takeaway-pill {
+    background-color: #F8FAFC;
+    border: 1.5px solid #1E3A8A;
+    color: #0F172A;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Grids & Cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .card {
+    background-color: #F8FAFC;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+
+  .card.navy {
+    background-color: #EFF6FF;
+    border-color: #1E3A8A;
+  }
+
+  .card.teal {
+    background-color: #F0FDFA;
+    border-color: #0F766E;
+  }
+
+  .card.rose {
+    background-color: #FEF2F2;
+    border-color: #B91C1C;
+  }
+
+  .card.amber {
+    background-color: #FFFBEB;
+    border-color: #B45309;
+  }
+
+  .card.indigo {
+    background-color: #EEF2FF;
+    border-color: #4338CA;
+  }
+
+  .stat-number {
+    font-size: 30px;
+    font-weight: 800;
+    color: #1E3A8A;
+    line-height: 1.15;
+    margin: 6px 0;
+  }
+
+  .card.teal .stat-number { color: #0F766E; }
+  .card.rose .stat-number { color: #B91C1C; }
+  .card.amber .stat-number { color: #B45309; }
+
+  /* Lists & Tags */
+  ul.clean-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  ul.clean-list li {
+    font-size: 15px;
+    color: #0F172A;
+    padding-left: 18px;
+    position: relative;
+  }
+
+  ul.clean-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #1E3A8A;
+    font-weight: 800;
+  }
+
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .tag {
+    background-color: #FFFFFF;
+    border: 1px solid #94A3B8;
+    color: #0F172A;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Process Flow */
+  .flow-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background-color: #F8FAFC;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .flow-box.highlight {
+    background-color: #EFF6FF;
+    border-color: #1E3A8A;
+  }
+
+  .flow-step {
+    background-color: #FFFFFF;
+    border: 1px solid #94A3B8;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0F172A;
+    text-align: center;
+    flex: 1;
+  }
+
+  .flow-box.highlight .flow-step {
+    border-color: #1E3A8A;
+  }
+
+  .flow-arrow {
+    font-size: 18px;
+    font-weight: 800;
+    color: #1E3A8A;
+  }
+
+  /* Callout / Quote Block */
+  .callout {
+    background-color: #EFF6FF;
+    border-left: 5px solid #1E3A8A;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    font-size: 15px;
+    color: #0F172A;
+  }
+
+  .callout.amber {
+    background-color: #FFFBEB;
+    border-left-color: #B45309;
+  }
+
+  .callout.teal {
+    background-color: #F0FDFA;
+    border-left-color: #0F766E;
+  }
+
+  .source-note {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 4px;
+  }
+
+  /* Footer */
+  .slide-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #E2E8F0;
+    padding-top: 8px;
+    font-size: 12px;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  /* Print Overrides */
+  @media print {
+    body {
+      background: #FFFFFF !important;
+    }
+
+    .toolbar {
+      display: none !important;
+    }
+
+    .deck {
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+
+    .slide {
+      display: flex !important;
+      width: 297mm !important;
+      height: 210mm !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      break-after: page;
+      page-break-after: always;
+    }
+
+    .slide:last-child {
+      break-after: auto;
+      page-break-after: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button id="prevBtn" title="Previous Slide (Left Arrow)">← Prev</button>
+  <span class="counter" id="slideCounter">All Slides</span>
+  <button id="nextBtn" title="Next Slide (Right Arrow)">Next →</button>
+  <button id="modeBtn">Presentation View</button>
+  <button class="primary" onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide active">
+    <div class="slide-body cover-body">
+      <div>
+        <span class="category-pill">Key Points in Simple English</span>
+        <h1>AI, Experience, and the Future of Intellectual Work</h1>
+        <p class="subtitle">Why experienced professionals—especially in an ageing society like Japan—hold an overlooked advantage in the generative AI era.</p>
+      </div>
+      <div class="takeaway-pills">
+        <div class="takeaway-pill">1. From Doing Work to Designing Systems</div>
+        <div class="takeaway-pill">2. Tacit Knowledge as a Reusable Asset</div>
+        <div class="takeaway-pill">3. Demographics &amp; Career Diversification</div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>AI, Experience, and the Future of Intellectual Work</span>
+      <span>01 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: AI CAPABILITIES -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="category-pill">01 · Capability Shift</span>
+      <h2>AI Is Becoming Very Good at Intellectual Work</h2>
+    </div>
+    <div class="slide-body">
+      <p>Generative AI now performs surprisingly well on demanding academic and professional benchmarks.</p>
+      <div class="grid-2">
+        <div class="card navy">
+          <h3>US Uniform Bar Examination (GPT-4)</h3>
+          <div class="stat-number">High Passing Score</div>
+          <p>Achieved strong legal exam performance, though later research questioned claims that this necessarily placed it in the top 10% of candidates.</p>
+          <p class="source-note">Sources: Springer AI &amp; Law (2024), Law-AI.org</p>
+        </div>
+        <div class="card teal">
+          <h3>2025 Univ. of Tokyo Entrance Exam (o1)</h3>
+          <div class="stat-number">374 / 550 pts</div>
+          <p>Calculated slightly above the <strong>368-point minimum</strong> for the highly competitive Science III track. Not identical to human admission, yet clear evidence of capability.</p>
+          <p class="source-note">Sources: LifePrompt / Nikkei Exam Experiment (2025)</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Perspective:</strong> Think of this less as “AI has gone to university” and more as evidence that AI can now tackle tasks normally requiring a highly educated person.
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>AI, Experience, and the Future of Intellectual Work</span>
+      <span>02 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: DIGITAL OUTPUTS -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="category-pill">02 · Economic Impact</span>
+      <h2>Translation &amp; Digital Outputs Face Rapid Change</h2>
+    </div>
+    <div class="slide-body">
+      <p>Patent translation illustrates how roles shift when the final deliverable is purely digital: receiving text, interpreting it, and producing new text.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Tasks Facing Similar Pressure</h3>
+          <div class="tag-cloud">
+            <span class="tag">Translation</span>
+            <span class="tag">Document Drafting</span>
+            <span class="tag">Routine Customer Support</span>
+            <span class="tag">Information Summarising</span>
+            <span class="tag">Standard Reports</span>
+            <span class="tag">Some Programming</span>
+          </div>
+        </div>
+        <div class="card amber">
+          <h3>The Core Economic Shift</h3>
+          <p style="margin-bottom: 10px;"><strong>The cost of producing certain digital outputs falls sharply.</strong></p>
+          <p>This does not mean professions vanish overnight—it means simply producing the <em>first draft</em> becomes far less valuable.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>AI, Experience, and the Future of Intellectual Work</span>
+      <span>03 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: EXPERIENCED WORKERS -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="category-pill">03 · The Experience Edge</span>
+      <h2>Experienced Workers May Have a Crucial Advantage</h2>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>AI-Fluent Newcomer</h3>
+          <p>Comfortable with prompts and tools, but lacks deep context on edge cases, client expectations, and subtle errors.</p>
+        </div>
+        <div class="card teal">
+          <h3>20–30 Year Veteran</h3>
+          <p>Possesses <strong>domain knowledge</strong> and <strong>tacit knowledge</strong>—terminology, legal nuances, common pitfalls, and quality judgment.</p>
+        </div>
+      </div>
+      <div class="card navy">
+        <h3>Turning Tacit Knowledge into AI Leverage</h3>
+        <p style="margin-bottom: 10px;">When veterans convert unwritten expertise into structured inputs for AI, they become <strong>designers and supervisors of an AI system</strong>:</p>
+        <div class="tag-cloud">
+          <span class="tag">Domain Context</span>
+          <span class="tag">Reference Material</span>
+          <span class="tag">Templates</span>
+          <span class="tag">Standard Procedures</span>
+          <span class="tag">Quality Checklists</span>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>AI, Experience, and the Future of Intellectual Work</span>
+      <span>04 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: DESIGNING THE WORK -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="category-pill">04 · Workflow Evolution</span>
+      <h2>Valuable Skill Shifts: From “Doing” to “Designing”</h2>
+    </div>
+    <div class="slide-body">
+      <div>
+        <h3 style="color: #475569;">The Old Model (Manual Execution)</h3>
+        <div class="flow-box">
+          <div class="flow-step">Human</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Performs Task Manually</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Produces Document</div>
+        </div>
+      </div>
+      <div>
+        <h3 style="color: #1E3A8A;">The Emerging Model (System Supervision)</h3>
+        <div class="flow-box highlight">
+          <div class="flow-step">Human Expert<br><small style="font-weight:400;">Rules &amp; Knowledge</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">AI Drafts<br><small style="font-weight:400;">Initial Output</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">AI / Human Check<br><small style="font-weight:400;">Against Checklist</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">AI Revises<br><small style="font-weight:400;">Verified Result</small></div>
+        </div>
+      </div>
+      <div class="callout">
+        The human gradually moves from being the <strong>operator</strong> to being the <strong>designer, judge, and supervisor</strong>.
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>AI, Experience, and the Future of Intellectual Work</span>
+      <span>05 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: YOUNG WORKERS -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="category-pill">05 · Talent Pipeline Challenge</span>
+      <h2>AI Could Disrupt How Young Workers Learn</h2>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Traditional Career Ladder</h3>
+          <ul class="clean-list">
+            <li>Perform basic, entry-level tasks</li>
+            <li>Receive senior feedback</li>
+            <li>Build practical intuition</li>
+            <li>Handle complex work &amp; become an expert</li>
+          </ul>
+        </div>
+        <div class="card rose">
+          <h3>ILO 2025 Research Findings</h3>
+          <div class="stat-number">1 in 4 Workers</div>
+          <p>Globally exposed to generative AI. Most roles will be <strong>transformed rather than eliminated</strong>, yet entry-level training tasks are the first to shrink.</p>
+          <p class="source-note">Source: International Labour Organization (2025 Update)</p>
+        </div>
+      </div>
+      <div class="callout amber">
+        <strong>Core Dilemma:</strong> AI may remove the very tasks through which people traditionally learned their profession, challenging companies and educators.
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>AI, Experience, and the Future of Intellectual Work</span>
+      <span>06 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: JAPAN DEMOGRAPHICS -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="category-pill">06 · Demographic Context</span>
+      <h2>Japan Adds Another Factor: A Shrinking Population</h2>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="card navy">
+          <h3>Total Population (2025)</h3>
+          <div class="stat-number">122.97M</div>
+          <p>Final 2025 Population Census result (122,972,528).</p>
+        </div>
+        <div class="card rose">
+          <h3>5-Year Decline</h3>
+          <div class="stat-number">-3.17M (-2.5%)</div>
+          <p>Substantial contraction compared to the 2020 census.</p>
+        </div>
+        <div class="card amber">
+          <h3>Aged 65 or Over</h3>
+          <div class="stat-number">29.4%</div>
+          <p>Nearly three in ten residents are seniors.</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Dual Reality:</strong> Japan faces <em>fewer people needed</em> for routine digital office tasks at the exact same time <em>fewer workers are available</em> for the physical economy.
+      </div>
+      <p class="source-note">Source: Statistics Bureau of Japan, 2025 Population Census</p>
+    </div>
+    <div class="slide-footer">
+      <span>AI, Experience, and the Future of Intellectual Work</span>
+      <span>07 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: PHYSICAL ECONOMY -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="category-pill">07 · Reallocating Human Effort</span>
+      <h2>Moving Effort from Digital Tasks to the Physical Economy</h2>
+    </div>
+    <div class="slide-body">
+      <p>Businesses exist to create real-world value—not merely documents, spreadsheets, or code. Time saved on digital production can shift toward physical and human-centric needs:</p>
+      <div class="grid-3">
+        <div class="card teal">
+          <h3>Built Environment</h3>
+          <ul class="clean-list">
+            <li>Infrastructure</li>
+            <li>Construction</li>
+            <li>Maintenance</li>
+            <li>Disaster recovery</li>
+          </ul>
+        </div>
+        <div class="card navy">
+          <h3>Production &amp; Flow</h3>
+          <ul class="clean-list">
+            <li>Manufacturing</li>
+            <li>Logistics &amp; supply chains</li>
+            <li>Field operations</li>
+          </ul>
+        </div>
+        <div class="card indigo">
+          <h3>Human &amp; Growth</h3>
+          <ul class="clean-list">
+            <li>Healthcare &amp; elderly care</li>
+            <li>Customer relationships</li>
+            <li>Developing new services</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>AI, Experience, and the Future of Intellectual Work</span>
+      <span>08 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: PRACTICAL STRATEGY -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="category-pill">08 · Personal Career Strategy</span>
+      <h2>Should You Leave Tokyo or Drop Your Mortgage?</h2>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card rose">
+          <h3>Panic Reaction (All-or-Nothing Bet)</h3>
+          <p>“I must assume the worst and abandon my career immediately.”</p>
+          <p style="margin-top: 8px; font-weight: 600; color: #B91C1C;">Creates sudden financial and career disruption risk.</p>
+        </div>
+        <div class="card teal">
+          <h3>Diversification Strategy (Expand Options)</h3>
+          <ul class="clean-list">
+            <li>Keep your current role while building AI workflows</li>
+            <li>Gradually develop complementary skills &amp; income</li>
+            <li>Explore physical-economy or local opportunities</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout teal">
+        <strong>Smart Risk Management:</strong> Rather than making one enormous bet on a single prediction of the future, expand your strategic options step by step.
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>AI, Experience, and the Future of Intellectual Work</span>
+      <span>09 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: EXTERNALISING EXPERIENCE -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="category-pill">09 · Actionable Playbook</span>
+      <h2>Externalise Your Overlooked Intellectual Asset</h2>
+    </div>
+    <div class="slide-body">
+      <p>Your experience becomes far more valuable once you write it down and feed it to AI. Ask yourself:</p>
+      <div class="grid-2">
+        <div class="card navy">
+          <h3>6 Questions to Capture Expertise</h3>
+          <ul class="clean-list">
+            <li>How do I recognise a bad translation or draft?</li>
+            <li>Which technical terms require special care?</li>
+            <li>What mistakes do beginners commonly make?</li>
+            <li>What does each specific client expect?</li>
+            <li>What must always be checked before delivery?</li>
+            <li>What unwritten exceptions have I learned?</li>
+          </ul>
+        </div>
+        <div class="card amber">
+          <h3>Convert Head-Knowledge into Assets</h3>
+          <div class="flow-box" style="flex-direction: column; align-items: stretch; gap: 10px; background: #FFFFFF;">
+            <div class="flow-step">1. Document Rules &amp; Exceptions</div>
+            <div class="flow-step">2. Build Templates &amp; Checklists</div>
+            <div class="flow-step" style="background: #EFF6FF; border-color: #1E3A8A;">3. Equip AI to Scale Your Expertise</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>AI, Experience, and the Future of Intellectual Work</span>
+      <span>10 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: FINAL TAKEAWAY -->
+  <section class="slide">
+    <div class="slide-header">
+      <span class="category-pill">The Bigger Picture</span>
+      <h2>Changing the Career Question in the AI Era</h2>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="card">
+          <h3>Yesterday</h3>
+          <p>Human knowledge → Human manual work → Digital output</p>
+        </div>
+        <div class="card indigo">
+          <h3>Today</h3>
+          <p>Human + AI collaboration → Faster digital output</p>
+        </div>
+        <div class="card navy">
+          <h3>Tomorrow</h3>
+          <p>Human expertise → AI work system → Scaled high-quality output</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card rose">
+          <h3>Old Fear-Based Question</h3>
+          <p style="font-size: 17px; font-weight: 700; color: #0F172A;">“Will AI take my job?”</p>
+        </div>
+        <div class="card teal">
+          <h3>New Strategic Question</h3>
+          <p style="font-size: 17px; font-weight: 700; color: #0F172A;">“How can I turn what I know into something AI helps me scale?”</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Final Takeaway:</strong> The scarce resource is no longer typing or drafting fast—it is knowing <em>what</em> should be produced, <em>why</em> it matters, and <em>whether</em> the result is truly right.
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>AI, Experience, and the Future of Intellectual Work</span>
+      <span>11 / 11</span>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const modeBtn = document.getElementById('modeBtn');
+  const counter = document.getElementById('slideCounter');
+
+  let presentationMode = false;
+  let currentIndex = 0;
+
+  function updateUI() {
+    slides.forEach((slide, idx) => {
+      slide.classList.toggle('active', idx === currentIndex);
+    });
+
+    if (presentationMode) {
+      document.body.classList.add('presentation-mode');
+      modeBtn.textContent = 'All Slides View';
+      counter.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === slides.length - 1;
+    } else {
+      document.body.classList.remove('presentation-mode');
+      modeBtn.textContent = 'Presentation View';
+      counter.textContent = `All (${slides.length})`;
+      prevBtn.disabled = false;
+      nextBtn.disabled = false;
+    }
+  }
+
+  function goToSlide(index) {
+    currentIndex = Math.max(0, Math.min(slides.length - 1, index));
+    if (!presentationMode) {
+      slides[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    updateUI();
+  }
+
+  prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+  nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+  modeBtn.addEventListener('click', () => {
+    presentationMode = !presentationMode;
+    updateUI();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') {
+      if (presentationMode) e.preventDefault();
+      goToSlide(currentIndex + 1);
+    } else if (e.key === 'ArrowLeft') {
+      if (presentationMode) e.preventDefault();
+      goToSlide(currentIndex - 1);
+    }
+  });
+
+  updateUI();
+</script>
+</body>
+</html>

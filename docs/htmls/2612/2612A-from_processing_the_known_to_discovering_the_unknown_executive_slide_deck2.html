@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>From Known to Unknown — AI &amp; The Future of Knowledge Work</title>
+
+  <!-- Google Fonts: Inter (clean sans-serif) & Merriweather (editorial serif for quotes) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. UNIFIED HIGH-CONTRAST LIGHT DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      /* Core Neutrals */
+      --white: #FFFFFF;
+      --ink: #0F172A;          /* Primary headings & strong emphasis */
+      --body: #334155;         /* Body copy */
+      --muted: #475569;        /* Labels & footers (never lighter than #475569) */
+      --border: #E2E8F0;       /* Subtle clean light borders */
+      --surface: #F8FAFC;      /* Subtle neutral card surface */
+
+      /* Navy / Primary (Knowledge / Structure) */
+      --navy: #1E3A8A;
+      --navy-tint: #EFF6FF;
+      --navy-border: #BFDBFE;
+
+      /* Teal / Human & Opportunity (Positive / Context / Discovery) */
+      --teal: #0F766E;
+      --teal-tint: #F0FDFA;
+      --teal-border: #99F6E4;
+
+      /* Rose / Contrast / Old Thinking ("Not this") */
+      --rose: #B91C1C;
+      --rose-tint: #FEF2F2;
+      --rose-border: #FECACA;
+
+      /* Amber / British Reader & Highlight Callouts */
+      --amber: #B45309;
+      --amber-label: #92400E;
+      --amber-tint: #FFFBEB;
+      --amber-border: #FDE68A;
+
+      /* Indigo / AI & Digital Systems */
+      --indigo: #4338CA;
+      --indigo-label: #3730A3;
+      --indigo-tint: #EEF2FF;
+      --indigo-border: #C7D2FE;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: 'Merriweather', Georgia, 'Times New Roman', serif;
+    }
+
+    /* ==========================================================================
+       2. GLOBAL EXACT COLOR PRESERVATION (CRITICAL FOR PRINT)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background-color: #CBD5E1;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ==========================================================================
+       3. INTERACTIVE SCREEN TOOLBAR & PROGRESS BAR (HIDDEN ON PRINT)
+       ========================================================================== */
+    .toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 24px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      color: var(--white);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.22);
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .toolbar-brand {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #5EEAD4;
+      white-space: nowrap;
+    }
+
+    .toolbar-title {
+      font-size: 13px;
+      color: #E2E8F0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 360px;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      border-color: #14B8A6;
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: #0D9488;
+      border-color: #5EEAD4;
+    }
+
+    .slide-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+      min-width: 72px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 53px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(15, 23, 42, 0.2);
+      z-index: 999;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 7.69%;
+      background: linear-gradient(90deg, var(--navy), var(--teal));
+      transition: width 0.25s ease;
+    }
+
+    /* ==========================================================================
+       4. DECK CONTAINER & SCREEN VIEW MODES
+       ========================================================================== */
+    .deck {
+      padding: 80px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      min-height: 100vh;
+    }
+
+    body.mode-presentation .deck {
+      justify-content: center;
+      padding-top: 72px;
+      padding-bottom: 28px;
+    }
+
+    body.mode-presentation .slide {
+      display: none;
+    }
+
+    body.mode-presentation .slide.active {
+      display: flex;
+    }
+
+    body.mode-scroll .slide {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       5. UNIFIED SLIDE ARCHITECTURE (ALL 13 SLIDES — A4 LANDSCAPE 297×210mm)
+       ========================================================================== */
+    .slide {
+      width: min(1122px, 95vw);
+      aspect-ratio: 297 / 210;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 8px solid var(--navy);
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 30px 44px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle right geometric accent wash for Cover Slide */
+    .cover-accent-wash {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 28%;
+      background: linear-gradient(180deg, #F8FAFC 0%, #F0FDFA 100%);
+      border-left: 1px solid var(--border);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ==========================================================================
+       6. HEADER, BODY & FOOTER CONSISTENCY
+       ========================================================================== */
+    .slide-header {
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 5px;
+      margin-bottom: 9px;
+      background: var(--navy-tint);
+      color: var(--navy);
+      border: 1px solid var(--navy-border);
+    }
+
+    .section-pill-solid {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.22;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .slide-subtitle {
+      margin: 5px 0 0;
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: var(--body);
+      font-weight: 500;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      position: relative;
+      z-index: 2;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      position: relative;
+      z-index: 2;
+    }
+
+    .footer-title {
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .footer-page {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy);
+      background: var(--navy-tint);
+      border: 1px solid var(--navy-border);
+      padding: 2px 9px;
+      border-radius: 4px;
+    }
+
+    /* ==========================================================================
+       7. TYPOGRAPHY & SEMANTIC HIGH-CONTRAST COMPONENTS
+       ========================================================================== */
+    p {
+      margin: 0;
+      font-size: 14.2px;
+      line-height: 1.52;
+      color: var(--body);
+    }
+
+    strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .lead-text {
+      font-size: 15px;
+      line-height: 1.52;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* Semantic Light Boxes (Pastel tint + crisp border + left accent + dark text) */
+    .box {
+      border-radius: 8px;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .box-navy {
+      background: var(--navy-tint);
+      border-color: var(--navy-border);
+      border-left: 4px solid var(--navy);
+    }
+
+    .box-teal {
+      background: var(--teal-tint);
+      border-color: var(--teal-border);
+      border-left: 4px solid var(--teal);
+    }
+
+    .box-rose {
+      background: var(--rose-tint);
+      border-color: var(--rose-border);
+      border-left: 4px solid var(--rose);
+    }
+
+    .box-amber {
+      background: var(--amber-tint);
+      border-color: var(--amber-border);
+      border-left: 4px solid var(--amber);
+    }
+
+    .box-indigo {
+      background: var(--indigo-tint);
+      border-color: var(--indigo-border);
+      border-left: 4px solid var(--indigo);
+    }
+
+    .box-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .box-navy .box-label { color: var(--navy); }
+    .box-teal .box-label { color: var(--teal); }
+    .box-rose .box-label { color: var(--rose); }
+    .box-amber .box-label { color: var(--amber-label); }
+    .box-indigo .box-label { color: var(--indigo-label); }
+
+    .box-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .quote-text {
+      font-family: var(--font-serif);
+      font-size: 15.2px;
+      line-height: 1.48;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .quote-italic {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14.8px;
+      line-height: 1.48;
+      color: var(--ink);
+      font-weight: 400;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 11px;
+    }
+
+    .grid-contrast {
+      display: grid;
+      grid-template-columns: 0.9fr 1.4fr;
+      gap: 14px;
+    }
+
+    /* ==========================================================================
+       8. SLIDE-SPECIFIC VISUAL COMPONENTS
+       ========================================================================== */
+    /* Slide 1: Cover */
+    .cover-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 78%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-title {
+      font-size: 46px;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin: 14px 0 16px;
+    }
+
+    .cover-title span {
+      color: var(--teal);
+    }
+
+    .cover-subtitle {
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--body);
+      font-weight: 500;
+      max-width: 680px;
+      margin: 0 0 24px;
+    }
+
+    .cover-divider {
+      width: 72px;
+      height: 4px;
+      background: var(--navy);
+      border-radius: 2px;
+      margin-bottom: 22px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+    }
+
+    .pill-indigo { background: var(--indigo-tint); border-color: var(--indigo); color: var(--indigo-label); }
+    .pill-teal { background: var(--teal-tint); border-color: var(--teal); color: var(--teal); }
+    .pill-navy { background: var(--navy-tint); border-color: var(--navy); color: var(--navy); }
+    .pill-rose { background: var(--rose-tint); border-color: var(--rose); color: var(--rose); }
+
+    /* Slide 5: 9-Step Visual Diagram */
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flow-row-2 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding-left: 36px;
+    }
+
+    .flow-pill {
+      flex: 1;
+      border-radius: 8px;
+      padding: 10px 10px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .flow-pill-teal { background: var(--teal-tint); border-color: var(--teal); }
+    .flow-pill-navy { background: var(--navy-tint); border-color: var(--navy); }
+    .flow-pill-indigo { background: var(--indigo-tint); border-color: var(--indigo); }
+
+    .flow-step-num {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .flow-pill-teal .flow-step-num { color: var(--teal); }
+    .flow-pill-navy .flow-step-num { color: var(--navy); }
+    .flow-pill-indigo .flow-step-num { color: var(--indigo-label); }
+
+    .flow-step-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .flow-arrow {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* Slide 7 & 8: Horizontal Workflow Steps */
+    .wf-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .wf-node {
+      flex: 1;
+      text-align: center;
+      padding: 9px 8px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--white);
+      border: 1.5px solid var(--navy-border);
+    }
+
+    .wf-node-indigo {
+      border-color: var(--indigo);
+      background: var(--white);
+      color: var(--indigo-label);
+    }
+
+    /* Slide 9: 6-Item Real-World Realities Grid */
+    .reality-card {
+      background: var(--surface);
+      border: 1px solid #CBD5E1;
+      border-left: 4px solid var(--navy);
+      border-radius: 7px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .reality-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--navy);
+      background: var(--navy-tint);
+      border: 1px solid var(--navy-border);
+      border-radius: 4px;
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+
+    /* Slide 11: 8-Step Role Cycle */
+    .role-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 4px;
+      width: fit-content;
+      margin-bottom: 3px;
+    }
+
+    .role-human { background: var(--white); color: var(--teal); border: 1px solid var(--teal); }
+    .role-hybrid { background: var(--white); color: var(--navy); border: 1px solid var(--navy); }
+    .role-ai { background: var(--white); color: var(--indigo-label); border: 1px solid var(--indigo); }
+
+    /* Slide 12: Three Vertical Pillars */
+    .pillar {
+      border-radius: 9px;
+      padding: 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1.5px solid var(--border);
+    }
+
+    .pillar-indigo { background: var(--indigo-tint); border-color: var(--indigo-border); border-top: 5px solid var(--indigo); }
+    .pillar-teal { background: var(--teal-tint); border-color: var(--teal-border); border-top: 5px solid var(--teal); }
+    .pillar-navy { background: var(--navy-tint); border-color: var(--navy-border); border-top: 5px solid var(--navy); }
+
+    .pillar-heading {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .pillar-indigo .pillar-heading { color: var(--indigo-label); }
+    .pillar-teal .pillar-heading { color: var(--teal); }
+    .pillar-navy .pillar-heading { color: var(--navy); }
+
+    /* Slide 13: Takeaway List */
+    .takeaway-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .takeaway-card {
+      background: var(--surface);
+      border: 1px solid #CBD5E1;
+      border-left: 4px solid var(--navy);
+      border-radius: 0 7px 7px 0;
+      padding: 10px 15px;
+      font-size: 13.8px;
+      line-height: 1.48;
+      color: var(--body);
+    }
+
+    .closing-banner {
+      background: var(--navy-tint);
+      border: 1.5px solid var(--navy);
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       9. EXACT PRINT & PAGINATION RULES (A4 LANDSCAPE, ONE SLIDE PER PAGE)
+       ========================================================================== */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media print {
+      .toolbar,
+      .nav-controls,
+      .progress-bar {
+        display: none !important;
+      }
+
+      html, body {
+        width: 297mm !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: var(--white) !important;
+        overflow: visible !important;
+      }
+
+      .deck,
+      body.mode-presentation .deck,
+      body.mode-scroll .deck {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+        min-height: 0 !important;
+      }
+
+      .slide,
+      body.mode-presentation .slide,
+      body.mode-scroll .slide {
+        display: flex !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        max-width: none !important;
+        aspect-ratio: auto !important;
+        margin: 0 !important;
+        padding: 11mm 14mm 9mm !important;
+        border: none !important;
+        border-left: 8px solid var(--navy) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        overflow: hidden !important;
+      }
+
+      .slide:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+    }
+
+    /* Responsive adjustments for smaller screens */
+    @media (max-width: 900px) {
+      .toolbar-title { display: none; }
+      .slide {
+        aspect-ratio: auto;
+        min-height: 540px;
+        padding: 22px 20px 18px;
+      }
+      .grid-2, .grid-3, .grid-4, .grid-contrast {
+        grid-template-columns: 1fr;
+      }
+      .flow-row, .flow-row-2, .wf-strip {
+        flex-wrap: wrap;
+        padding-left: 0;
+      }
+      .cover-title { font-size: 30px; }
+      .cover-content { max-width: 100%; }
+      .cover-accent-wash { display: none; }
+    }
+  </style>
+</head>
+
+<body class="mode-presentation">
+
+  <!-- ========================================================================
+       INTERACTIVE FLOATING TOP TOOLBAR (HIDDEN IN PRINT)
+       ======================================================================== -->
+  <header class="toolbar" role="banner">
+    <div class="toolbar-left">
+      <span class="toolbar-brand">Executive Deck</span>
+      <span class="toolbar-title">AI &amp; The Future of Knowledge Work</span>
+    </div>
+
+    <div class="nav-controls" role="navigation" aria-label="Slide navigation">
+      <button type="button" class="btn" id="btnPrev" aria-label="Previous slide">← Prev</button>
+      <span class="slide-counter" id="slideCounter">01 / 13</span>
+      <button type="button" class="btn" id="btnNext" aria-label="Next slide">Next →</button>
+      <button type="button" class="btn" id="btnViewMode" aria-label="Toggle view mode">All Slides View</button>
+      <button type="button" class="btn btn-primary" id="btnPrint" aria-label="Print or save as PDF">Print / Save as PDF</button>
+    </div>
+  </header>
+
+  <div class="progress-bar" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- ========================================================================
+       13-SLIDE EXECUTIVE DECK (UNIFIED HIGH-CONTRAST LIGHT SYSTEM)
+       ======================================================================== -->
+  <main class="deck" id="deck">
+
+    <!-- ==================== SLIDE 01 / 13: COVER ==================== -->
+    <section class="slide active" data-slide="1">
+      <div class="cover-accent-wash" aria-hidden="true"></div>
+
+      <div class="cover-content">
+        <div>
+          <span class="section-pill section-pill-solid">EXECUTIVE BRIEFING • KNOWLEDGE WORK &amp; AI</span>
+        </div>
+        <h1 class="cover-title">
+          From Known to <span>Unknown</span>
+        </h1>
+        <p class="cover-subtitle">
+          How AI Changes Knowledge Work, Human Judgement, and Organisational Value
+        </p>
+        <div class="cover-divider"></div>
+        <div class="pill-row">
+          <span class="pill pill-indigo">Known → AI</span>
+          <span class="pill pill-teal">Unknown → Human</span>
+          <span class="pill pill-navy">Unknown → Known → AI</span>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span class="footer-title">AI &amp; The Future of Knowledge Work</span>
+        <span class="footer-page">01 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 02 / 13 ==================== -->
+    <section class="slide" data-slide="2">
+      <div class="slide-header">
+        <span class="section-pill">SECTION 01</span>
+        <h2 class="slide-title">1. AI is becoming very good at dealing with knowledge we already have</h2>
+      </div>
+
+      <div class="slide-body">
+        <p class="lead-text">
+          Modern AI can learn patterns from very large amounts of data. Large Language Models, or <strong>LLMs</strong>, learn patterns in language from large collections of text, allowing systems such as ChatGPT to produce useful answers, documents, computer code and other digital material.
+        </p>
+
+        <div class="box box-teal">
+          <span class="box-label">Core Principle</span>
+          <p class="quote-text">
+            “AI is especially powerful when the information or pattern already exists in a form it can learn from or access.”
+          </p>
+        </div>
+
+        <p>
+          This is changing knowledge work because many routine digital tasks can increasingly be assisted by AI.
+        </p>
+
+        <div class="box box-amber">
+          <span class="box-label">For a British Reader</span>
+          <p>
+            Think about everyday office work in the UK: preparing a first draft of a report, summarising information, comparing documents, analysing data or producing some computer code. Increasingly, AI can do much of the first-pass work, while a person checks whether the result makes sense in the real situation.
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span class="footer-title">AI &amp; The Future of Knowledge Work</span>
+        <span class="footer-page">02 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 03 / 13 ==================== -->
+    <section class="slide" data-slide="3">
+      <div class="slide-header">
+        <span class="section-pill">SECTION 02</span>
+        <h2 class="slide-title">2. The next challenge is not simply better prompts. It is better context</h2>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="box box-rose">
+            <span class="box-label">Prompt Engineering</span>
+            <p>
+              How to ask an AI a good question. However, a general-purpose AI does not automatically know everything about your particular company, customer, factory, project or situation.
+            </p>
+          </div>
+          <div class="box box-teal">
+            <span class="box-label">Context Engineering (The Human Contribution)</span>
+            <p>
+              <strong>Give AI the right information, background, constraints, examples and organisational knowledge to understand the real problem.</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="box box-navy">
+          <span class="box-label">Organisational Reality</span>
+          <p class="quote-italic">
+            “Normally we follow procedure A, but for this customer we use procedure B because of what happened three years ago.”
+          </p>
+          <p style="font-size: 13px; color: var(--muted);">
+            That piece of knowledge may never have appeared on the public internet — it might exist only in someone's experience.
+          </p>
+        </div>
+
+        <div class="box box-amber">
+          <span class="box-label">For a British Reader</span>
+          <p>
+            Imagine a long-serving engineer in a Midlands factory or an experienced NHS professional. They may notice something unusual before someone less experienced does. The difficult part is turning that experience into knowledge that can be explained, recorded and, where appropriate, made available to an AI system.
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span class="footer-title">AI &amp; The Future of Knowledge Work</span>
+        <span class="footer-page">03 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 04 / 13 ==================== -->
+    <section class="slide" data-slide="4">
+      <div class="slide-header">
+        <span class="section-pill">SECTION 03</span>
+        <h2 class="slide-title">3. Some of our most valuable knowledge has never been properly written down</h2>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="box box-navy">
+            <span class="box-label">Type 01</span>
+            <h3 class="box-title">Explicit Knowledge</h3>
+            <p>Written, formalised records such as manuals, reports and regulations.</p>
+          </div>
+          <div class="box box-indigo">
+            <span class="box-label">Type 02</span>
+            <h3 class="box-title">Procedural Knowledge</h3>
+            <p>Practical know-how — knowledge of how something is actually done.</p>
+          </div>
+          <div class="box box-teal">
+            <span class="box-label">Type 03</span>
+            <h3 class="box-title">Tacit Knowledge</h3>
+            <p>The experience people have accumulated but may find difficult to explain.</p>
+          </div>
+        </div>
+
+        <div class="box box-navy">
+          <p class="quote-italic">
+            “I can't quite explain it, but something doesn't look right.”
+          </p>
+          <p style="font-size: 13.2px; color: var(--muted);">
+            Behind that sentence could be twenty years of experience — creating an important opportunity.
+          </p>
+        </div>
+
+        <div class="grid-contrast">
+          <div class="box box-rose">
+            <span class="box-label">Rather than asking only</span>
+            <p class="quote-italic">“How can AI replace this experienced person?”</p>
+          </div>
+          <div class="box box-teal">
+            <span class="box-label">We could ask — a very different approach to AI</span>
+            <p class="quote-text">“How can we understand what this experienced person knows?”</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span class="footer-title">AI &amp; The Future of Knowledge Work</span>
+        <span class="footer-page">04 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 05 / 13 ==================== -->
+    <section class="slide" data-slide="5">
+      <div class="slide-header">
+        <span class="section-pill">SECTION 04</span>
+        <h2 class="slide-title">4. Human work may move from processing the Known to discovering the Unknown</h2>
+      </div>
+
+      <div class="slide-body">
+        <p class="lead-text">
+          A great deal of traditional knowledge work consists of processing things that are already known. AI makes this increasingly cheap and fast — freeing humans to spend more time investigating things that are <strong>not yet understood</strong>.
+        </p>
+
+        <div>
+          <div class="flow-row">
+            <div class="flow-pill flow-pill-teal">
+              <span class="flow-step-num">STEP 01</span>
+              <span class="flow-step-name">Unknown</span>
+            </div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-pill flow-pill-teal">
+              <span class="flow-step-num">STEP 02</span>
+              <span class="flow-step-name">Observation</span>
+            </div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-pill flow-pill-teal">
+              <span class="flow-step-num">STEP 03</span>
+              <span class="flow-step-name">Question</span>
+            </div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-pill flow-pill-teal">
+              <span class="flow-step-num">STEP 04</span>
+              <span class="flow-step-name">Evidence</span>
+            </div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-pill flow-pill-navy">
+              <span class="flow-step-num">STEP 05</span>
+              <span class="flow-step-name">Pattern</span>
+            </div>
+          </div>
+
+          <div class="flow-row-2">
+            <div class="flow-pill flow-pill-navy">
+              <span class="flow-step-num">STEP 06</span>
+              <span class="flow-step-name">Knowledge</span>
+            </div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-pill flow-pill-navy">
+              <span class="flow-step-num">STEP 07</span>
+              <span class="flow-step-name">Context for AI</span>
+            </div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-pill flow-pill-indigo">
+              <span class="flow-step-num">STEP 08</span>
+              <span class="flow-step-name">AI-assisted action</span>
+            </div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-pill flow-pill-teal">
+              <span class="flow-step-num">STEP 09 ↺</span>
+              <span class="flow-step-name">New observation</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="box box-navy">
+          <span class="box-label">Shifting Human Position</span>
+          <p>
+            Human beings do not disappear from the system — <strong>their position in the system changes</strong>. We move further towards the beginning of the knowledge-creation process, where the problem itself may still be unclear.
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span class="footer-title">AI &amp; The Future of Knowledge Work</span>
+        <span class="footer-page">05 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 06 / 13 ==================== -->
+    <section class="slide" data-slide="6">
+      <div class="slide-header">
+        <span class="section-pill">SECTION 05</span>
+        <h2 class="slide-title">5. Asking the right question may become more valuable than knowing the answer</h2>
+      </div>
+
+      <div class="slide-body">
+        <p class="lead-text">
+          Education and professional life have traditionally rewarded people for giving correct answers. When AI can provide a good first answer almost immediately, the scarce skill becomes:
+        </p>
+
+        <div class="box box-teal">
+          <p class="quote-text">“Knowing what question should be asked.”</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="box box-navy">
+            <span class="box-label">Customer Insight</span>
+            <p>A customer complains about one thing while the real problem lies somewhere else.</p>
+          </div>
+          <div class="box box-indigo">
+            <span class="box-label">Engineering Judgement</span>
+            <p>A machine still operates within formal limits while an experienced engineer notices an unusual pattern.</p>
+          </div>
+          <div class="box box-teal">
+            <span class="box-label">Business Foresight</span>
+            <p>A business has excellent sales figures while a change in customer behaviour indicates a future problem.</p>
+          </div>
+        </div>
+
+        <div class="box box-amber">
+          <span class="box-label">For a British Reader</span>
+          <p>
+            AI can help analyse these situations, but somebody first has to <strong>notice that there is something worth investigating</strong>. This is particularly relevant to professions built around judgement: <strong>engineering, medicine, law, consultancy, management, scientific research and public administration</strong>.
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span class="footer-title">AI &amp; The Future of Knowledge Work</span>
+        <span class="footer-page">06 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 07 / 13 ==================== -->
+    <section class="slide" data-slide="7">
+      <div class="slide-header">
+        <span class="section-pill">SECTION 06</span>
+        <h2 class="slide-title">6. AI will increasingly connect the digital and physical worlds</h2>
+      </div>
+
+      <div class="slide-body">
+        <p class="lead-text">
+          AI is not limited to text. Sensors, cameras and connected equipment can provide computers with information about physical objects and processes.
+        </p>
+
+        <div class="box box-indigo">
+          <span class="box-label">Digital Twin — Cyber World ↔ Physical World</span>
+          <p>
+            A <strong>Digital Twin</strong> is a digital representation of a physical asset or system connected with real-world data and used for analysis, prediction or optimisation — strengthening the connection between the <strong>cyber world</strong> and the <strong>physical world</strong>.
+          </p>
+        </div>
+
+        <div class="box box-navy">
+          <span class="box-label">Future Machine Decision Loop</span>
+          <div class="wf-strip">
+            <div class="wf-node"><strong>1. Analyse</strong><br />live machine data</div>
+            <span class="flow-arrow">→</span>
+            <div class="wf-node"><strong>2. Compare</strong><br />with historical info</div>
+            <span class="flow-arrow">→</span>
+            <div class="wf-node"><strong>3. Simulate</strong><br />possible outcomes</div>
+            <span class="flow-arrow">→</span>
+            <div class="wf-node"><strong>4. Support</strong><br />next-step decisions</div>
+          </div>
+        </div>
+
+        <div class="box box-amber">
+          <span class="box-label">For Britain</span>
+          <p>
+            This idea is relevant well beyond technology companies. It could matter in <strong>manufacturing, energy, transport, infrastructure</strong> and other industries with substantial physical assets.
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span class="footer-title">AI &amp; The Future of Knowledge Work</span>
+        <span class="footer-page">07 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 08 / 13 ==================== -->
+    <section class="slide" data-slide="8">
+      <div class="slide-header">
+        <span class="section-pill">SECTION 07</span>
+        <h2 class="slide-title">7. AI agents may gradually take over complete digital workflows</h2>
+      </div>
+
+      <div class="slide-body">
+        <div class="box box-navy">
+          <span class="box-label">Today's Generative AI</span>
+          <div class="wf-strip">
+            <div class="wf-node">Human asks</div>
+            <span class="flow-arrow">→</span>
+            <div class="wf-node">AI answers</div>
+            <span class="flow-arrow">→</span>
+            <div class="wf-node">Human decides what to do next</div>
+          </div>
+        </div>
+
+        <div class="box box-indigo">
+          <span class="box-label">AI Agents (Longer-Term Continuing Process)</span>
+          <div class="wf-strip">
+            <div class="wf-node wf-node-indigo">Observe</div>
+            <span class="flow-arrow">→</span>
+            <div class="wf-node wf-node-indigo">Think</div>
+            <span class="flow-arrow">→</span>
+            <div class="wf-node wf-node-indigo">Plan</div>
+            <span class="flow-arrow">→</span>
+            <div class="wf-node wf-node-indigo">Act</div>
+            <span class="flow-arrow">→</span>
+            <div class="wf-node wf-node-indigo">Check</div>
+            <span class="flow-arrow">→</span>
+            <div class="wf-node wf-node-indigo">Repeat</div>
+          </div>
+        </div>
+
+        <div class="box box-teal">
+          <span class="box-label">Human in the Loop</span>
+          <p>
+            The computer does not simply produce an answer; it participates in a continuing process. However, humans are not disappearing from decision-making. In uncertain or high-risk situations, <strong>Human in the Loop</strong> remains vital — supervising the system, dealing with exceptions, and making decisions where responsibility and judgement matter.
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span class="footer-title">AI &amp; The Future of Knowledge Work</span>
+        <span class="footer-page">08 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 09 / 13 ==================== -->
+    <section class="slide" data-slide="9">
+      <div class="slide-header">
+        <span class="section-pill">SECTION 08</span>
+        <h2 class="slide-title">8. The real world is not a closed system</h2>
+      </div>
+
+      <div class="slide-body">
+        <p class="lead-text">
+          Digital problems can sometimes be carefully defined. <strong>Human society cannot.</strong>
+        </p>
+
+        <div class="grid-3">
+          <div class="reality-card"><span class="reality-num">01</span>Customers change their minds</div>
+          <div class="reality-card"><span class="reality-num">02</span>Rules change</div>
+          <div class="reality-card"><span class="reality-num">03</span>People behave inconsistently</div>
+          <div class="reality-card"><span class="reality-num">04</span>Unexpected events occur</div>
+          <div class="reality-card"><span class="reality-num">05</span>Information is incomplete</div>
+          <div class="reality-card"><span class="reality-num">06</span>Not enough historical data to learn from</div>
+        </div>
+
+        <div class="box box-teal">
+          <p class="quote-text">“The real world remains an open and ambiguous environment.”</p>
+        </div>
+
+        <p>
+          An open environment continuously creates new Unknowns — meaning continual human work in <strong>observing reality, discovering unusual cases, gathering evidence, and turning experience into structured knowledge</strong>.
+        </p>
+      </div>
+
+      <footer class="slide-footer">
+        <span class="footer-title">AI &amp; The Future of Knowledge Work</span>
+        <span class="footer-page">09 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 10 / 13 ==================== -->
+    <section class="slide" data-slide="10">
+      <div class="slide-header">
+        <span class="section-pill">SECTION 09</span>
+        <h2 class="slide-title">9. AI productivity should allow humans to investigate neglected problems</h2>
+      </div>
+
+      <div class="slide-body">
+        <p class="lead-text">
+          Suppose AI reduces the time needed to prepare a report from several hours to much less.
+        </p>
+
+        <div class="grid-contrast">
+          <div class="box box-rose">
+            <span class="box-label">Not only</span>
+            <p class="quote-italic">“How many people can we remove?”</p>
+          </div>
+          <div class="box box-teal">
+            <span class="box-label">Another possibility</span>
+            <p class="quote-text">“What can we now investigate that we previously did not have time to investigate?”</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="box box-navy">
+            <p class="quote-italic" style="font-size: 13.5px;">“We know this process is inefficient, but nobody has had time to study it.”</p>
+          </div>
+          <div class="box box-navy">
+            <p class="quote-italic" style="font-size: 13.5px;">“We keep having this unusual problem, but we don't know why.”</p>
+          </div>
+          <div class="box box-navy">
+            <p class="quote-italic" style="font-size: 13.5px;">“Our experienced employees understand this, but nothing has been documented.”</p>
+          </div>
+        </div>
+
+        <div class="box box-amber">
+          <span class="box-label">For UK Organisations</span>
+          <p>
+            Facing shortages of specialist skills or experienced staff, this way of thinking about AI may be especially useful: <strong>AI can potentially amplify scarce human expertise rather than simply substitute for labour.</strong>
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span class="footer-title">AI &amp; The Future of Knowledge Work</span>
+        <span class="footer-page">10 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 11 / 13 ==================== -->
+    <section class="slide" data-slide="11">
+      <div class="slide-header">
+        <span class="section-pill">SYNTHESIS</span>
+        <h2 class="slide-title">The larger idea</h2>
+      </div>
+
+      <div class="slide-body">
+        <div class="pill-row" style="align-items: center;">
+          <span style="font-size: 14px; font-weight: 600; color: var(--body);">Less like</span>
+          <span class="pill pill-rose">Humans versus AI</span>
+          <span style="font-size: 14px; font-weight: 600; color: var(--body);">and more like a</span>
+          <span class="pill pill-teal">Continuous Learning Cycle</span>
+        </div>
+
+        <div class="grid-4">
+          <div class="box box-teal">
+            <span class="role-badge role-human">01 · HUMAN</span>
+            <p><strong>Discover the problem</strong></p>
+          </div>
+          <div class="box box-teal">
+            <span class="role-badge role-human">02 · HUMAN</span>
+            <p><strong>Understand the real-world context</strong></p>
+          </div>
+          <div class="box box-teal">
+            <span class="role-badge role-human">03 · HUMAN</span>
+            <p><strong>Identify tacit knowledge</strong></p>
+          </div>
+          <div class="box box-navy">
+            <span class="role-badge role-hybrid">04 · HUMAN + AI</span>
+            <p><strong>Turn it into explicit knowledge</strong></p>
+          </div>
+
+          <div class="box box-indigo">
+            <span class="role-badge role-ai">05 · AI</span>
+            <p><strong>Process known information at scale</strong></p>
+          </div>
+          <div class="box box-indigo">
+            <span class="role-badge role-ai">06 · AI AGENT</span>
+            <p><strong>Execute repeatable processes</strong></p>
+          </div>
+          <div class="box box-teal">
+            <span class="role-badge role-human">07 · HUMAN</span>
+            <p><strong>Supervise exceptions and consequences</strong></p>
+          </div>
+          <div class="box box-teal">
+            <span class="role-badge role-human">08 · HUMAN ↺</span>
+            <p><strong>Discover the next Unknown</strong></p>
+          </div>
+        </div>
+
+        <div class="box box-navy">
+          <p style="font-weight: 600; color: var(--navy); text-align: center;">
+            That creates a continuous learning cycle.
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span class="footer-title">AI &amp; The Future of Knowledge Work</span>
+        <span class="footer-page">11 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 12 / 13 ==================== -->
+    <section class="slide" data-slide="12">
+      <div class="slide-header">
+        <span class="section-pill">EXECUTIVE SUMMARY</span>
+        <h2 class="slide-title">A simple way for a British reader to remember it</h2>
+        <p class="slide-subtitle">The argument can be reduced to three phrases:</p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="pillar pillar-indigo">
+            <div class="pillar-heading">Known → AI</div>
+            <p>
+              Use AI heavily when the problem, data and rules are already reasonably well understood.
+            </p>
+          </div>
+
+          <div class="pillar pillar-teal">
+            <div class="pillar-heading">Unknown → Human</div>
+            <p>
+              Use human curiosity, experience and judgement to notice things that have not yet been properly understood.
+            </p>
+          </div>
+
+          <div class="pillar pillar-navy">
+            <div class="pillar-heading">Unknown → Known → AI</div>
+            <p>
+              The most valuable human activity may be converting new observations and tacit experience into knowledge that AI can subsequently use.
+            </p>
+          </div>
+        </div>
+
+        <div class="box box-amber">
+          <span class="box-label">Key Takeaway</span>
+          <p>
+            That third step — <strong>Unknown → Known → AI</strong> — is where <strong>Context Engineering</strong> becomes particularly important.
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span class="footer-title">AI &amp; The Future of Knowledge Work</span>
+        <span class="footer-page">12 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 13 / 13: FINAL TAKEAWAY ==================== -->
+    <section class="slide" data-slide="13">
+      <div class="slide-header">
+        <span class="section-pill">CONCLUSION</span>
+        <h2 class="slide-title">Final takeaway</h2>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-contrast">
+          <div class="box box-rose">
+            <span class="box-label">Not this</span>
+            <p class="quote-italic" style="font-weight: 700;">“AI will do our jobs.”</p>
+          </div>
+
+          <div class="box box-teal">
+            <span class="box-label">The most optimistic interpretation</span>
+            <p class="quote-text">
+              “AI will increasingly process what humanity already knows, giving people more time to investigate what we do not yet know.”
+            </p>
+          </div>
+        </div>
+
+        <div class="takeaway-list">
+          <div class="takeaway-card">
+            If AI makes producing answers cheap → <strong>good questions become more valuable</strong>.
+          </div>
+          <div class="takeaway-card">
+            If AI makes processing existing knowledge cheap → <strong>discovering new knowledge becomes more valuable</strong>.
+          </div>
+          <div class="takeaway-card">
+            If AI performs routine digital work → <strong>the distinctly human task moves towards observing messy reality, recognising what does not fit, understanding why, and converting that insight into knowledge that both people and machines can use</strong>.
+          </div>
+        </div>
+
+        <div class="closing-banner">
+          That may be one of the most important changes in knowledge work over the coming years.
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span class="footer-title">AI &amp; The Future of Knowledge Work</span>
+        <span class="footer-page">13 / 13</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       INTERACTIVE PRESENTATION & PRINT SCRIPT
+       ======================================================================== -->
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+      let isScrollMode = false;
+
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnViewMode = document.getElementById('btnViewMode');
+      const btnPrint = document.getElementById('btnPrint');
+      const slideCounter = document.getElementById('slideCounter');
+      const progressFill = document.getElementById('progressFill');
+
+      function pad(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function updateUI() {
+        slides.forEach((slide, idx) => {
+          slide.classList.toggle('active', idx === currentIndex);
+        });
+
+        slideCounter.textContent = `${pad(currentIndex + 1)} / ${pad(totalSlides)}`;
+        progressFill.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+
+        btnPrev.disabled = !isScrollMode && currentIndex === 0;
+        btnNext.disabled = !isScrollMode && currentIndex === totalSlides - 1;
+      }
+
+      function goToSlide(index) {
+        const clamped = Math.max(0, Math.min(totalSlides - 1, index));
+        currentIndex = clamped;
+        updateUI();
+
+        if (isScrollMode) {
+          slides[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      btnPrev.addEventListener('click', () => goToSlide(currentIndex - 1));
+      btnNext.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+      btnViewMode.addEventListener('click', () => {
+        isScrollMode = !isScrollMode;
+        document.body.classList.toggle('mode-scroll', isScrollMode);
+        document.body.classList.toggle('mode-presentation', !isScrollMode);
+        btnViewMode.textContent = isScrollMode ? 'Presentation View' : 'All Slides View';
+        updateUI();
+      });
+
+      btnPrint.addEventListener('click', () => {
+        window.print();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          if (!isScrollMode) e.preventDefault();
+          goToSlide(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          if (!isScrollMode) e.preventDefault();
+          goToSlide(currentIndex - 1);
+        } else if (e.key === 'Home') {
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          goToSlide(totalSlides - 1);
+        }
+      });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

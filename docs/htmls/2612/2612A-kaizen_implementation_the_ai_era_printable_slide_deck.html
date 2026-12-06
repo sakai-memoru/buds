@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaizen, Implementation &amp; the AI Era</title>
+  <style>
+    /* ==========================================================================
+       1. PAGE & PRINT COLOR ADJUSTMENT
+       ========================================================================== */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ==========================================================================
+       2. DESIGN TOKENS (HIGH-CONTRAST LIGHT THEME)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #FFFFFF;
+      --bg-screen: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-body: #334155;
+      --text-muted: #475569;
+      --border-subtle: #E2E8F0;
+
+      /* Semantic Pastel Accents */
+      --navy-bg: #EFF6FF;
+      --navy-accent: #1E3A8A;
+
+      --teal-bg: #F0FDFA;
+      --teal-accent: #0F766E;
+
+      --rose-bg: #FEF2F2;
+      --rose-accent: #B91C1C;
+
+      --amber-bg: #FFFBEB;
+      --amber-accent: #B45309;
+
+      --indigo-bg: #EEF2FF;
+      --indigo-accent: #4338CA;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* ==========================================================================
+       3. BASE SCREEN LAYOUT
+       ========================================================================== */
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-screen);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.mode-presentation {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.mode-all {
+      min-height: 100vh;
+      padding: 32px 24px 104px 24px;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .slides-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      transform-origin: center center;
+    }
+
+    body.mode-presentation .slides-container {
+      gap: 0;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       4. EXACT A4 LANDSCAPE SLIDE GEOMETRY
+       ========================================================================== */
+    .slide {
+      width: 297mm;
+      height: 210mm;
+      overflow: hidden;
+      padding: 16mm 20mm 14mm 20mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-canvas);
+      border-left: 8px solid var(--navy-accent);
+      box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.18), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    body.mode-presentation .slide {
+      display: none;
+    }
+
+    body.mode-presentation .slide.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       5. SLIDE HEADER, BODY & FOOTER STRUCTURE
+       ========================================================================== */
+    .slide-header {
+      margin-bottom: 14px;
+    }
+
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      margin-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .slide-footer .page-num {
+      font-variant-numeric: tabular-nums;
+      color: var(--navy-accent);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       6. TYPOGRAPHY & PILLS
+       ========================================================================== */
+    .pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      border: 1px solid transparent;
+    }
+
+    .pill-navy { background: var(--navy-bg); color: var(--navy-accent); border-color: #BFDBFE; }
+    .pill-teal { background: var(--teal-bg); color: var(--teal-accent); border-color: #99F6E4; }
+    .pill-indigo { background: var(--indigo-bg); color: var(--indigo-accent); border-color: #C7D2FE; }
+    .pill-amber { background: var(--amber-bg); color: var(--amber-accent); border-color: #FDE68A; }
+
+    h1 {
+      font-size: 46px;
+      line-height: 1.15;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 30px;
+      line-height: 1.22;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    h3 {
+      font-size: 17px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    p {
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--text-body);
+    }
+
+    .lead {
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--text-body);
+    }
+
+    .citation {
+      display: block;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       7. LAYOUT COMPONENTS (GRIDS, CARDS, QUOTES, FLOWS)
+       ========================================================================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .card {
+      border-radius: 12px;
+      padding: 20px 22px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .card-navy {
+      background: var(--navy-bg);
+      border-color: #BFDBFE;
+      border-top: 4px solid var(--navy-accent);
+    }
+
+    .card-teal {
+      background: var(--teal-bg);
+      border-color: #99F6E4;
+      border-top: 4px solid var(--teal-accent);
+    }
+
+    .card-rose {
+      background: var(--rose-bg);
+      border-color: #FECACA;
+      border-top: 4px solid var(--rose-accent);
+    }
+
+    .card-amber {
+      background: var(--amber-bg);
+      border-color: #FDE68A;
+      border-top: 4px solid var(--amber-accent);
+    }
+
+    .card-indigo {
+      background: var(--indigo-bg);
+      border-color: #C7D2FE;
+      border-top: 4px solid var(--indigo-accent);
+    }
+
+    .card-plain {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+      border-top: 4px solid #475569;
+    }
+
+    .card-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .label-navy { color: var(--navy-accent); }
+    .label-teal { color: var(--teal-accent); }
+    .label-rose { color: var(--rose-accent); }
+    .label-amber { color: var(--amber-accent); }
+    .label-indigo { color: var(--indigo-accent); }
+
+    /* Callout / Quote Blocks */
+    .quote-block {
+      border-radius: 10px;
+      padding: 18px 24px;
+      border-left: 6px solid var(--navy-accent);
+      background: var(--navy-bg);
+    }
+
+    .quote-block.teal {
+      border-left-color: var(--teal-accent);
+      background: var(--teal-bg);
+    }
+
+    .quote-block.indigo {
+      border-left-color: var(--indigo-accent);
+      background: var(--indigo-bg);
+    }
+
+    .quote-block.amber {
+      border-left-color: var(--amber-accent);
+      background: var(--amber-bg);
+    }
+
+    .quote-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .quote-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    /* Banner */
+    .banner {
+      border-radius: 10px;
+      padding: 16px 22px;
+      border: 2px solid var(--navy-accent);
+      background: var(--navy-bg);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .banner.teal {
+      border-color: var(--teal-accent);
+      background: var(--teal-bg);
+    }
+
+    /* Horizontal Process Flows */
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .flow-step {
+      flex: 1;
+      border-radius: 10px;
+      padding: 14px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #BFDBFE;
+      background: var(--navy-bg);
+    }
+
+    .flow-step.teal {
+      border-color: #99F6E4;
+      background: #FFFFFF;
+    }
+
+    .flow-step.indigo {
+      border-color: #C7D2FE;
+      background: var(--indigo-bg);
+    }
+
+    .flow-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--navy-accent);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .flow-step.teal .flow-num { background: var(--teal-accent); }
+    .flow-step.indigo .flow-num { background: var(--indigo-accent); }
+
+    .flow-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy-accent);
+      flex-shrink: 0;
+    }
+
+    .flow-arrow.teal { color: var(--teal-accent); }
+    .flow-arrow.indigo { color: var(--indigo-accent); }
+
+    /* Cover-specific styling */
+    .cover-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      padding: 8px 0;
+    }
+
+    .cover-subtitle {
+      font-size: 21px;
+      line-height: 1.5;
+      color: var(--text-body);
+      max-width: 85%;
+    }
+
+    .cover-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .takeaway-pill {
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      border-left: 5px solid var(--navy-accent);
+      background: var(--navy-bg);
+      border-top: 1px solid #BFDBFE;
+      border-right: 1px solid #BFDBFE;
+      border-bottom: 1px solid #BFDBFE;
+    }
+
+    .takeaway-pill.teal {
+      border-left-color: var(--teal-accent);
+      background: var(--teal-bg);
+      border-color: #99F6E4;
+      border-left-width: 5px;
+    }
+
+    .takeaway-pill.indigo {
+      border-left-color: var(--indigo-accent);
+      background: var(--indigo-bg);
+      border-color: #C7D2FE;
+      border-left-width: 5px;
+    }
+
+    .cover-meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 14px 18px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      margin-top: 12px;
+    }
+
+    .meta-item-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .meta-item-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       8. INTERACTIVE FLOATING TOOLBAR (SCREEN ONLY)
+       ========================================================================== */
+    .toolbar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .toolbar button {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .toolbar button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .toolbar button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .toolbar button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .toolbar button.btn-primary {
+      background: #2563EB;
+      color: #FFFFFF;
+    }
+
+    .toolbar button.btn-primary:hover {
+      background: #1D4ED8;
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 0 4px;
+    }
+
+    .slide-counter {
+      min-width: 58px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: #E2E8F0;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       9. STRICT PRINT MEDIA RULES (EXACT 1 SLIDE PER A4 LANDSCAPE PAGE)
+       ========================================================================== */
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        width: 297mm !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+
+      .no-print,
+      .toolbar {
+        display: none !important;
+      }
+
+      .slides-container {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        transform: none !important;
+        gap: 0 !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: static !important;
+        transform: none !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        break-after: page;
+        page-break-after: always;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .slide:last-child {
+        break-after: auto !important;
+        page-break-after: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="mode-presentation">
+
+  <!-- ========================================================================
+       SLIDES CONTAINER (10 A4 LANDSCAPE SLIDES)
+       ======================================================================== -->
+  <main class="slides-container" id="slidesContainer">
+
+    <!-- SLIDE 01 / 10 — COVER -->
+    <section class="slide active" data-slide="1">
+      <div class="cover-body">
+        <div>
+          <span class="pill pill-navy">Management &amp; Engineering Philosophy</span>
+          <h1>Kaizen, Implementation &amp; the AI Era</h1>
+        </div>
+
+        <p class="cover-subtitle">
+          Why Japan’s deepest strength—continuous, system-level improvement—matters more than ever in modern software and generative AI.
+        </p>
+
+        <div class="cover-pills">
+          <div class="takeaway-pill">1. Implementation Over Effort</div>
+          <div class="takeaway-pill teal">2. From Toyota to Agile &amp; CI</div>
+          <div class="takeaway-pill indigo">3. Kaizen for the AI Age</div>
+        </div>
+
+        <div class="cover-meta-strip">
+          <div>
+            <div class="meta-item-label">Core Focus</div>
+            <div class="meta-item-val">Process Capability &amp; Iteration</div>
+          </div>
+          <div>
+            <div class="meta-item-label">Global Lens</div>
+            <div class="meta-item-val">Japan, UK Manufacturing &amp; Software</div>
+          </div>
+          <div>
+            <div class="meta-item-label">Modern Relevance</div>
+            <div class="meta-item-val">Working Effectively with Generative AI</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Kaizen, Implementation &amp; the AI Era</span>
+        <span class="page-num">01 / 10</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 02 / 10 — KEY POINT 01 -->
+    <section class="slide" data-slide="2">
+      <header class="slide-header">
+        <span class="pill pill-navy">Key Point 01</span>
+        <h2>Japan’s Strength Is More Than Simply “Working Hard”</h2>
+      </header>
+
+      <div class="slide-content">
+        <p class="lead">
+          Japan is often associated with hard work and attention to detail—but the deeper strength is <strong>implementation</strong>: taking an idea, making it work in the real world, finding problems, and improving it step by step.
+        </p>
+
+        <div class="flow-row" aria-label="Six-step Kaizen implementation loop">
+          <div class="flow-step">
+            <div class="flow-num">1</div>
+            <div class="flow-title">Idea</div>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <div class="flow-num">2</div>
+            <div class="flow-title">Implementation</div>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <div class="flow-num">3</div>
+            <div class="flow-title">Observation</div>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <div class="flow-num">4</div>
+            <div class="flow-title">Improvement</div>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <div class="flow-num">5</div>
+            <div class="flow-title">New Standard</div>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <div class="flow-num">6</div>
+            <div class="flow-title">Further Improvement</div>
+          </div>
+        </div>
+
+        <div class="banner teal">
+          That continuous real-world loop is the essence of the Japanese concept of <strong>Kaizen</strong> (<em>continuous improvement</em>).
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Kaizen, Implementation &amp; the AI Era</span>
+        <span class="page-num">02 / 10</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 03 / 10 — KEY POINT 02 -->
+    <section class="slide" data-slide="3">
+      <header class="slide-header">
+        <span class="pill pill-navy">Key Point 02</span>
+        <h2>Kaizen Is Not Just About Employees Working Harder</h2>
+      </header>
+
+      <div class="slide-content">
+        <div class="grid-2">
+          <div class="card card-rose">
+            <div class="card-label label-rose">Common Misconception</div>
+            <h3>What Kaizen Is NOT</h3>
+            <p>
+              Kaizen should not be understood as simply asking people to push harder, work longer hours, or exert more personal effort without changing how work is structured.
+            </p>
+          </div>
+
+          <div class="card card-navy">
+            <div class="card-label label-navy">Toyota Production System</div>
+            <h3>What Kaizen IS</h3>
+            <p>
+              Continuous improvement built directly into how work is organised. Employees make daily incremental improvements while seeking to eliminate waste and refine the production process.
+            </p>
+            <span class="citation">Source: global.toyota</span>
+          </div>
+        </div>
+
+        <div class="quote-block teal">
+          <div class="quote-text">“Do not just work harder. Improve the system in which the work is done.”</div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Kaizen, Implementation &amp; the AI Era</span>
+        <span class="page-num">03 / 10</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 04 / 10 — KEY POINT 03 -->
+    <section class="slide" data-slide="4">
+      <header class="slide-header">
+        <span class="pill pill-navy">Key Point 03</span>
+        <h2>Japanese Manufacturing Made Kaizen an International Idea</h2>
+      </header>
+
+      <div class="slide-content">
+        <div class="grid-2">
+          <div class="card card-plain">
+            <div class="card-label label-navy">Global Spread</div>
+            <h3>Beyond Japanese Car Factories</h3>
+            <p>
+              The Toyota Production System became known and studied around the world. As a result, ideas associated with continuous improvement and <strong>Lean production</strong> travelled far beyond Japanese car factories into global industries.
+            </p>
+            <span class="citation">Source: global.toyota</span>
+          </div>
+
+          <div class="card card-indigo">
+            <div class="card-label label-indigo">Familiar Connection for British Readers</div>
+            <h3>Toyota’s UK Manufacturing Operations</h3>
+            <p>
+              Toyota’s UK manufacturing operations provide a particularly familiar link for British readers. Toyota UK describes Kaizen as <em>continuous, incremental improvement aimed at improving quality, efficiency and performance.</em>
+            </p>
+            <span class="citation">Source: mag.toyota.co.uk</span>
+          </div>
+        </div>
+
+        <div class="banner">
+          As a result, <strong>Kaizen</strong> has become one of those Japanese words used internationally without needing much translation.
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Kaizen, Implementation &amp; the AI Era</span>
+        <span class="page-num">04 / 10</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 05 / 10 — KEY POINT 04 -->
+    <section class="slide" data-slide="5">
+      <header class="slide-header">
+        <span class="pill pill-navy">Key Point 04</span>
+        <h2>Agile Has Similarities to Kaizen, But They Are Not the Same</h2>
+      </header>
+
+      <div class="slide-content">
+        <div class="grid-2">
+          <div class="card card-rose">
+            <div class="card-label label-rose">Avoid Oversimplifying</div>
+            <h3>Not a Simple Renaming</h3>
+            <p>
+              It would be too strong to say: <em>“Japan invented Kaizen, and Western countries renamed it Agile.”</em>
+            </p>
+          </div>
+
+          <div class="card card-amber">
+            <div class="card-label label-amber">Multiple Historical Roots</div>
+            <h3>Independent &amp; Shared Influences</h3>
+            <p>
+              Iterative software development existed long before the 2001 Agile Manifesto. Lean thinking and ideas associated with Toyota were among several influences feeding into Agile.
+            </p>
+            <span class="citation">Sources: theagilehandbook.com, neuralprojectinstitute.com</span>
+          </div>
+        </div>
+
+        <div class="card card-teal">
+          <div class="card-label label-teal">The Conceptual Similarity — Instead of Trying to Create Something Perfectly in One Attempt</div>
+          <div class="flow-row" style="margin: 10px 0 10px 0;">
+            <div class="flow-step teal">
+              <div class="flow-title">Build Something Small</div>
+            </div>
+            <div class="flow-arrow teal">&rarr;</div>
+            <div class="flow-step teal">
+              <div class="flow-title">Test It</div>
+            </div>
+            <div class="flow-arrow teal">&rarr;</div>
+            <div class="flow-step teal">
+              <div class="flow-title">Receive Feedback</div>
+            </div>
+            <div class="flow-arrow teal">&rarr;</div>
+            <div class="flow-step teal">
+              <div class="flow-title">Improve It</div>
+            </div>
+            <div class="flow-arrow teal">&rarr;</div>
+            <div class="flow-step teal">
+              <div class="flow-title">Repeat</div>
+            </div>
+          </div>
+          <p style="font-size: 14px; font-style: italic; color: var(--text-muted);">
+            A way of thinking that feels immediately familiar when viewed through the philosophy of Kaizen.
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Kaizen, Implementation &amp; the AI Era</span>
+        <span class="page-num">05 / 10</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 06 / 10 — KEY POINT 05 -->
+    <section class="slide" data-slide="6">
+      <header class="slide-header">
+        <span class="pill pill-navy">Key Point 05</span>
+        <h2>Continuous Integration Reflects a Similar Improvement Loop</h2>
+      </header>
+
+      <div class="slide-content">
+        <div class="grid-2">
+          <div class="card card-navy">
+            <div class="card-label label-navy">Software Engineering Practice</div>
+            <h3>What Continuous Integration (CI) Means</h3>
+            <p>
+              Integrating software changes frequently and automatically checking that the combined software continues to work reliably.
+            </p>
+          </div>
+
+          <div class="card card-amber">
+            <div class="card-label label-amber">Distinct Engineering History</div>
+            <h3>Its Own Roots in Software</h3>
+            <p>
+              Proposed by Grady Booch in 1991 and developed further in Extreme Programming. Therefore, CI is <strong>not</strong> simply an American or European version of Kaizen.
+            </p>
+            <span class="citation">Sources: en.wikipedia.org, thenewstack.io</span>
+          </div>
+        </div>
+
+        <div class="quote-block indigo">
+          <div class="quote-sub">The Conceptual Similarity</div>
+          <div class="quote-text">“Do not wait until the end to discover problems. Find problems early, correct them and keep improving.”</div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Kaizen, Implementation &amp; the AI Era</span>
+        <span class="page-num">06 / 10</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 07 / 10 — KEY POINT 06 -->
+    <section class="slide" data-slide="7">
+      <header class="slide-header">
+        <span class="pill pill-navy">Key Point 06</span>
+        <h2>An Interesting Irony: Ideas Travel and Return in New Forms</h2>
+      </header>
+
+      <div class="slide-content">
+        <div class="flow-row" aria-label="Five-stage global knowledge cycle">
+          <div class="flow-step">
+            <div class="flow-num">1</div>
+            <div class="flow-title">Japan</div>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <div class="flow-num">2</div>
+            <div class="flow-title">Kaizen &amp; Production Practice</div>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step indigo">
+            <div class="flow-num">3</div>
+            <div class="flow-title">International Study &amp; Abstraction</div>
+          </div>
+          <div class="flow-arrow indigo">&rarr;</div>
+          <div class="flow-step indigo">
+            <div class="flow-num">4</div>
+            <div class="flow-title">Lean, Agile &amp; CI/CD</div>
+          </div>
+          <div class="flow-arrow indigo">&rarr;</div>
+          <div class="flow-step">
+            <div class="flow-num">5</div>
+            <div class="flow-title">Japan Learns International Versions</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-rose">
+            <div class="card-label label-rose">Not a Simple Copy</div>
+            <h3>Beyond “Who Copied Whom”</h3>
+            <p>
+              The lesson is not that the West simply copied Japan. Ideas rarely move in a straight line or stay unchanged.
+            </p>
+          </div>
+
+          <div class="card card-teal">
+            <div class="card-label label-teal">How Knowledge Evolves</div>
+            <h3>A Global Feedback Cycle</h3>
+            <p>
+              <strong>Knowledge travels between countries, becomes more abstract, enters new industries, and sometimes returns to its country of origin in a new form.</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Kaizen, Implementation &amp; the AI Era</span>
+        <span class="page-num">07 / 10</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 08 / 10 — THE AI ERA -->
+    <section class="slide" data-slide="8">
+      <header class="slide-header">
+        <span class="pill pill-indigo">The AI Era</span>
+        <h2>Kaizen for the AI Age</h2>
+      </header>
+
+      <div class="slide-content">
+        <div class="quote-block amber">
+          <p style="font-size: 16px; color: var(--text-primary);">
+            Generative AI produces ideas, drafts, designs, and code rapidly. When creating a first proposal becomes effortless, competitive advantage shifts to: <strong>Who can select the useful idea, implement it, observe reality, find problems, and continuously improve the result?</strong>
+          </p>
+        </div>
+
+        <div class="flow-row" aria-label="Six-step AI era Kaizen loop">
+          <div class="flow-step indigo">
+            <div class="flow-num">1</div>
+            <div class="flow-title">AI Generates</div>
+          </div>
+          <div class="flow-arrow indigo">&rarr;</div>
+          <div class="flow-step indigo">
+            <div class="flow-num">2</div>
+            <div class="flow-title">Human Selects</div>
+          </div>
+          <div class="flow-arrow indigo">&rarr;</div>
+          <div class="flow-step indigo">
+            <div class="flow-num">3</div>
+            <div class="flow-title">Team Implements</div>
+          </div>
+          <div class="flow-arrow indigo">&rarr;</div>
+          <div class="flow-step indigo">
+            <div class="flow-num">4</div>
+            <div class="flow-title">Reality Provides Feedback</div>
+          </div>
+          <div class="flow-arrow indigo">&rarr;</div>
+          <div class="flow-step indigo">
+            <div class="flow-num">5</div>
+            <div class="flow-title">Human + AI Improve</div>
+          </div>
+          <div class="flow-arrow indigo">&rarr;</div>
+          <div class="flow-step indigo">
+            <div class="flow-num">6</div>
+            <div class="flow-title">Repeat</div>
+          </div>
+        </div>
+
+        <div class="banner">
+          Kaizen is not merely a twentieth-century Japanese manufacturing philosophy—it provides a practical operating model for working with AI.
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Kaizen, Implementation &amp; the AI Era</span>
+        <span class="page-num">08 / 10</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 09 / 10 — CULTURAL PERSPECTIVE -->
+    <section class="slide" data-slide="9">
+      <header class="slide-header">
+        <span class="pill pill-teal">Cultural Perspective</span>
+        <h2>Behind Famous Products Lies Process Capability</h2>
+      </header>
+
+      <div class="slide-content">
+        <div class="grid-2">
+          <div class="card card-amber">
+            <div class="card-label label-amber">What British Readers Often See</div>
+            <h3>Famous Finished Products</h3>
+            <p>
+              Toyota and Honda cars, Sony electronics, high-speed trains, cameras, machine tools, and extremely reliable manufacturing.
+            </p>
+          </div>
+
+          <div class="card card-teal">
+            <div class="card-label label-teal">The Deeper Contribution</div>
+            <h3>Process Capability</h3>
+            <p>
+              Making many small improvements, accumulating practical know-how, and converting lessons from the workplace into better systems.
+            </p>
+          </div>
+        </div>
+
+        <div class="quote-block">
+          <div class="quote-sub">Translating Kaizen simply as “hard work” misses the point. A better translation of the underlying philosophy is:</div>
+          <div class="quote-text">“Make it work, learn from reality, make it better, and keep repeating the process.”</div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Kaizen, Implementation &amp; the AI Era</span>
+        <span class="page-num">09 / 10</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 10 / 10 — CORE TAKEAWAYS -->
+    <section class="slide" data-slide="10">
+      <header class="slide-header">
+        <span class="pill pill-navy">Summary</span>
+        <h2>Why Implementation &amp; Kaizen Endure</h2>
+      </header>
+
+      <div class="slide-content">
+        <div class="grid-3">
+          <div class="card card-navy">
+            <div class="card-label label-navy">01 / Philosophy</div>
+            <h3>System Over Effort</h3>
+            <p>
+              Kaizen is built into work systems to eliminate waste and refine processes—not simply asking people to work harder.
+            </p>
+          </div>
+
+          <div class="card card-teal">
+            <div class="card-label label-teal">02 / Software &amp; Engineering</div>
+            <h3>Shared Improvement Loops</h3>
+            <p>
+              While Agile and CI have distinct software histories, they share Kaizen’s rhythm of small steps, early feedback, and iteration.
+            </p>
+          </div>
+
+          <div class="card card-indigo">
+            <div class="card-label label-indigo">03 / Future</div>
+            <h3>The AI-Era Advantage</h3>
+            <p>
+              As generative AI makes ideas increasingly inexpensive, real-world implementation and continuous improvement become the true differentiator.
+            </p>
+          </div>
+        </div>
+
+        <div class="banner" style="font-size: 18px; font-weight: 700; text-align: center; padding: 18px 24px;">
+          “In an age when AI makes ideas increasingly inexpensive, the ability to implement and continuously improve ideas becomes more valuable, not less.”
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Kaizen, Implementation &amp; the AI Era</span>
+        <span class="page-num">10 / 10</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       INTERACTIVE FLOATING TOOLBAR (HIDDEN IN PRINT)
+       ======================================================================== -->
+  <nav class="toolbar no-print" aria-label="Slide controls">
+    <button id="prevBtn" type="button" title="Previous slide (Left Arrow)">&larr; Prev</button>
+    <span class="slide-counter" id="slideCounter">1 / 10</span>
+    <button id="nextBtn" type="button" title="Next slide (Right Arrow or Space)">Next &rarr;</button>
+
+    <div class="toolbar-divider"></div>
+
+    <button id="toggleViewBtn" type="button" title="Switch between Presentation and All Slides view">All Slides</button>
+    <button id="printBtn" type="button" class="btn-primary" title="Print or Save as A4 Landscape PDF">Print / Save as PDF</button>
+  </nav>
+
+  <!-- ========================================================================
+       VANILLA JS: NAVIGATION, VIEW MODES & RESPONSIVE SCREEN SCALING
+       ======================================================================== -->
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const container = document.getElementById('slidesContainer');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const slideCounter = document.getElementById('slideCounter');
+      const toggleViewBtn = document.getElementById('toggleViewBtn');
+      const printBtn = document.getElementById('printBtn');
+
+      let currentIndex = 0;
+      let isAllView = false;
+
+      /**
+       * Update active slide visibility, counter, and button states.
+       */
+      function updateSlideUI() {
+        slides.forEach((slide, index) => {
+          slide.classList.toggle('active', index === currentIndex);
+        });
+        slideCounter.textContent = `${currentIndex + 1} / ${slides.length}`;
+        prevBtn.disabled = isAllView || currentIndex === 0;
+        nextBtn.disabled = isAllView || currentIndex === slides.length - 1;
+      }
+
+      /**
+       * Scale the A4 landscape slide on screen in Presentation View
+       * so it fits comfortably inside any viewport without scrolling.
+       */
+      function scaleForScreen() {
+        if (isAllView) {
+          container.style.transform = 'none';
+          return;
+        }
+        const activeSlide = slides[currentIndex];
+        if (!activeSlide) return;
+
+        // Measure unscaled dimensions of the A4 landscape slide
+        const slideWidth = activeSlide.offsetWidth;
+        const slideHeight = activeSlide.offsetHeight;
+
+        // Reserve space for subtle margins and bottom floating toolbar
+        const availWidth = window.innerWidth - 48;
+        const availHeight = window.innerHeight - 110;
+
+        const scale = Math.min(availWidth / slideWidth, availHeight / slideHeight, 1);
+        container.style.transform = `scale(${scale})`;
+      }
+
+      function goNext() {
+        if (!isAllView && currentIndex < slides.length - 1) {
+          currentIndex++;
+          updateSlideUI();
+        }
+      }
+
+      function goPrev() {
+        if (!isAllView && currentIndex > 0) {
+          currentIndex--;
+          updateSlideUI();
+        }
+      }
+
+      function toggleViewMode() {
+        isAllView = !isAllView;
+        document.body.classList.toggle('mode-all', isAllView);
+        document.body.classList.toggle('mode-presentation', !isAllView);
+        toggleViewBtn.textContent = isAllView ? 'Presentation View' : 'All Slides';
+        updateSlideUI();
+        scaleForScreen();
+        if (isAllView) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      // Button event listeners
+      prevBtn.addEventListener('click', goPrev);
+      nextBtn.addEventListener('click', goNext);
+      toggleViewBtn.addEventListener('click', toggleViewMode);
+      printBtn.addEventListener('click', () => window.print());
+
+      // Keyboard navigation in Presentation View
+      window.addEventListener('keydown', (e) => {
+        if (isAllView) return;
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          goNext();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goPrev();
+        }
+      });
+
+      // Keep scaling responsive on window resize
+      window.addEventListener('resize', scaleForScreen);
+
+      // Initialize
+      updateSlideUI();
+      scaleForScreen();
+    })();
+  </script>
+</body>
+</html>

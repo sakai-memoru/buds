@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Five Key Points About AI and Productivity</title>
+  <style>
+    /* ==========================================================================
+       1. EXACT PRINT COLORS & A4 LANDSCAPE PAGE GEOMETRY
+       ========================================================================== */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-canvas: #FFFFFF;
+      --bg-screen: #E2E8F0;
+      --ink-primary: #0F172A;
+      --ink-body: #334155;
+      --ink-muted: #475569;
+      --border-subtle: #CBD5E1;
+
+      /* Semantic Pastel Accents */
+      --navy-bg: #EFF6FF;
+      --navy-accent: #1E3A8A;
+
+      --teal-bg: #F0FDFA;
+      --teal-accent: #0F766E;
+
+      --rose-bg: #FEF2F2;
+      --rose-accent: #B91C1C;
+
+      --amber-bg: #FFFBEB;
+      --amber-accent: #B45309;
+
+      --indigo-bg: #EEF2FF;
+      --indigo-accent: #4338CA;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink-primary);
+      background-color: var(--bg-screen);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. INTERACTIVE FLOATING TOOLBAR (HIDDEN IN PRINT)
+       ========================================================================== */
+    .toolbar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 8px 16px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+      backdrop-filter: blur(8px);
+      font-size: 13px;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border-subtle);
+      margin: 0 4px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--navy-bg);
+      border-color: var(--navy-accent);
+      color: var(--navy-accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--navy-accent);
+      border-color: var(--navy-accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #172554;
+      border-color: #172554;
+      color: #FFFFFF;
+    }
+
+    .btn-active {
+      background: var(--navy-bg);
+      border-color: var(--navy-accent);
+      color: var(--navy-accent);
+    }
+
+    .slide-counter {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--ink-muted);
+      min-width: 56px;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       3. DECK & SLIDE CONTAINER (A4 LANDSCAPE: 297mm x 210mm)
+       ========================================================================== */
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 84px 24px 48px 24px;
+      min-height: 100vh;
+    }
+
+    body.mode-present .deck {
+      justify-content: center;
+      padding: 76px 24px 24px 24px;
+    }
+
+    .slide {
+      width: 297mm;
+      height: 210mm;
+      background: var(--bg-canvas);
+      border-left: 8px solid var(--navy-accent);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      padding: 16mm 18mm 13mm 18mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    body.mode-present .slide {
+      display: none;
+    }
+
+    body.mode-present .slide.is-active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       4. SHARED TYPOGRAPHY & COMPONENTS
+       ========================================================================== */
+    .slide-header {
+      margin-bottom: 14px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      border: 1px solid transparent;
+    }
+
+    .eyebrow-navy   { background: var(--navy-bg);   color: var(--navy-accent);   border-color: var(--navy-accent); }
+    .eyebrow-teal   { background: var(--teal-bg);   color: var(--teal-accent);   border-color: var(--teal-accent); }
+    .eyebrow-rose   { background: var(--rose-bg);   color: var(--rose-accent);   border-color: var(--rose-accent); }
+    .eyebrow-amber  { background: var(--amber-bg);  color: var(--amber-accent);  border-color: var(--amber-accent); }
+    .eyebrow-indigo { background: var(--indigo-bg); color: var(--indigo-accent); border-color: var(--indigo-accent); }
+
+    h1 {
+      font-size: 46px;
+      line-height: 1.15;
+      font-weight: 800;
+      color: var(--ink-primary);
+      margin: 0 0 16px 0;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 30px;
+      line-height: 1.22;
+      font-weight: 800;
+      color: var(--ink-primary);
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    h3 {
+      font-size: 18px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 0 0 10px 0;
+    }
+
+    p {
+      font-size: 16.5px;
+      line-height: 1.55;
+      color: var(--ink-body);
+      margin: 0 0 10px 0;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      margin-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .page-num {
+      font-variant-numeric: tabular-nums;
+      color: var(--navy-accent);
+      font-weight: 700;
+    }
+
+    /* Layout Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .grid-2-weighted {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    /* Cards & Semantic Callouts */
+    .card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .card-navy   { background: var(--navy-bg);   border-color: var(--navy-accent); }
+    .card-teal   { background: var(--teal-bg);   border-color: var(--teal-accent); }
+    .card-rose   { background: var(--rose-bg);   border-color: var(--rose-accent); }
+    .card-amber  { background: var(--amber-bg);  border-color: var(--amber-accent); }
+    .card-indigo { background: var(--indigo-bg); border-color: var(--indigo-accent); }
+
+    .card-title-navy   { color: var(--navy-accent); }
+    .card-title-teal   { color: var(--teal-accent); }
+    .card-title-rose   { color: var(--rose-accent); }
+    .card-title-amber  { color: var(--amber-accent); }
+    .card-title-indigo { color: var(--indigo-accent); }
+
+    .bullet-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--navy-accent);
+    }
+
+    .bullet-teal li::before   { background: var(--teal-accent); }
+    .bullet-rose li::before   { background: var(--rose-accent); }
+    .bullet-amber li::before  { background: var(--amber-accent); }
+    .bullet-indigo li::before { background: var(--indigo-accent); }
+
+    /* Simple Idea Quote Banner */
+    .simple-idea {
+      border-left: 6px solid var(--navy-accent);
+      background: var(--navy-bg);
+      border-radius: 0 12px 12px 0;
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .simple-idea.idea-teal   { border-left-color: var(--teal-accent);   background: var(--teal-bg); }
+    .simple-idea.idea-rose   { border-left-color: var(--rose-accent);   background: var(--rose-bg); }
+    .simple-idea.idea-amber  { border-left-color: var(--amber-accent);  background: var(--amber-bg); }
+    .simple-idea.idea-indigo { border-left-color: var(--indigo-accent); background: var(--indigo-bg); }
+
+    .idea-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .idea-quote {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    /* Cover Specifics */
+    .cover-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 6mm;
+    }
+
+    .cover-subtitle {
+      font-size: 21px;
+      line-height: 1.5;
+      color: var(--ink-body);
+      max-width: 82%;
+      margin: 0 0 28px 0;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .takeaway-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      border: 1.5px solid var(--navy-accent);
+      background: var(--navy-bg);
+    }
+
+    .takeaway-pill.pill-teal   { border-color: var(--teal-accent);   background: var(--teal-bg); }
+    .takeaway-pill.pill-indigo { border-color: var(--indigo-accent); background: var(--indigo-bg); }
+
+    /* Process Flow Row */
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .flow-step {
+      flex: 1;
+      border-radius: 10px;
+      padding: 14px 14px;
+      text-align: center;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-subtle);
+      background: #F8FAFC;
+    }
+
+    .flow-step.step-fast {
+      background: var(--teal-bg);
+      border-color: var(--teal-accent);
+    }
+
+    .flow-step.step-block {
+      background: var(--rose-bg);
+      border-color: var(--rose-accent);
+    }
+
+    .flow-step.step-result {
+      background: var(--navy-bg);
+      border-color: var(--navy-accent);
+    }
+
+    .flow-arrow {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    /* Context Mini Cards */
+    .mini-card {
+      background: var(--indigo-bg);
+      border: 1.5px solid var(--indigo-accent);
+      border-radius: 10px;
+      padding: 16px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mini-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--indigo-accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    /* Action Pillar Cards */
+    .pillar-card {
+      border-radius: 12px;
+      padding: 16px 18px;
+      border: 1.5px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pillar-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pillar-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    /* Final Summary Hero Box */
+    .summary-hero {
+      background: var(--navy-bg);
+      border: 2px solid var(--navy-accent);
+      border-radius: 14px;
+      padding: 26px 28px;
+    }
+
+    .summary-hero p {
+      font-size: 22px;
+      line-height: 1.5;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    /* ==========================================================================
+       5. PRINT MEDIA RULES (STRICT 1 SLIDE PER A4 LANDSCAPE PAGE)
+       ========================================================================== */
+    @media print {
+      html, body {
+        width: 297mm;
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .deck {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+        min-height: auto !important;
+      }
+
+      .slide,
+      body.mode-present .slide,
+      body.mode-present .slide.is-active {
+        display: flex !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        transform: none !important;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .slide:last-child,
+      body.mode-present .slide:last-child {
+        break-after: auto !important;
+        page-break-after: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="mode-all">
+
+  <!-- Interactive Screen Controls (Hidden when printing) -->
+  <nav class="toolbar" aria-label="Slide controls">
+    <div class="toolbar-group">
+      <button id="btnAll" class="btn btn-active" type="button">All Slides</button>
+      <button id="btnPresent" class="btn" type="button">Presentation</button>
+    </div>
+    <div class="toolbar-divider"></div>
+    <div class="toolbar-group">
+      <button id="btnPrev" class="btn" type="button" aria-label="Previous slide">&larr; Prev</button>
+      <span id="slideCounter" class="slide-counter">01 / 08</span>
+      <button id="btnNext" class="btn" type="button" aria-label="Next slide">Next &rarr;</button>
+    </div>
+    <div class="toolbar-divider"></div>
+    <button id="btnPrint" class="btn btn-primary" type="button">Print / Save as PDF</button>
+  </nav>
+
+  <main class="deck" id="deck">
+
+    <!-- ====================================================================
+         SLIDE 01: COVER
+         ==================================================================== -->
+    <section class="slide is-active" data-slide="1">
+      <div class="cover-wrap">
+        <div>
+          <span class="eyebrow eyebrow-navy">Easy English for British Readers</span>
+        </div>
+        <h1>Five Key Points About<br />AI and Productivity</h1>
+        <p class="cover-subtitle">
+          Why modern Generative AI has not yet triggered a rapid rise in national productivity &mdash; and what organisations must do to unlock real economic gains.
+        </p>
+
+        <div class="pill-row">
+          <div class="takeaway-pill">1. Context Over Prompts</div>
+          <div class="takeaway-pill pill-teal">2. From Chatbots to AI Agents</div>
+          <div class="takeaway-pill pill-indigo">3. Organisational Change</div>
+        </div>
+
+        <div class="simple-idea" style="max-width: 86%;">
+          <span class="idea-label">Core Theme</span>
+          <p class="idea-quote">AI intelligence and economic productivity are not the same thing.</p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Five Key Points About AI and Productivity</span>
+        <span class="page-num">01 / 08</span>
+      </footer>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 02: BACKGROUND
+         ==================================================================== -->
+    <section class="slide" data-slide="2">
+      <header class="slide-header">
+        <span class="eyebrow eyebrow-teal">Background</span>
+        <h2>Why are people surprised?</h2>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2-weighted">
+          <div class="card card-teal">
+            <h3 class="card-title-teal">What Modern Generative AI Can Already Do</h3>
+            <p style="margin-bottom: 14px;">
+              Tools such as <strong>ChatGPT, Claude, Gemini, and Copilot</strong> now perform tasks once considered very difficult:
+            </p>
+            <ul class="bullet-list bullet-teal">
+              <li>Answer university-level questions</li>
+              <li>Write computer programs</li>
+              <li>Summarise large documents</li>
+              <li>Help with legal and medical knowledge</li>
+              <li>Solve some advanced mathematical problems</li>
+            </ul>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div class="card card-amber" style="flex: 1; justify-content: center;">
+              <span class="idea-label" style="color: var(--amber-accent); margin-bottom: 8px;">The Big Question</span>
+              <p style="font-size: 20px; font-weight: 700; color: var(--ink-primary); line-height: 1.4;">
+                &ldquo;If AI is so intelligent, why is national productivity not rising very quickly?&rdquo;
+              </p>
+            </div>
+
+            <div class="card card-navy" style="flex: 1; justify-content: center;">
+              <span class="idea-label" style="color: var(--navy-accent); margin-bottom: 8px;">The Short Answer</span>
+              <p style="font-size: 19px; font-weight: 700; color: var(--ink-primary); line-height: 1.4;">
+                AI intelligence and economic productivity are not the same thing.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Five Key Points About AI and Productivity</span>
+        <span class="page-num">02 / 08</span>
+      </footer>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 03: POINT 1
+         ==================================================================== -->
+    <section class="slide" data-slide="3">
+      <header class="slide-header">
+        <span class="eyebrow eyebrow-rose">Key Point 01</span>
+        <h2>Better AI does not automatically mean higher productivity</h2>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card card-rose">
+            <h3 class="card-title-rose">Common Assumption</h3>
+            <p style="font-size: 22px; font-weight: 800; color: var(--ink-primary); margin: 10px 0 12px 0;">
+              Better AI = Better productivity
+            </p>
+            <p>
+              In reality, businesses are much more complicated. Even if a company uses AI to write code <strong>twice as fast</strong>, overall delivery still depends on every other step.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title-navy">What Still Delays Projects</h3>
+            <ul class="bullet-list">
+              <li>Meetings</li>
+              <li>Approvals</li>
+              <li>Regulations</li>
+              <li>Management decisions</li>
+            </ul>
+            <p style="margin-top: 12px; font-weight: 600; color: var(--ink-primary);">
+              The slowest part of the process often limits the whole organisation.
+            </p>
+          </div>
+        </div>
+
+        <div class="flow-row" aria-label="Bottleneck flow">
+          <div class="flow-step step-fast">AI Writes Code 2&times; Faster</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step step-block">Meetings &amp; Approvals</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step step-block">Regulations &amp; Decisions</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step step-result">Whole Organisation Slows Down</div>
+        </div>
+
+        <div class="simple-idea idea-amber">
+          <span class="idea-label">Simple Idea</span>
+          <p class="idea-quote">&ldquo;A faster engine does not help if the road is blocked.&rdquo;</p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Five Key Points About AI and Productivity</span>
+        <span class="page-num">03 / 08</span>
+      </footer>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 04: POINT 2
+         ==================================================================== -->
+    <section class="slide" data-slide="4">
+      <header class="slide-header">
+        <span class="eyebrow eyebrow-indigo">Key Point 02</span>
+        <h2>The biggest challenge is no longer the prompt</h2>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card" style="background: #F8FAFC;">
+            <span class="idea-label" style="margin-bottom: 6px;">Early Days of ChatGPT</span>
+            <h3>Focus: Writing Better Prompts</h3>
+            <p>Users spent most of their effort trying to phrase instructions carefully to get useful answers.</p>
+          </div>
+
+          <div class="card card-indigo">
+            <span class="idea-label" style="color: var(--indigo-accent); margin-bottom: 6px;">Today&rsquo;s Smarter Models</span>
+            <h3 class="card-title-indigo">Bigger Problem: Context</h3>
+            <p>AI may know the world, but it does <strong>not</strong> automatically know your organisation.</p>
+          </div>
+        </div>
+
+        <div>
+          <p style="font-weight: 700; color: var(--ink-primary); margin-bottom: 10px;">What organisational context includes:</p>
+          <div class="grid-5">
+            <div class="mini-card">
+              <div class="mini-num">1</div>
+              <div class="mini-text">Company rules</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-num">2</div>
+              <div class="mini-text">Company vocabulary</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-num">3</div>
+              <div class="mini-text">Business procedures</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-num">4</div>
+              <div class="mini-text">Past decisions</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-num">5</div>
+              <div class="mini-text">Specialist knowledge</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="simple-idea idea-teal">
+          <span class="idea-label">Simple Idea</span>
+          <p class="idea-quote">&ldquo;AI needs the company&rsquo;s knowledge before it can do the company&rsquo;s work.&rdquo;</p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Five Key Points About AI and Productivity</span>
+        <span class="page-num">04 / 08</span>
+      </footer>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 05: POINT 3
+         ==================================================================== -->
+    <section class="slide" data-slide="5">
+      <header class="slide-header">
+        <span class="eyebrow eyebrow-amber">Key Point 03</span>
+        <h2>Hidden knowledge is a major barrier</h2>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card card-amber">
+            <h3 class="card-title-amber">Where Unwritten Knowledge Lives</h3>
+            <p style="margin-bottom: 14px;">Many businesses rely on crucial information that is never written down. It exists:</p>
+            <ul class="bullet-list bullet-amber">
+              <li>In employees&rsquo; heads</li>
+              <li>In old emails</li>
+              <li>In meetings</li>
+              <li>In informal conversations</li>
+            </ul>
+          </div>
+
+          <div class="card card-navy">
+            <h3 class="card-title-navy">The Automation Gap</h3>
+            <p style="font-size: 18px; font-weight: 700; color: var(--ink-primary); margin-bottom: 12px;">
+              Humans understand this information naturally. AI cannot.
+            </p>
+            <p>
+              Before AI can automate a process, organisations often need to do the foundational work of <strong>organising and documenting</strong> their knowledge clearly.
+            </p>
+          </div>
+        </div>
+
+        <div class="simple-idea idea-rose">
+          <span class="idea-label">Simple Idea</span>
+          <p class="idea-quote">&ldquo;If people cannot clearly explain the process, AI cannot automate it.&rdquo;</p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Five Key Points About AI and Productivity</span>
+        <span class="page-num">05 / 08</span>
+      </footer>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 06: POINT 4
+         ==================================================================== -->
+    <section class="slide" data-slide="6">
+      <header class="slide-header">
+        <span class="eyebrow eyebrow-teal">Key Point 04</span>
+        <h2>AI Agents will become more important</h2>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card" style="background: #F8FAFC; justify-content: space-between;">
+            <div>
+              <span class="idea-label" style="margin-bottom: 6px; display: block;">Yesterday &amp; Today</span>
+              <h3>Simple Chatbot</h3>
+              <p style="font-size: 18px; color: var(--ink-primary); font-weight: 600; margin-top: 12px;">
+                A chatbot only answers questions.
+              </p>
+              <p style="margin-top: 12px;">
+                Helpful for quick drafts or ideas, but humans still have to carry out every step of the actual work.
+              </p>
+            </div>
+            <div style="padding-top: 12px; border-top: 1px solid var(--border-subtle); font-size: 14px; font-weight: 700; color: var(--ink-muted);">
+              Role: Conversational assistant
+            </div>
+          </div>
+
+          <div class="card card-teal" style="justify-content: space-between;">
+            <div>
+              <span class="idea-label" style="color: var(--teal-accent); margin-bottom: 6px; display: block;">The Next Wave</span>
+              <h3 class="card-title-teal">AI Agent</h3>
+              <ul class="bullet-list bullet-teal" style="margin-top: 10px;">
+                <li>Search for information</li>
+                <li>Read documents</li>
+                <li>Create reports</li>
+                <li>Run software tools</li>
+                <li>Check its own work</li>
+              </ul>
+            </div>
+            <div style="padding-top: 12px; margin-top: 10px; border-top: 1px solid rgba(15, 118, 110, 0.25); font-size: 14px; font-weight: 700; color: var(--teal-accent);">
+              Expected to have a much bigger economic impact than simple chatbots
+            </div>
+          </div>
+        </div>
+
+        <div class="simple-idea idea-indigo">
+          <span class="idea-label">Simple Idea</span>
+          <p class="idea-quote">&ldquo;The future is not AI that talks. The future is AI that works.&rdquo;</p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Five Key Points About AI and Productivity</span>
+        <span class="page-num">06 / 08</span>
+      </footer>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 07: POINT 5
+         ==================================================================== -->
+    <section class="slide" data-slide="7">
+      <header class="slide-header">
+        <span class="eyebrow eyebrow-navy">Key Point 05</span>
+        <h2>The real AI revolution is organisational change</h2>
+      </header>
+
+      <div class="slide-body">
+        <p style="font-size: 17.5px; color: var(--ink-primary); font-weight: 500;">
+          The biggest benefit from AI may not come from smarter models &mdash; it may come from <strong>companies changing how they work</strong>. The challenge is becoming less about technology and more about management.
+        </p>
+
+        <div class="grid-4">
+          <div class="pillar-card card-navy">
+            <div class="pillar-badge" style="background: var(--navy-accent);">1</div>
+            <p class="pillar-text">Organise their knowledge</p>
+          </div>
+
+          <div class="pillar-card card-teal">
+            <div class="pillar-badge" style="background: var(--teal-accent);">2</div>
+            <p class="pillar-text">Improve workflows</p>
+          </div>
+
+          <div class="pillar-card card-indigo">
+            <div class="pillar-badge" style="background: var(--indigo-accent);">3</div>
+            <p class="pillar-text">Redesign business processes</p>
+          </div>
+
+          <div class="pillar-card card-amber">
+            <div class="pillar-badge" style="background: var(--amber-accent);">4</div>
+            <p class="pillar-text">Connect AI to daily work</p>
+          </div>
+        </div>
+
+        <div class="simple-idea">
+          <span class="idea-label">Simple Idea</span>
+          <p class="idea-quote">&ldquo;The limiting factor is no longer the AI. It is how quickly people and organisations can adapt.&rdquo;</p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Five Key Points About AI and Productivity</span>
+        <span class="page-num">07 / 08</span>
+      </footer>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 08: FINAL TAKEAWAY (ONE-SENTENCE SUMMARY)
+         ==================================================================== -->
+    <section class="slide" data-slide="8">
+      <header class="slide-header">
+        <span class="eyebrow eyebrow-navy">Final Takeaway</span>
+        <h2>One-Sentence Summary</h2>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card card-amber">
+            <span class="idea-label" style="color: var(--amber-accent); margin-bottom: 6px;">Step 1</span>
+            <h3 class="card-title-amber">Organise Knowledge</h3>
+            <p style="font-size: 15px;">Turn unwritten company rules, procedures, and decisions into clear context.</p>
+          </div>
+
+          <div class="card card-indigo">
+            <span class="idea-label" style="color: var(--indigo-accent); margin-bottom: 6px;">Step 2</span>
+            <h3 class="card-title-indigo">Redesign Processes</h3>
+            <p style="font-size: 15px;">Remove organisational bottlenecks and adapt workflows for the AI era.</p>
+          </div>
+
+          <div class="card card-teal">
+            <span class="idea-label" style="color: var(--teal-accent); margin-bottom: 6px;">Step 3</span>
+            <h3 class="card-title-teal">Work with AI Agents</h3>
+            <p style="font-size: 15px;">Move beyond simple chatbots to AI tools that actively execute and check work.</p>
+          </div>
+        </div>
+
+        <div class="summary-hero">
+          <span class="idea-label" style="color: var(--navy-accent); display: block; margin-bottom: 10px;">The Core Message</span>
+          <p>
+            Generative AI is becoming extremely powerful, but large productivity gains will only appear when organisations organise their knowledge, redesign their processes, and learn how to work effectively with AI Agents.
+          </p>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>Five Key Points About AI and Productivity</span>
+        <span class="page-num">08 / 08</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let currentIndex = 0;
+
+      const body = document.body;
+      const btnAll = document.getElementById('btnAll');
+      const btnPresent = document.getElementById('btnPresent');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnPrint = document.getElementById('btnPrint');
+      const counter = document.getElementById('slideCounter');
+
+      function pad(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function updateUI() {
+        slides.forEach((slide, idx) => {
+          slide.classList.toggle('is-active', idx === currentIndex);
+        });
+        counter.textContent = pad(currentIndex + 1) + ' / ' + pad(total);
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.disabled = currentIndex === total - 1;
+      }
+
+      function setMode(mode) {
+        if (mode === 'present') {
+          body.classList.remove('mode-all');
+          body.classList.add('mode-present');
+          btnPresent.classList.add('btn-active');
+          btnAll.classList.remove('btn-active');
+        } else {
+          body.classList.remove('mode-present');
+          body.classList.add('mode-all');
+          btnAll.classList.add('btn-active');
+          btnPresent.classList.remove('btn-active');
+        }
+        updateUI();
+      }
+
+      function goTo(index) {
+        if (index < 0 || index >= total) return;
+        currentIndex = index;
+        updateUI();
+        if (body.classList.contains('mode-all')) {
+          slides[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      btnAll.addEventListener('click', () => setMode('all'));
+      btnPresent.addEventListener('click', () => setMode('present'));
+      btnPrev.addEventListener('click', () => goTo(currentIndex - 1));
+      btnNext.addEventListener('click', () => goTo(currentIndex + 1));
+      btnPrint.addEventListener('click', () => window.print());
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          if (body.classList.contains('mode-present')) {
+            e.preventDefault();
+          }
+          goTo(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft') {
+          if (body.classList.contains('mode-present')) {
+            e.preventDefault();
+          }
+          goTo(currentIndex - 1);
+        }
+      });
+
+      // Keep counter in sync when scrolling in All Slides mode
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!body.classList.contains('mode-all')) return;
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const idx = slides.indexOf(entry.target);
+              if (idx !== -1) {
+                currentIndex = idx;
+                counter.textContent = pad(currentIndex + 1) + ' / ' + pad(total);
+                btnPrev.disabled = currentIndex === 0;
+                btnNext.disabled = currentIndex === total - 1;
+              }
+            }
+          });
+        },
+        { threshold: 0.55 }
+      );
+
+      slides.forEach((s) => observer.observe(s));
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

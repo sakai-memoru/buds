@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Japan’s Possible Advantage in the Age of Physical AI</title>
+  <style>
+    /* ==========================================================================
+       1. PRINT & PAGE SETUP (STRICT A4 LANDSCAPE)
+       ========================================================================== */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-canvas: #FFFFFF;
+      --bg-screen: #E2E8F0;
+      --ink-primary: #0F172A;
+      --ink-body: #334155;
+      --ink-muted: #475569;
+      --border-subtle: #CBD5E1;
+      --border-light: #E2E8F0;
+
+      /* Semantic Pastel Accents */
+      --navy-bg: #EFF6FF;
+      --navy-accent: #1E3A8A;
+
+      --teal-bg: #F0FDFA;
+      --teal-accent: #0F766E;
+
+      --rose-bg: #FEF2F2;
+      --rose-accent: #B91C1C;
+
+      --amber-bg: #FFFBEB;
+      --amber-accent: #B45309;
+
+      --indigo-bg: #EEF2FF;
+      --indigo-accent: #4338CA;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background-color: var(--bg-screen);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. SCREEN LAYOUT & VIEW MODES
+       ========================================================================== */
+    body.mode-present {
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 64px; /* space for floating toolbar */
+    }
+
+    body.mode-all {
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 32px 20px 96px 20px;
+    }
+
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      width: 100%;
+    }
+
+    body.mode-present .deck {
+      gap: 0;
+      height: 100%;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       3. SLIDE CONTAINER (EXACT 297mm x 210mm A4 LANDSCAPE)
+       ========================================================================== */
+    .slide {
+      width: 297mm;
+      height: 210mm;
+      background-color: var(--bg-canvas);
+      border-left: 8px solid var(--navy-accent);
+      padding: 15mm 20mm 13mm 20mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.08);
+      transform-origin: center center;
+    }
+
+    /* Presentation mode: hide inactive slides */
+    body.mode-present .slide {
+      display: none;
+    }
+
+    body.mode-present .slide.is-active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       4. TYPOGRAPHY & COMMON HEADER / FOOTER
+       ========================================================================== */
+    .slide-header {
+      margin-bottom: 10px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--navy-accent);
+      margin-bottom: 6px;
+    }
+
+    .slide-title {
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--ink-primary);
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border-light);
+      padding-top: 10px;
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .footer-page {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy-accent);
+    }
+
+    p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink-body);
+    }
+
+    strong {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .source-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       5. SEMANTIC PASTEL CARDS, PILLS & UTILITIES
+       ========================================================================== */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1.5px solid transparent;
+    }
+
+    .pill-navy { background: var(--navy-bg); border-color: var(--navy-accent); color: var(--navy-accent); }
+    .pill-teal { background: var(--teal-bg); border-color: var(--teal-accent); color: var(--teal-accent); }
+    .pill-indigo { background: var(--indigo-bg); border-color: var(--indigo-accent); color: var(--indigo-accent); }
+
+    .card {
+      border-radius: 10px;
+      padding: 16px 18px;
+      border: 1.5px solid var(--border-subtle);
+      background: #FFFFFF;
+    }
+
+    .card-navy { background: var(--navy-bg); border-color: var(--navy-accent); }
+    .card-teal { background: var(--teal-bg); border-color: var(--teal-accent); }
+    .card-rose { background: var(--rose-bg); border-color: var(--rose-accent); }
+    .card-amber { background: var(--amber-bg); border-color: var(--amber-accent); }
+    .card-indigo { background: var(--indigo-bg); border-color: var(--indigo-accent); }
+
+    .card-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .label-navy { color: var(--navy-accent); }
+    .label-teal { color: var(--teal-accent); }
+    .label-rose { color: var(--rose-accent); }
+    .label-amber { color: var(--amber-accent); }
+    .label-indigo { color: var(--indigo-accent); }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 0 0 6px 0;
+    }
+
+    .quote-text {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--ink-primary);
+      font-style: italic;
+    }
+
+    /* Grid Helpers */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .grid-2-weighted {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ==========================================================================
+       6. SLIDE-SPECIFIC VISUAL COMPONENTS
+       ========================================================================== */
+    /* Cover Slide */
+    .cover-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 20px;
+      padding: 12px 0;
+    }
+
+    .cover-title {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      margin: 0;
+      max-width: 92%;
+    }
+
+    .cover-subtitle {
+      font-size: 20px;
+      line-height: 1.5;
+      color: var(--ink-body);
+      max-width: 85%;
+    }
+
+    .cover-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .cover-meta {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding-top: 12px;
+      border-top: 2px solid var(--navy-accent);
+      min-width: 180px;
+    }
+
+    /* Stat Display */
+    .stat-big {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    /* Horizontal Process Flow (Slide 3) */
+    .flow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 12px 14px;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+
+    .flow-step {
+      flex: 1;
+      text-align: center;
+      padding: 10px 8px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--navy-accent);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .flow-step.step-accent {
+      background: var(--teal-bg);
+      border-color: var(--teal-accent);
+      color: var(--teal-accent);
+    }
+
+    .flow-arrow {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy-accent);
+      flex-shrink: 0;
+    }
+
+    /* Robot Data List (Slide 4) */
+    .rank-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #FFFFFF;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      font-size: 14px;
+      color: var(--ink-primary);
+    }
+
+    .rank-badge {
+      font-weight: 800;
+      font-size: 13px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--navy-bg);
+      color: var(--navy-accent);
+    }
+
+    /* 2x2 Engineer Grid (Slide 5) */
+    .eng-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-subtle);
+      border-left: 4px solid var(--navy-accent);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .eng-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--navy-bg);
+      color: var(--navy-accent);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Domain Badges (Slide 7) */
+    .domain-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .domain-badge {
+      padding: 8px 12px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* Feedback Loop (Slide 7) */
+    .loop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .loop-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--navy-accent);
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .loop-step.loop-highlight {
+      background: var(--teal-bg);
+      border-color: var(--teal-accent);
+    }
+
+    .loop-idx {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--navy-accent);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .loop-step.loop-highlight .loop-idx {
+      background: var(--teal-accent);
+    }
+
+    /* Equation Visual (Slide 8) */
+    .eq-container {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px 16px;
+    }
+
+    .eq-chip {
+      padding: 9px 14px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--indigo-accent);
+      border-radius: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .eq-op {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--indigo-accent);
+    }
+
+    .eq-result {
+      padding: 11px 20px;
+      background: var(--navy-accent);
+      color: #FFFFFF;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    /* 5-Step Verification Flow (Slide 9) */
+    .verify-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .verify-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--navy-accent);
+      border-radius: 8px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .verify-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy-accent);
+      background: var(--navy-bg);
+      padding: 2px 8px;
+      border-radius: 4px;
+      align-self: flex-start;
+    }
+
+    .verify-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.35;
+    }
+
+    /* 4-Stage Progression (Slide 10) */
+    .stage-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .stage-card {
+      flex: 1;
+      border-radius: 10px;
+      padding: 16px 14px;
+      border: 1.5px solid transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stage-arrow {
+      display: flex;
+      align-items: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       7. FLOATING INTERACTIVE TOOLBAR (HIDDEN IN PRINT)
+       ========================================================================== */
+    .toolbar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #FFFFFF;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(8px);
+      font-size: 13px;
+    }
+
+    .toolbar button {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toolbar button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .toolbar button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .toolbar button.btn-primary {
+      background: #2563EB;
+      border-color: #3B82F6;
+    }
+
+    .toolbar button.btn-primary:hover {
+      background: #1D4ED8;
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .slide-counter {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      min-width: 54px;
+      text-align: center;
+      color: #E2E8F0;
+    }
+
+    /* ==========================================================================
+       8. PRINT MEDIA RULES (EXACT A4 LANDSCAPE, ALL SLIDES VISIBLE)
+       ========================================================================== */
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        height: auto !important;
+        width: auto !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .deck {
+        display: block !important;
+        gap: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .slide {
+        display: flex !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        transform: none !important;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body class="mode-present">
+
+  <main class="deck" id="deck">
+
+    <!-- ======================================================================
+         SLIDE 01 / 12 — COVER
+         ====================================================================== -->
+    <section class="slide is-active" data-slide="1">
+      <div class="slide-body">
+        <div class="cover-wrap">
+          <span class="pill pill-navy">AI STRATEGY &amp; INDUSTRIAL PERSPECTIVE</span>
+          <h1 class="cover-title">Japan’s Possible Advantage in the Age of Physical AI</h1>
+          <p class="cover-subtitle">
+            Why the next phase of artificial intelligence shifts competition from raw model scale to real-world industrial domain depth.
+          </p>
+          <div class="cover-pills">
+            <span class="pill pill-navy">Beyond LLM Scale</span>
+            <span class="pill pill-teal">Tacit Industrial Knowledge</span>
+            <span class="pill pill-indigo">Real-World Feedback Loops</span>
+          </div>
+          <div class="cover-meta">December 2026</div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Japan’s Possible Advantage in the Age of Physical AI</span>
+        <span class="footer-page">01 / 12</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 02 / 12 — 1. THE AI RACE IS NOT ONLY ABOUT BUILDING BIGGER LLMS
+         ====================================================================== -->
+    <section class="slide" data-slide="2">
+      <header class="slide-header">
+        <div class="eyebrow">Section 01</div>
+        <h2 class="slide-title">1. The AI Race Is Not Only About Building Bigger LLMs</h2>
+      </header>
+      <div class="slide-body">
+        <div class="grid-2-weighted">
+          <div class="stack">
+            <div class="card">
+              <p>
+                The United States holds a major advantage in Large Language Models (LLMs). Training and operating frontier AI demands massive computing infrastructure: <strong>GPUs, memory, storage, data centres, cooling systems, and electricity</strong>.
+              </p>
+            </div>
+            <div class="card card-amber">
+              <span class="card-label label-amber">Global Energy Demand</span>
+              <div class="stat-big">~945 TWh by 2030</div>
+              <p>
+                The International Energy Agency (IEA, 2025) estimated global electricity consumption by data centres could more than double, driven primarily by AI.
+              </p>
+              <div class="source-note">Source: iea.org</div>
+            </div>
+          </div>
+
+          <div class="stack" style="justify-content: center;">
+            <div class="card card-rose">
+              <span class="card-label label-rose">The Harder Question</span>
+              <p class="quote-text">
+                “Can Japan build a bigger general-purpose AI model than American companies?”
+              </p>
+            </div>
+            <div class="card card-teal">
+              <span class="card-label label-teal">The Better Question</span>
+              <p class="quote-text" style="margin-bottom: 10px;">
+                “Where can Japan use existing AI models better than other countries?”
+              </p>
+              <p><strong>→ That leads directly to Physical AI.</strong></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Japan’s Possible Advantage in the Age of Physical AI</span>
+        <span class="footer-page">02 / 12</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 03 / 12 — 2. WHAT IS PHYSICAL AI?
+         ====================================================================== -->
+    <section class="slide" data-slide="3">
+      <header class="slide-header">
+        <div class="eyebrow">Section 02</div>
+        <h2 class="slide-title">2. What Is Physical AI?</h2>
+      </header>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card card-navy">
+            <span class="card-label label-navy">Ordinary Generative AI</span>
+            <p>
+              Operates primarily in a digital world. <strong>Input:</strong> text, images, or code → <strong>Output:</strong> another digital artefact.
+            </p>
+          </div>
+          <div class="card card-teal">
+            <span class="card-label label-teal">Physical AI</span>
+            <p>
+              Connects AI to machines operating in the real world using cameras, LiDAR, touch sensors, and motion sensors — including <strong>VLA (Vision-Language-Action)</strong> models.
+            </p>
+          </div>
+        </div>
+
+        <div class="flow-row" aria-label="Physical AI Feedback Loop">
+          <div class="flow-step">Observe</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">Understand</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">Decide</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step step-accent">Act</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">Observe Result</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step step-accent">Learn</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-rose">
+            <span class="card-label label-rose">Old Question</span>
+            <p class="quote-text">“Can the AI produce a good answer?”</p>
+          </div>
+          <div class="card card-indigo">
+            <span class="card-label label-indigo">New Engineering Challenge</span>
+            <p class="quote-text">“Can the AI make a machine perform the correct physical action, reliably and safely?”</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Japan’s Possible Advantage in the Age of Physical AI</span>
+        <span class="footer-page">03 / 12</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 04 / 12 — 3. WHY COULD THIS MATTER TO JAPAN?
+         ====================================================================== -->
+    <section class="slide" data-slide="4">
+      <header class="slide-header">
+        <div class="eyebrow">Section 03</div>
+        <h2 class="slide-title">3. Why Could This Matter to Japan?</h2>
+      </header>
+      <div class="slide-body">
+        <div class="grid-2-weighted">
+          <div class="stack">
+            <div class="card">
+              <p>
+                Think of Japan not primarily as a software or internet superpower, but as a leading <strong>industrial and manufacturing economy</strong> with deep roots in factory automation, industrial robots, precision machinery, sensors, and manufacturing equipment.
+              </p>
+            </div>
+            <div class="card card-navy">
+              <span class="card-label label-navy">2025 Global Industrial Robot Installations (IFR)</span>
+              <p>Over <strong>600,000</strong> industrial robots were installed worldwide:</p>
+              <ul class="rank-list">
+                <li class="rank-item">
+                  <span><strong>China:</strong> 354,000 installations (<strong>59%</strong> of global total)</span>
+                  <span class="rank-badge">#1</span>
+                </li>
+                <li class="rank-item">
+                  <span><strong>United States:</strong> Second-largest market globally</span>
+                  <span class="rank-badge">#2</span>
+                </li>
+                <li class="rank-item">
+                  <span><strong>Japan:</strong> 36,219 installations</span>
+                  <span class="rank-badge">#3</span>
+                </li>
+              </ul>
+              <div class="source-note">Source: ifr.org</div>
+            </div>
+          </div>
+
+          <div class="stack" style="justify-content: center;">
+            <div class="card card-rose">
+              <span class="card-label label-rose">Too Simple</span>
+              <p class="quote-text">
+                “Japan dominates robotics, therefore Japan will dominate Physical AI.”
+              </p>
+            </div>
+            <div class="card card-teal">
+              <span class="card-label label-teal">The Real Advantage</span>
+              <p class="quote-text">
+                “Japan already has a substantial industrial ecosystem in which Physical AI can be developed and applied.”
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Japan’s Possible Advantage in the Age of Physical AI</span>
+        <span class="footer-page">04 / 12</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 05 / 12 — 4. BRITAIN'S INDUSTRIAL HISTORY PROVIDES A USEFUL COMPARISON
+         ====================================================================== -->
+    <section class="slide" data-slide="5">
+      <header class="slide-header">
+        <div class="eyebrow">Section 04</div>
+        <h2 class="slide-title">4. Britain’s Industrial History Provides a Useful Comparison</h2>
+      </header>
+      <div class="slide-body">
+        <div class="card card-indigo">
+          <p>
+            Companies such as <strong>Rolls-Royce</strong> and British engineering industries show that competitive advantage comes not merely from knowing mathematics, physics, or software — it comes from <strong>understanding how a complex physical system behaves in the real world</strong>.
+          </p>
+        </div>
+
+        <div>
+          <span class="card-label label-navy" style="margin-bottom: 8px;">What an Experienced Japanese Factory Engineer Recognises</span>
+          <div class="grid-2" style="gap: 12px;">
+            <div class="eng-card">
+              <span class="eng-num">1</span>
+              <p>A particular vibration suggests an emerging problem</p>
+            </div>
+            <div class="eng-card">
+              <span class="eng-num">2</span>
+              <p>A component requires slightly different handling</p>
+            </div>
+            <div class="eng-card">
+              <span class="eng-num">3</span>
+              <p>A specific movement is likely to produce a defect</p>
+            </div>
+            <div class="eng-card">
+              <span class="eng-num">4</span>
+              <p>A machine behaves differently under slightly altered conditions</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-amber">
+          <span class="card-label label-amber">Tacit Knowledge</span>
+          <p>
+            Much of this expertise lives in <strong>people, machinery, production processes, and organisations</strong> rather than neatly written on a website. In the AI era, that distinction becomes critical.
+          </p>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Japan’s Possible Advantage in the Age of Physical AI</span>
+        <span class="footer-page">05 / 12</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 06 / 12 — 5. LLMS LEARN EXPLICIT KNOWLEDGE; PHYSICAL AI LEARNS THE PHYSICAL WORLD
+         ====================================================================== -->
+    <section class="slide" data-slide="6">
+      <header class="slide-header">
+        <div class="eyebrow">Section 05</div>
+        <h2 class="slide-title">5. LLMs Learn Explicit Knowledge; Physical AI Learns the Physical World</h2>
+      </header>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="stack">
+            <div class="card">
+              <p>
+                LLMs learn from vast quantities of digitally available text, but not everything humans know is written down.
+              </p>
+            </div>
+            <div class="card card-amber">
+              <span class="card-label label-amber">Skilled Technician</span>
+              <p class="quote-text" style="margin-bottom: 8px;">
+                “Something about this machine doesn’t sound right.”
+              </p>
+              <p>
+                Subtle signals of vibration, sound, temperature, and timing never converted into words.
+              </p>
+            </div>
+            <div class="card">
+              <p>
+                Physical AI captures this knowledge through <strong>sensors, images, machine states, and demonstrations of physical actions</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div class="stack" style="justify-content: center;">
+            <div class="card card-teal">
+              <span class="card-label label-teal">Japanese Example — Telexistence</span>
+              <div class="stat-big">30,000+ Hours</div>
+              <p>
+                Reportedly accumulated more than 30,000 hours of robot-operation data, built partly through human intervention and live operation.
+              </p>
+              <div class="source-note">Source: mugenlabo-magazine.kddi.com</div>
+            </div>
+            <div class="card card-navy">
+              <span class="card-label label-navy">Core Insight</span>
+              <p class="quote-text">
+                “A factory, warehouse or shop can become not only a place where AI is used, but also a place where AI learns.”
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Japan’s Possible Advantage in the Age of Physical AI</span>
+        <span class="footer-page">06 / 12</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 07 / 12 — 6. THE REAL ASSET MAY THEREFORE BE THE "DOMAIN"
+         ====================================================================== -->
+    <section class="slide" data-slide="7">
+      <header class="slide-header">
+        <div class="eyebrow">Section 06</div>
+        <h2 class="slide-title">6. The Real Asset May Therefore Be the “Domain”</h2>
+      </header>
+      <div class="slide-body">
+        <div class="card card-navy" style="padding: 12px 18px;">
+          <p style="text-align: center; font-size: 16px;">
+            From <strong>“Who has the biggest model?”</strong> &nbsp;→&nbsp; To <strong>“Who understands a particular domain most deeply?”</strong>
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-label label-navy">Key Industrial Domains</span>
+            <div class="domain-grid">
+              <div class="domain-badge">Automotive manufacturing</div>
+              <div class="domain-badge">Industrial machinery</div>
+              <div class="domain-badge">Logistics</div>
+              <div class="domain-badge">Precision engineering</div>
+              <div class="domain-badge">Materials</div>
+              <div class="domain-badge">Healthcare</div>
+              <div class="domain-badge">Construction</div>
+              <div class="domain-badge">Agriculture</div>
+            </div>
+            <p style="margin-top: 10px; font-size: 14px;">
+              A general-purpose model provides broad intelligence, but an industrial system must understand its operating environment.
+            </p>
+          </div>
+
+          <div class="card" style="background: #F8FAFC;">
+            <span class="card-label label-teal">The Physical AI Feedback Loop</span>
+            <div class="loop-grid">
+              <div class="loop-step"><span class="loop-idx">1</span> Foundation Model</div>
+              <div class="loop-step loop-highlight"><span class="loop-idx">2</span> Domain Knowledge</div>
+              <div class="loop-step loop-highlight"><span class="loop-idx">3</span> Sensors &amp; Physical Data</div>
+              <div class="loop-step"><span class="loop-idx">4</span> AI Reasoning &amp; Control</div>
+              <div class="loop-step"><span class="loop-idx">5</span> Robot / Machine</div>
+              <div class="loop-step"><span class="loop-idx">6</span> Real-World Action</div>
+              <div class="loop-step loop-highlight"><span class="loop-idx">7</span> New Data</div>
+              <div class="loop-step loop-highlight"><span class="loop-idx">8</span> Continuous Learning</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-teal" style="padding: 12px 18px;">
+          <p>
+            Competitive advantage comes not only from the Foundation Model at the top, but from the <strong>feedback loop underneath it</strong>.
+          </p>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Japan’s Possible Advantage in the Age of Physical AI</span>
+        <span class="footer-page">07 / 12</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 08 / 12 — 7. JAPAN DOES NOT NECESSARILY NEED TO RECREATE EVERYTHING
+         ====================================================================== -->
+    <section class="slide" data-slide="8">
+      <header class="slide-header">
+        <div class="eyebrow">Section 07</div>
+        <h2 class="slide-title">7. Japan Does Not Necessarily Need to Recreate Everything</h2>
+      </header>
+      <div class="slide-body">
+        <div class="card">
+          <p style="font-size: 16px;">
+            Japan does not need to reproduce the entire American AI ecosystem. Assuming strong Foundation Models already exist, Japanese firms can focus resources on the layers where they possess <strong>deep domain mastery</strong>.
+          </p>
+        </div>
+
+        <div class="card card-indigo">
+          <span class="card-label label-indigo" style="text-align: center;">Value Chain Composition</span>
+          <div class="eq-container">
+            <span class="eq-chip">General AI</span>
+            <span class="eq-op">+</span>
+            <span class="eq-chip">Japanese Industrial Expertise</span>
+            <span class="eq-op">+</span>
+            <span class="eq-chip">Sensors</span>
+            <span class="eq-op">+</span>
+            <span class="eq-chip">Control Technology</span>
+            <span class="eq-op">+</span>
+            <span class="eq-chip">Machinery</span>
+            <span class="eq-op">+</span>
+            <span class="eq-chip">Production Data</span>
+            <span class="eq-op">+</span>
+            <span class="eq-chip">Safety Engineering</span>
+            <span class="eq-op">=</span>
+            <span class="eq-result">Specialised Physical AI</span>
+          </div>
+        </div>
+
+        <div class="card card-teal">
+          <span class="card-label label-teal">Strategic Principle</span>
+          <p style="font-size: 16px;">
+            A company does not need to invent every technology inside a product. It needs to understand <strong>where in the value chain it can create something particularly difficult to reproduce</strong>.
+          </p>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Japan’s Possible Advantage in the Age of Physical AI</span>
+        <span class="footer-page">08 / 12</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 09 / 12 — 8. FROM "MODEL SCALE" TO "SEARCH AND VERIFICATION"
+         ====================================================================== -->
+    <section class="slide" data-slide="9">
+      <header class="slide-header">
+        <div class="eyebrow">Section 08</div>
+        <h2 class="slide-title">8. From “Model Scale” to “Search and Verification”</h2>
+      </header>
+      <div class="slide-body">
+        <p style="font-size: 16px;">
+          A second strategic opportunity: AI usefulness depends not just on how much knowledge is stored inside a model, but on how the system operates in a <strong>verifiable loop</strong>.
+        </p>
+
+        <div class="verify-row">
+          <div class="verify-card">
+            <span class="verify-num">Step 1</span>
+            <div class="verify-text">Find relevant knowledge</div>
+          </div>
+          <div class="verify-card">
+            <span class="verify-num">Step 2</span>
+            <div class="verify-text">Combine it</div>
+          </div>
+          <div class="verify-card">
+            <span class="verify-num">Step 3</span>
+            <div class="verify-text">Propose an answer</div>
+          </div>
+          <div class="verify-card">
+            <span class="verify-num">Step 4</span>
+            <div class="verify-text">Test that answer</div>
+          </div>
+          <div class="verify-card">
+            <span class="verify-num">Step 5</span>
+            <div class="verify-text">Correct mistakes</div>
+          </div>
+        </div>
+
+        <p style="font-size: 15px;">
+          Especially impactful where outputs can be tested objectively — <strong>mathematics, software, engineering, and science</strong>.
+        </p>
+
+        <div class="grid-2">
+          <div class="card card-rose">
+            <span class="card-label label-rose">Old Focus</span>
+            <p style="font-size: 18px; font-weight: 800; color: var(--ink-primary);">Model Size</p>
+          </div>
+          <div class="card card-teal">
+            <span class="card-label label-teal">New Equation</span>
+            <p style="font-size: 16px; font-weight: 800; color: var(--ink-primary);">
+              Model + Search + Reasoning + Tools + Verification + Domain Knowledge
+            </p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Japan’s Possible Advantage in the Age of Physical AI</span>
+        <span class="footer-page">09 / 12</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 10 / 12 — 9. AI IS MOVING FROM "GENERATING" TOWARDS "ACTING"
+         ====================================================================== -->
+    <section class="slide" data-slide="10">
+      <header class="slide-header">
+        <div class="eyebrow">Section 09</div>
+        <h2 class="slide-title">9. AI Is Moving from “Generating” Towards “Acting”</h2>
+      </header>
+      <div class="slide-body">
+        <div class="card card-amber">
+          <p>
+            ChatGPT was publicly released on <strong>30 November 2022</strong>. As of <strong>December 2026</strong>, the consumer generative-AI era is only ~4 years old, yet AI’s scope has expanded rapidly.
+            <span class="source-note" style="display: inline; margin-left: 8px;">(Source: robostrategy.co)</span>
+          </p>
+        </div>
+
+        <div class="stage-row">
+          <div class="stage-card card-navy">
+            <span class="card-label label-navy">Stage 01</span>
+            <h3 class="card-title">Generative AI</h3>
+            <p class="quote-text" style="font-size: 15px;">“Create something for me.”</p>
+          </div>
+          <div class="stage-arrow">→</div>
+          <div class="stage-card card-indigo">
+            <span class="card-label label-indigo">Stage 02</span>
+            <h3 class="card-title">Reasoning AI</h3>
+            <p class="quote-text" style="font-size: 15px;">“Work out how to solve this.”</p>
+          </div>
+          <div class="stage-arrow">→</div>
+          <div class="stage-card card-amber">
+            <span class="card-label label-amber">Stage 03</span>
+            <h3 class="card-title">Agentic AI</h3>
+            <p class="quote-text" style="font-size: 15px;">“Use tools and complete this task.”</p>
+          </div>
+          <div class="stage-arrow">→</div>
+          <div class="stage-card card-teal">
+            <span class="card-label label-teal">Stage 04</span>
+            <h3 class="card-title">Physical AI</h3>
+            <p class="quote-text" style="font-size: 15px;">“Observe the real world, decide what to do and act within it.”</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <p style="font-size: 16px;">
+            The final stage creates a much closer connection between <strong>software and engineering</strong> — exactly where Japan becomes far more interesting.
+          </p>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Japan’s Possible Advantage in the Age of Physical AI</span>
+        <span class="footer-page">10 / 12</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 11 / 12 — 10. A BRITISH PERSPECTIVE: NOT SIMPLY "JAPAN VS. AMERICA"
+         ====================================================================== -->
+    <section class="slide" data-slide="11">
+      <header class="slide-header">
+        <div class="eyebrow">Section 10</div>
+        <h2 class="slide-title">10. A British Perspective: Not Simply “Japan vs. America”</h2>
+      </header>
+      <div class="slide-body">
+        <div class="card card-indigo">
+          <p>
+            The UK does not need to replicate the entire US tech industry to hold world-class capabilities in AI, life sciences, aerospace, engineering, or research. Countries can <strong>specialise</strong> across the AI stack.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card card-navy">
+            <span class="card-label label-navy">United States</span>
+            <p>
+              Exceptionally strong in <strong>Foundation Models</strong> and cloud infrastructure.
+            </p>
+          </div>
+          <div class="card card-rose">
+            <span class="card-label label-rose">China</span>
+            <p>
+              Enormous manufacturing scale and robotics market (<strong>59%</strong> of 2025 global industrial robot installations).
+            </p>
+          </div>
+          <div class="card card-teal">
+            <span class="card-label label-teal">Japan</span>
+            <p>
+              Turning accumulated industrial know-how into <strong>AI-enabled physical systems</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-rose" style="padding: 12px 16px;">
+            <span class="card-label label-rose">Not</span>
+            <p class="quote-text" style="font-size: 15px;">“Can Japan beat America and China at AI?”</p>
+          </div>
+          <div class="card card-teal" style="padding: 12px 16px;">
+            <span class="card-label label-teal">Instead</span>
+            <p class="quote-text" style="font-size: 15px;">“Which parts of the AI value chain fit Japan’s existing strengths?”</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Japan’s Possible Advantage in the Age of Physical AI</span>
+        <span class="footer-page">11 / 12</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 12 / 12 — CONCLUSION: JAPAN'S OPPORTUNITY MAY BE "DOMAIN DEPTH"
+         ====================================================================== -->
+    <section class="slide" data-slide="12">
+      <header class="slide-header">
+        <div class="eyebrow">Conclusion</div>
+        <h2 class="slide-title">Conclusion: Japan’s Opportunity May Be “Domain Depth”</h2>
+      </header>
+      <div class="slide-body">
+        <div class="card card-navy">
+          <p style="font-size: 17px; font-weight: 800; color: var(--ink-primary); line-height: 1.45;">
+            “Japan does not necessarily need to win the race for the biggest AI model. It needs to win in domains where AI meets the physical world.”
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card card-navy">
+            <span class="card-label label-navy">US Strength</span>
+            <p>Capital, computing infrastructure, and Foundation Models.</p>
+          </div>
+          <div class="card card-amber">
+            <span class="card-label label-amber">Chinese Strength</span>
+            <p>Enormous manufacturing scale, rapid deployment, and huge domestic robotics market.</p>
+          </div>
+          <div class="card card-teal">
+            <span class="card-label label-teal">Potential Japanese Strength</span>
+            <p>Deep industrial domains, machinery, robotics, sensors, precision engineering, and real-world production know-how.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-rose">
+            <span class="card-label label-rose">The Challenge</span>
+            <p style="font-size: 14.5px;">
+              Convert industrial knowledge into <strong>machine-readable data, specialised AI models, and continuous learning loops</strong> — success is not guaranteed as the US and China invest heavily in robotics too.
+            </p>
+          </div>
+          <div class="card card-indigo" style="display: flex; flex-direction: column; justify-content: center;">
+            <span class="card-label label-indigo">The Defining Competition</span>
+            <p class="quote-text" style="font-size: 17px;">
+              “Who can connect intelligence to the real world most effectively?”
+            </p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Japan’s Possible Advantage in the Age of Physical AI</span>
+        <span class="footer-page">12 / 12</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       FLOATING INTERACTIVE TOOLBAR (HIDDEN IN PRINT)
+       ======================================================================== -->
+  <nav class="toolbar" aria-label="Slide controls">
+    <button type="button" id="btnToggleMode" title="Switch between Presentation and All Slides view">
+      All Slides View
+    </button>
+    <span class="toolbar-divider"></span>
+    <button type="button" id="btnPrev" aria-label="Previous slide">← Prev</button>
+    <span class="slide-counter" id="slideCounter">1 / 12</span>
+    <button type="button" id="btnNext" aria-label="Next slide">Next →</button>
+    <span class="toolbar-divider"></span>
+    <button type="button" id="btnPrint" class="btn-primary">Print / Save as PDF</button>
+  </nav>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+      let isPresentationMode = true;
+
+      const btnToggleMode = document.getElementById('btnToggleMode');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnPrint = document.getElementById('btnPrint');
+      const slideCounter = document.getElementById('slideCounter');
+
+      /**
+       * Scales the active slide in Presentation View so the exact 297mm x 210mm
+       * A4 canvas fits cleanly inside any viewport without scrollbars.
+       * In All Slides View, scales down only if viewport is narrower than the slide.
+       */
+      function applyResponsiveScale() {
+        const activeSlide = slides[currentIndex];
+        if (!activeSlide) return;
+
+        // Measure intrinsic pixel dimensions of a 297mm x 210mm slide
+        const slideWidth = activeSlide.offsetWidth || 1122;
+        const slideHeight = activeSlide.offsetHeight || 794;
+
+        if (isPresentationMode) {
+          const availW = window.innerWidth - 40;
+          const availH = window.innerHeight - 100; // room for floating toolbar
+          const scale = Math.min(availW / slideWidth, availH / slideHeight, 1.15);
+
+          slides.forEach((s) => {
+            s.style.transform = `scale(${scale.toFixed(4)})`;
+          });
+        } else {
+          const availW = window.innerWidth - 40;
+          const scale = Math.min(availW / slideWidth, 1);
+
+          slides.forEach((s) => {
+            s.style.transform = scale < 1 ? `scale(${scale.toFixed(4)})` : 'none';
+          });
+        }
+      }
+
+      /**
+       * Updates visible slide, button states, and counter.
+       */
+      function updateView() {
+        slides.forEach((slide, idx) => {
+          slide.classList.toggle('is-active', idx === currentIndex);
+        });
+
+        slideCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+        btnPrev.disabled = !isPresentationMode || currentIndex === 0;
+        btnNext.disabled = !isPresentationMode || currentIndex === totalSlides - 1;
+
+        applyResponsiveScale();
+      }
+
+      function goToSlide(index) {
+        const clamped = Math.max(0, Math.min(totalSlides - 1, index));
+        if (clamped !== currentIndex) {
+          currentIndex = clamped;
+          updateView();
+        }
+      }
+
+      function toggleViewMode() {
+        isPresentationMode = !isPresentationMode;
+        document.body.classList.toggle('mode-present', isPresentationMode);
+        document.body.classList.toggle('mode-all', !isPresentationMode);
+        btnToggleMode.textContent = isPresentationMode ? 'All Slides View' : 'Presentation View';
+        updateView();
+      }
+
+      // Button Event Listeners
+      btnToggleMode.addEventListener('click', toggleViewMode);
+      btnPrev.addEventListener('click', () => goToSlide(currentIndex - 1));
+      btnNext.addEventListener('click', () => goToSlide(currentIndex + 1));
+      btnPrint.addEventListener('click', () => window.print());
+
+      // Keyboard Navigation
+      document.addEventListener('keydown', (e) => {
+        if (!isPresentationMode) return;
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          goToSlide(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goToSlide(currentIndex - 1);
+        }
+      });
+
+      // Recompute scale on resize
+      window.addEventListener('resize', applyResponsiveScale);
+
+      // Initialize
+      updateView();
+    })();
+  </script>
+</body>
+</html>
